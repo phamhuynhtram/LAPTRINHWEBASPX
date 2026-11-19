@@ -1,0 +1,100 @@
+using System;
+using System.Web.UI;
+using HuynhTramFlowers.Data;
+using HuynhTramFlowers.Models;
+
+namespace HuynhTramFlowers.Account
+{
+    public partial class Profile : Page
+    {
+        private NguoiDungDAL nguoiDungDAL = new NguoiDungDAL();
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (Session["User"] == null)
+            {
+                Response.Redirect("~/Account/Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
+                return;
+            }
+
+            if (!IsPostBack)
+            {
+                LoadUserInfo();
+            }
+        }
+
+        private void LoadUserInfo()
+        {
+            var user = (NguoiDung)Session["User"];
+            var freshUser = nguoiDungDAL.GetById(user.MaNguoiDung);
+            if (freshUser != null)
+            {
+                user = freshUser;
+                Session["User"] = freshUser;
+            }
+
+            litVipName.Text = user.HoTen;
+            litVipPhone.Text = user.SoDienThoai;
+            litVipPoints.Text = user.DiemTichLuy.ToString();
+            litSidebarName.Text = user.HoTen;
+
+            txtName.Text = user.HoTen;
+            txtPhone.Text = user.SoDienThoai;
+            txtEmail.Text = user.Email;
+            txtAddress.Text = user.DiaChi;
+        }
+
+        protected void btnSaveProfile_Click(object sender, EventArgs e)
+        {
+            var user = (NguoiDung)Session["User"];
+            user.HoTen = txtName.Text.Trim();
+            user.Email = txtEmail.Text.Trim();
+            user.DiaChi = txtAddress.Text.Trim();
+
+            if (nguoiDungDAL.UpdateProfile(user))
+            {
+                Session["User"] = user;
+                pnlMsg.Visible = true;
+                litMsg.Text = "Cập nhật thông tin cá nhân thành công!";
+                LoadUserInfo();
+            }
+        }
+
+        protected void btnChangePassword_Click(object sender, EventArgs e)
+        {
+            var user = (NguoiDung)Session["User"];
+            string oldPass = txtOldPass.Text;
+            string newPass = txtNewPass.Text;
+            string confirm = txtConfirmPass.Text;
+
+            if (string.IsNullOrEmpty(oldPass) || string.IsNullOrEmpty(newPass))
+            {
+                pnlMsg.Visible = true;
+                pnlMsg.CssClass = "alert alert-danger py-2 mb-3";
+                litMsg.Text = "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới!";
+                return;
+            }
+
+            if (newPass != confirm)
+            {
+                pnlMsg.Visible = true;
+                pnlMsg.CssClass = "alert alert-danger py-2 mb-3";
+                litMsg.Text = "Mật khẩu xác nhận không trùng khớp!";
+                return;
+            }
+
+            if (nguoiDungDAL.ChangePassword(user.MaNguoiDung, oldPass, newPass))
+            {
+                pnlMsg.Visible = true;
+                pnlMsg.CssClass = "alert alert-success py-2 mb-3";
+                litMsg.Text = "Đổi mật khẩu thành công!";
+            }
+            else
+            {
+                pnlMsg.Visible = true;
+                pnlMsg.CssClass = "alert alert-danger py-2 mb-3";
+                litMsg.Text = "Mật khẩu hiện tại không chính xác!";
+            }
+        }
+    }
+}

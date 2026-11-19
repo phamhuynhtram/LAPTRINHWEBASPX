@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using HuynhTramFlowers.Data;
+using HuynhTramFlowers.Models;
+
+namespace HuynhTramFlowers
+{
+    public partial class Cart : Page
+    {
+        private MaGiamGiaDAL maGiamGiaDAL = new MaGiamGiaDAL();
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                BindCart();
+            }
+        }
+
+        private void BindCart()
+        {
+            var cart = Session["Cart"] as List<GioHangItem>;
+            if (cart == null || cart.Count == 0)
+            {
+                pnlCartHasItems.Visible = false;
+                pnlCartEmpty.Visible = true;
+            }
+            else
+            {
+                pnlCartHasItems.Visible = true;
+                pnlCartEmpty.Visible = false;
+                rptCart.DataSource = cart;
+                rptCart.DataBind();
+                CalculateSummary(cart);
+            }
+
+            SiteMaster master = Master as SiteMaster;
+            if (master != null)
+            {
+                master.UpdateCartCount();
+            }
+        }
+
+        private void CalculateSummary(List<GioHangItem> cart)
+        {
+            decimal subTotal = 0;
+            foreach (var item in cart)
+            {
+                subTotal += item.ThanhTien;
+            }
+
+            decimal discount = 0;
+            if (Session["DiscountAmount"] != null)
+            {
+                discount = (decimal)Session["DiscountAmount"];
+            }
+
+            if (discount > subTotal) discount = subTotal;
+            decimal total = subTotal - discount;
+
+            litSubTotal.Text = string.Format("{0:#,##0} đ", subTotal);
+            litDiscount.Text = string.Format("{0:#,##0} đ", discount);
+            litTotal.Text = string.Format("{0:#,##0} đ", total);
+        }
+
+        protected void rptCart_ItemCommand(object source, RepeaterCommandEventArgs e)
+        {
+            int flowerId = Convert.ToInt32(e.CommandArgument);
+            var cart = Session["Cart"] as List<GioHangItem>;
+            if (cart == null) return;
+
+            var item = cart.Find(i => i.MaBoHoa == flowerId);
+            if (item == null) return;
+
+            if (e.CommandName == "Increase")
+            {
+                item.SoLuong++;
+            }
+            else if (e.CommandName == "Decrease")
+            {
+                if (item.SoLuong > 1) item.SoLuong--;
+                else cart.Remove(item);
+            }
+            else if (e.CommandName == "Remove")
+            {
+                cart.Remove(item);
+            }
+
+            Session["Cart"] = cart;
+            BindCart();
+        }
+
+        protected void btnClearCart_Click(object sender, EventArgs e)
+        {
+            Session["Cart"] = null;
+            Session["DiscountAmount"] = null;
+            Session["VoucherCode"] = null;
+            Session["VoucherId"] = null;
+            BindCart();
+        }
+
+        protected void btnApplyVoucher_Click(object sender, EventArgs e)
+        {
+            var cart = Session["Cart"] as List<GioHangItem>;
+            if (cart == null || cart.Count == 0) return;
+
+            decimal subTotal = 0;
+            foreach (var item in cart) subTotal += item.ThanhTien;
+
+            string code = txtVoucherCode.Text.Trim();
+            if (string.IsNullOrEmpty(code))
+            {
+                lblVoucherMsg.CssClass = "small mt-1 d-block text-danger";
+                lblVoucherMsg.Text = "Vui lòng nhập mã ưu đãi!";
+                return;
+            }
+
+            var result = maGiamGiaDAL.CheckAndApply(code, subTotal);
+            bool valid = result.Item1;
+            decimal discount = result.Item2;
+            string msg = result.Item3;
+            int? voucherId = result.Item4;
+
+            if (valid)
+            {
+                Session["DiscountAmount"] = discount;
+                Session["VoucherCode"] = code;
+                Session["VoucherId"] = voucherId;
+                lblVoucherMsg.CssClass = "small mt-1 d-block text-success";
+                lblVoucherMsg.Text = msg;
+            }
+            else
+            {
+                Session["DiscountAmount"] = (decimal)0;
+                Session["VoucherCode"] = null;
+                Session["VoucherId"] = null;
+                lblVoucherMsg.CssClass = "small mt-1 d-block text-danger";
+                lblVoucherMsg.Text = msg;
+            }
+
+            CalculateSummary(cart);
+        }
+    }
+}

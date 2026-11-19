@@ -1,0 +1,160 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Admin.master.cs" Inherits="HuynhTramFlowers.Admin.AdminMaster" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - Quản Trị Hệ Thống HuynhTram Flowers</title>
+    
+    <link href="~/Content/bootstrap/css/bootstrap.min.css" rel="stylesheet" runat="server" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="~/Content/images/logo.png" runat="server" />
+
+    <style>
+        :root {
+            --admin-bg: #F8F5F1;
+            --admin-sidebar: #2A1B14;
+            --admin-gold: #C9A961;
+            --admin-active: #872F35;
+        }
+        body {
+            background-color: var(--admin-bg);
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 14px;
+            color: #332B2C;
+            margin: 0;
+            padding: 0;
+        }
+        .admin-sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background-color: var(--admin-sidebar);
+            color: #FFFFFF;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            padding-top: 20px;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+        }
+        .admin-brand {
+            padding: 10px 24px 20px 24px;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--admin-gold);
+        }
+        .admin-nav {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+        .admin-nav li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: #D5C8BF;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.25s ease;
+        }
+        .admin-nav li a:hover, .admin-nav li.active a {
+            color: #FFFFFF;
+            background-color: var(--admin-active);
+            border-left: 4px solid var(--admin-gold);
+        }
+        .admin-main {
+            margin-left: 260px;
+            padding: 25px 35px;
+            min-height: 100vh;
+        }
+        .admin-topbar {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            padding: 16px 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .admin-card {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+            border: 1px solid #ECE5DE;
+            margin-bottom: 25px;
+        }
+    </style>
+
+    <asp:ContentPlaceHolder ID="AdminHead" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="formAdmin" runat="server">
+        <!-- SIDEBAR -->
+        <div class="admin-sidebar">
+            <div class="admin-brand">
+                <img src="<%= ResolveUrl("~/Content/images/logo.png") %>" alt="Logo" />
+                <div>
+                    <div style="font-weight: bold; font-size: 16px; color: #FFFFFF;">HuynhTram</div>
+                    <small style="color: var(--admin-gold); font-size: 11px;">Quản trị hoa tươi</small>
+                </div>
+            </div>
+
+            <ul class="admin-nav">
+                <li><a href="<%= ResolveUrl("~/Admin/Dashboard.aspx") %>">📊 Tổng quan Dashboard</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageBouquets.aspx") %>">💐 Quản lý Bó hoa</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageFlowers.aspx") %>">🌸 Quản lý Loài hoa lẻ</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageCategories.aspx") %>">📂 Quản lý Danh mục</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageOrders.aspx") %>">📦 Quản lý Đơn hàng</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageVouchers.aspx") %>">🎟️ Quản lý Mã giảm giá</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageUsers.aspx") %>">👥 Quản lý Người dùng</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageArticles.aspx") %>">📖 Bài mẹo chăm hoa</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageGardenTalk.aspx") %>">💬 Duyệt Góc trò chuyện</a></li>
+                <li><a href="<%= ResolveUrl("~/Admin/ManageMessages.aspx") %>">✉️ Tin nhắn hỗ trợ</a></li>
+                <li style="margin-top: 20px; border-top: 1px dashed rgba(201, 169, 97, 0.3);">
+                    <a href="<%= ResolveUrl("~/Default.aspx") %>" target="_blank">🌐 Xem trang khách hàng</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- MAIN AREA -->
+        <div class="admin-main">
+            <!-- TOPBAR -->
+            <div class="admin-topbar">
+                <div>
+                    <h5 class="mb-0 fw-bold" style="color: #2A1B14;"><%: Page.Title %></h5>
+                    <small class="text-muted">Hệ thống quản trị thương mại điện tử HuynhTram Flowers</small>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-success" style="font-size: 11px; padding: 6px 12px; border-radius: 20px;">
+                        ● Quản trị viên
+                    </span>
+                    <span style="font-weight: 600; color: #2A1B14;">
+                        <asp:Literal ID="litAdminName" runat="server"></asp:Literal>
+                    </span>
+                    <asp:LinkButton ID="lnkAdminLogout" runat="server" CssClass="btn btn-sm btn-outline-danger px-3 py-1" style="border-radius: 12px;" OnClick="lnkAdminLogout_Click">
+                        Đăng xuất
+                    </asp:LinkButton>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <asp:ContentPlaceHolder ID="AdminContent" runat="server">
+            </asp:ContentPlaceHolder>
+        </div>
+    </form>
+
+    <script src="<%= ResolveUrl("~/Content/bootstrap/js/bootstrap.bundle.min.js") %>"></script>
+</body>
+</html>

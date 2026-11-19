@@ -1,0 +1,177 @@
+<%@ Page Title="Giỏ Hàng Hoa Tươi" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Cart.aspx.cs" Inherits="HuynhTramFlowers.Cart" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .cart-table-card {
+            background-color: #FFFFFF;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(42, 27, 20, 0.04);
+            border: 1px solid #ECE5DE;
+        }
+        .cart-summary-card {
+            background-color: #FFFFFF;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(42, 27, 20, 0.04);
+            border: 1px solid #D1B073;
+            position: sticky;
+            top: 100px;
+        }
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #D1C7BD;
+            background: #FFFFFF;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+    </style>
+</asp:Content>
+
+<asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <section class="py-5" style="background-color: #FFFBF7;">
+        <div class="container">
+            <h2 class="serif-title mb-1" style="color: #2A1B14;">Giỏ Hàng Của Bạn</h2>
+            <p class="text-muted mb-4" style="font-size: 13.5px;">Kiểm tra các bó hoa đã chọn và áp dụng mã ưu đãi trước khi thanh toán</p>
+
+            <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-info py-2 mb-3">
+                <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
+            </asp:Panel>
+
+            <asp:Panel ID="pnlCartHasItems" runat="server">
+                <div class="row g-4">
+                    <!-- Left: Cart Items List -->
+                    <div class="col-12 col-lg-8">
+                        <div class="cart-table-card">
+                            <asp:Repeater ID="rptCart" runat="server" OnItemCommand="rptCart_ItemCommand">
+                                <HeaderTemplate>
+                                    <div class="d-none d-md-flex pb-3 border-bottom text-muted fw-bold" style="font-size: 13px;">
+                                        <div style="flex: 2;">BÓ HOA</div>
+                                        <div style="flex: 1;" class="text-center">ĐƠN GIÁ</div>
+                                        <div style="flex: 1;" class="text-center">SỐ LƯỢNG</div>
+                                        <div style="flex: 1;" class="text-end">THÀNH TIỀN</div>
+                                        <div style="width: 40px;"></div>
+                                    </div>
+                                </HeaderTemplate>
+                                <ItemTemplate>
+                                    <div class="py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between">
+                                        <!-- Info -->
+                                        <div class="d-flex align-items-center gap-3" style="flex: 2; min-width: 200px;">
+                                            <img src='<%# ResolveUrl(Eval("HinhAnh").ToString()) %>' alt='<%# Eval("TenBoHoa") %>' style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;" />
+                                            <div>
+                                                <h5 class="serif-title mb-1" style="font-size: 16px; color: #2A1B14;">
+                                                    <a href='<%# ResolveUrl("~/FlowerDetail.aspx?id=" + Eval("MaBoHoa")) %>' class="text-decoration-none text-dark"><%# Eval("TenBoHoa") %></a>
+                                                </h5>
+                                                <%# !string.IsNullOrEmpty(Eval("LoiNhanThiep").ToString()) ? "<div class='text-muted small fst-italic'>Thiệp: \"" + Eval("LoiNhanThiep") + "\"</div>" : "" %>
+                                            </div>
+                                        </div>
+
+                                        <!-- Price -->
+                                        <div class="text-center" style="flex: 1; font-weight: 500;">
+                                            <%# string.Format("{0:#,##0} đ", Eval("DonGia")) %>
+                                        </div>
+
+                                        <!-- Quantity -->
+                                        <div class="text-center my-2 my-md-0" style="flex: 1;">
+                                            <div class="d-inline-flex align-items-center gap-2">
+                                                <asp:LinkButton ID="btnMinus" runat="server" CommandName="Decrease" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="qty-btn text-decoration-none text-dark">-</asp:LinkButton>
+                                                <span class="fw-bold px-2"><%# Eval("SoLuong") %></span>
+                                                <asp:LinkButton ID="btnPlus" runat="server" CommandName="Increase" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="qty-btn text-decoration-none text-dark">+</asp:LinkButton>
+                                            </div>
+                                        </div>
+
+                                        <!-- Total -->
+                                        <div class="text-end fw-bold" style="flex: 1; color: #872F35;">
+                                            <%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %>
+                                        </div>
+
+                                        <!-- Remove -->
+                                        <div style="width: 40px;" class="text-end">
+                                            <asp:LinkButton ID="btnRemove" runat="server" CommandName="Remove" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="text-danger text-decoration-none fs-5" title="Xóa món này">&times;</asp:LinkButton>
+                                        </div>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:Repeater>
+
+                            <div class="d-flex justify-content-between align-items-center pt-3">
+                                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" style="color: #872F35; font-size: 13.5px; font-weight: 600;">
+                                    ← Tiếp tục chọn thêm hoa tươi
+                                </a>
+                                <asp:LinkButton ID="btnClearCart" runat="server" CssClass="btn btn-sm btn-outline-danger" style="border-radius: 8px;" OnClick="btnClearCart_Click">
+                                    Xóa sạch giỏ hàng
+                                </asp:LinkButton>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Summary & Voucher -->
+                    <div class="col-12 col-lg-4">
+                        <div class="cart-summary-card">
+                            <h4 class="serif-title mb-3" style="color: #7A3B3B; font-size: 20px;">Tóm Tắt Đơn Hoa</h4>
+
+                            <!-- Voucher Form -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold" style="font-size: 13px;">Mã ưu đãi / Voucher</label>
+                                <div class="input-group">
+                                    <asp:TextBox ID="txtVoucherCode" runat="server" CssClass="form-control" placeholder="Nhập mã (TRIAN, CHAOBAN...)" style="text-transform: uppercase;"></asp:TextBox>
+                                    <asp:Button ID="btnApplyVoucher" runat="server" Text="Áp dụng" CssClass="btn btn-dark" style="background-color: #2A1B14;" OnClick="btnApplyVoucher_Click" />
+                                </div>
+                                <asp:Label ID="lblVoucherMsg" runat="server" CssClass="small mt-1 d-block"></asp:Label>
+                            </div>
+
+                            <hr />
+
+                            <!-- Financial Summary -->
+                            <div class="d-flex justify-content-between mb-2" style="font-size: 14px;">
+                                <span class="text-muted">Tổng tiền hàng:</span>
+                                <span class="fw-bold"><asp:Literal ID="litSubTotal" runat="server">0 đ</asp:Literal></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-2" style="font-size: 14px;">
+                                <span class="text-muted">Giảm giá ưu đãi:</span>
+                                <span class="text-success fw-bold">-<asp:Literal ID="litDiscount" runat="server">0 đ</asp:Literal></span>
+                            </div>
+
+                            <div class="d-flex justify-content-between mb-3" style="font-size: 14px;">
+                                <span class="text-muted">Phí giao hoa (tạm tính):</span>
+                                <span class="text-muted">Tính tại thanh toán</span>
+                            </div>
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between align-items-baseline mb-4">
+                                <span class="fw-bold" style="font-size: 16px;">TỔNG TẠM TÍNH:</span>
+                                <span class="serif-title fw-bold fs-4" style="color: #872F35;">
+                                    <asp:Literal ID="litTotal" runat="server">0 đ</asp:Literal>
+                                </span>
+                            </div>
+
+                            <a href="<%= ResolveUrl("~/Checkout.aspx") %>" class="btn btn-dark w-100 py-3 text-uppercase fw-bold" style="background-color: #872F35; border: none; border-radius: 14px; letter-spacing: 1px;">
+                                TIẾN HÀNH ĐẶT HOA →
+                            </a>
+
+                            <div class="mt-3 text-center" style="font-size: 12px; color: #8F7F77;">
+                                🛡️ Bảo mật thanh toán & Cam kết hoa tươi 100%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </asp:Panel>
+
+            <!-- Empty Cart Panel -->
+            <asp:Panel ID="pnlCartEmpty" runat="server" Visible="false" CssClass="text-center py-5">
+                <div style="font-size: 60px;">🛒</div>
+                <h3 class="serif-title mt-3" style="color: #7A3B3B;">Giỏ hàng của bạn đang trống</h3>
+                <p class="text-muted">Chưa có đóa hoa nào được chọn. Hãy ghé xem bộ sưu tập hoa tươi của chúng tôi nhé!</p>
+                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 mt-2" style="background-color: #872F35; border: none; border-radius: 12px;">
+                    Khám phá bộ sưu tập hoa
+                </a>
+            </asp:Panel>
+        </div>
+    </section>
+</asp:Content>
