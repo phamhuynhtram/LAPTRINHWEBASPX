@@ -236,12 +236,13 @@ namespace HuynhTramFlowers.Data
         public DataTable GetRevenue7Days()
         {
             string sql = @"
-                SELECT TOP 7 
-                    CAST(NgayTao AS DATE) AS Ngay,
-                    SUM(CASE WHEN TrangThaiDonHang = N'HOAN_TAT' THEN TongThanhToan ELSE 0 END) AS DoanhThu
-                FROM DonHang
-                GROUP BY CAST(NgayTao AS DATE)
-                ORDER BY Ngay ASC";
+        SELECT 
+            CAST(NgayTao AS DATE) AS Ngay,
+            SUM(CASE WHEN TrangThaiDonHang = N'HOAN_TAT' THEN TongThanhToan ELSE 0 END) AS DoanhThu
+        FROM DonHang
+        WHERE CAST(NgayTao AS DATE) >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+        GROUP BY CAST(NgayTao AS DATE)
+        ORDER BY Ngay ASC";
             return DatabaseHelper.ExecuteQuery(sql);
         }
 

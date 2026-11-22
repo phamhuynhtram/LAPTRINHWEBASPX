@@ -54,7 +54,6 @@ namespace HuynhTramFlowers.Data
                 return user;
             }
 
-            // Tạo người dùng mới qua Google
             string salt = DatabaseHelper.GenerateSalt();
             string dummyHash = DatabaseHelper.HashPassword(Guid.NewGuid().ToString(), salt);
             string autoPhone = "GG_" + (googleId.Length > 10 ? googleId.Substring(0, 10) : googleId);
@@ -81,14 +80,16 @@ namespace HuynhTramFlowers.Data
         {
             string checkSql = "SELECT COUNT(*) FROM NguoiDung WHERE SoDienThoai = @Phone";
             int exists = Convert.ToInt32(DatabaseHelper.ExecuteScalar(checkSql, new SqlParameter("@Phone", u.SoDienThoai.Trim())));
-            if (exists > 0) return -1; // SĐT đã tồn tại
+            if (exists > 0) return -1;
 
             string salt = DatabaseHelper.GenerateSalt();
             string hash = DatabaseHelper.HashPassword(rawPassword, salt);
 
+            int roleId = u.MaVaiTro > 0 ? u.MaVaiTro : 3;
+
             string sql = @"
-                INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, DiaChi, MaVaiTro, TrangThai)
-                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @DiaChi, 3, N'HoatDong');
+                INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, DiaChi, DiemTichLuy, MaVaiTro, TrangThai)
+                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @DiaChi, @Diem, @Role, N'HoatDong');
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(sql,
@@ -97,7 +98,9 @@ namespace HuynhTramFlowers.Data
                 new SqlParameter("@Hash", hash),
                 new SqlParameter("@Salt", salt),
                 new SqlParameter("@Email", (object)u.Email ?? DBNull.Value),
-                new SqlParameter("@DiaChi", (object)u.DiaChi ?? DBNull.Value)
+                new SqlParameter("@DiaChi", (object)u.DiaChi ?? DBNull.Value),
+                new SqlParameter("@Diem", u.DiemTichLuy),
+                new SqlParameter("@Role", roleId)
             );
 
             return Convert.ToInt32(newId);
@@ -131,6 +134,52 @@ namespace HuynhTramFlowers.Data
                 new SqlParameter("@Email", (object)u.Email ?? DBNull.Value),
                 new SqlParameter("@DiaChi", (object)u.DiaChi ?? DBNull.Value)
             ) > 0;
+        }
+
+        public bool AdminUpdateUser(NguoiDung u, string newPassword)
+        {
+            string sql = @"
+                UPDATE NguoiDung SET
+                    HoTen = @HoTen,
+                    Email = @Email,
+                    DiaChi = @DiaChi,
+                    MaVaiTro = @MaVaiTro,
+                    DiemTichLuy = @DiemTichLuy,
+                    TrangThai = @TrangThai
+                WHERE MaNguoiDung = @Id";
+
+            bool updated = DatabaseHelper.ExecuteNonQuery(sql,
+                new SqlParameter("@Id", u.MaNguoiDung),
+                new SqlParameter("@HoTen", u.HoTen),
+                new SqlParameter("@Email", (object)u.Email ?? DBNull.Value),
+                new SqlParameter("@DiaChi", (object)u.DiaChi ?? DBNull.Value),
+                new SqlParameter("@MaVaiTro", u.MaVaiTro),
+                new SqlParameter("@DiemTichLuy", u.DiemTichLuy),
+                new SqlParameter("@TrangThai", u.TrangThai)
+            ) > 0;
+
+            if (updated && !string.IsNullOrEmpty(newPassword))
+            {
+                string newSalt = DatabaseHelper.GenerateSalt();
+                string newHash = DatabaseHelper.HashPassword(newPassword, newSalt);
+                DatabaseHelper.ExecuteNonQuery("UPDATE NguoiDung SET MatKhauHash = @Hash, Salt = @Salt WHERE MaNguoiDung = @Id",
+                    new SqlParameter("@Hash", newHash),
+                    new SqlParameter("@Salt", newSalt),
+                    new SqlParameter("@Id", u.MaNguoiDung));
+            }
+
+            return updated;
+        }
+
+        public bool Delete(int userId)
+        {
+            string sql = "DELETE FROM NguoiDung WHERE MaNguoiDung = @Id";
+            return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", userId)) > 0;
+        }
+
+        public DataTable GetAllRoles()
+        {
+            return DatabaseHelper.ExecuteQuery("SELECT MaVaiTro, TenVaiTro FROM VaiTro ORDER BY MaVaiTro ASC");
         }
 
         public bool ChangePassword(int userId, string oldPass, string newPass)

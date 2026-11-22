@@ -11,7 +11,7 @@ namespace HuynhTramFlowers.Data
         public List<LoaiHoa> GetAll()
         {
             var list = new List<LoaiHoa>();
-            string sql = "SELECT * FROM LoaiHoa ORDER BY TenLoaiHoa ASC";
+            string sql = "SELECT * FROM LoaiHoa ORDER BY MaLoaiHoa ASC";
             DataTable dt = DatabaseHelper.ExecuteQuery(sql);
             foreach (DataRow r in dt.Rows)
             {

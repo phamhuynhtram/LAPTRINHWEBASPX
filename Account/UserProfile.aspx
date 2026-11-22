@@ -1,5 +1,4 @@
-<%@ Page Title="Hồ Sơ Của Tôi" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Profile.aspx.cs" Inherits="HuynhTramFlowers.Account.Profile" %>
-
+<%@ Page Title="Hồ Sơ Cá Nhân" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="UserProfile.aspx.cs" Inherits="HuynhTramFlowers.Account.UserProfile" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
         .profile-card {
@@ -31,18 +30,17 @@
             </asp:Panel>
 
             <div class="row g-4">
-                <!-- Left: VIP Card & Avatar -->
                 <div class="col-12 col-lg-4">
                     <div class="vip-badge-card mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <span class="text-uppercase" style="font-size: 11px; letter-spacing: 2px; color: #C9A961;">HUYNHTRAM VIP CLUB</span>
                             <span style="font-size: 18px; color: #C9A961;">👑</span>
                         </div>
-                        <h4 class="fw-bold mb-1"><asp:Literal ID="litVipName" runat="server"></asp:Literal></h4>
-                        <div style="font-size: 13px; opacity: 0.85;" class="mb-3"><asp:Literal ID="litVipPhone" runat="server"></asp:Literal></div>
+                        <h4 class="fw-bold mb-1" style="color: #FFFFFF !important;"><asp:Literal ID="litVipName" runat="server"></asp:Literal></h4>
+                        <div style="font-size: 13px; color: #EAE0D5; opacity: 0.9;" class="mb-3"><asp:Literal ID="litVipPhone" runat="server"></asp:Literal></div>
                         <div class="d-flex justify-content-between align-items-end pt-3 border-top border-secondary">
                             <div>
-                                <small style="font-size: 11px; opacity: 0.7;">ĐIỂM TÍCH LŨY</small>
+                                <small style="font-size: 11px; color: #EAE0D5; opacity: 0.75;">ĐIỂM TÍCH LŨY</small>
                                 <div class="fw-bold fs-4 text-warning"><asp:Literal ID="litVipPoints" runat="server">0</asp:Literal> điểm</div>
                             </div>
                             <span class="badge" style="background-color: #C9A961; color: #2A1B14; font-size: 11px;">HẠNG HOA SEN VÀNG</span>
@@ -50,21 +48,26 @@
                     </div>
 
                     <div class="profile-card text-center">
-                        <img src="<%= ResolveUrl("~/Content/images/user-default.png") %>" alt="Avatar" class="rounded-circle mb-3" style="width: 80px; height: 80px; border: 2px solid #D1B073;" />
+                        <asp:Image ID="imgProfileAvatar" runat="server" CssClass="rounded-circle mb-3 mx-auto"
+                            style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #C9A961;" Visible="false" />
+                        <asp:Panel ID="pnlProfileInitials" runat="server" CssClass="rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center"
+                            style="width: 80px; height: 80px; background-color: #2A1B14; color: #C9A961; border: 2px solid #C9A961; font-size: 30px; font-weight: 700;">
+                            <asp:Literal ID="litProfileInitial" runat="server">U</asp:Literal>
+                        </asp:Panel>
+
                         <h5 class="fw-bold mb-1"><asp:Literal ID="litSidebarName" runat="server"></asp:Literal></h5>
                         <p class="text-muted small mb-3">Thành viên thân thiết</p>
                         <div class="d-grid gap-2">
-                            <a href="<%= ResolveUrl("~/Account/Orders.aspx") %>" class="btn btn-outline-dark btn-sm py-2" style="border-radius: 10px;">
-                                📦 Lịch sử đơn hàng
+                            <a href="<%= ResolveUrl("~/Account/Orders.aspx") %>" class="btn btn-outline-dark btn-sm py-2" style="border-radius: 10px; font-weight: 500;">
+                                Lịch sử đơn hàng
                             </a>
-                            <a href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>" class="btn btn-outline-secondary btn-sm py-2" style="border-radius: 10px;">
-                                ♡ Bó hoa yêu thích
+                            <a href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>" class="btn btn-outline-secondary btn-sm py-2" style="border-radius: 10px; font-weight: 500;">
+                                Bó hoa yêu thích
                             </a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right: Profile Details & Password -->
                 <div class="col-12 col-lg-8">
                     <div class="profile-card mb-4">
                         <h5 class="fw-bold mb-3" style="color: #7A3B3B;">Thông Tin Cá Nhân</h5>
@@ -91,7 +94,6 @@
                         </div>
                     </div>
 
-                    <!-- Change Password -->
                     <div class="profile-card">
                         <h5 class="fw-bold mb-3" style="color: #7A3B3B;">Đổi Mật Khẩu</h5>
                         <div class="row g-3">

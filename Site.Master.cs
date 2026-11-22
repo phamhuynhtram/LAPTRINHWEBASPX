@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Web;
 using System.Web.UI;
 using HuynhTramFlowers.Models;
@@ -25,20 +26,38 @@ namespace HuynhTramFlowers
                 pnlGuest.Visible = false;
                 pnlUser.Visible = true;
                 litUserName.Text = user.HoTen;
+
+                bool hasValidAvatar = false;
                 if (!string.IsNullOrEmpty(user.AnhDaiDien))
                 {
-                    imgAvatar.ImageUrl = user.AnhDaiDien;
+                    string candidate = user.AnhDaiDien.StartsWith("~") || user.AnhDaiDien.StartsWith("/")
+                        ? user.AnhDaiDien
+                        : "~/" + user.AnhDaiDien.TrimStart('/');
+
+                    if (candidate.StartsWith("http", StringComparison.OrdinalIgnoreCase) || File.Exists(Server.MapPath(candidate)))
+                    {
+                        imgAvatar.ImageUrl = candidate;
+                        hasValidAvatar = true;
+                    }
                 }
 
-                // Kiểm tra vai trò Admin
-                if (Session["UserRole"] != null && Session["UserRole"].ToString() == "Admin")
+                if (hasValidAvatar)
                 {
-                    phAdminLink.Visible = true;
+                    imgAvatar.Visible = true;
+                    pnlAvatarInitials.Visible = false;
                 }
                 else
                 {
-                    phAdminLink.Visible = false;
+                    imgAvatar.Visible = false;
+                    pnlAvatarInitials.Visible = true;
+                    string cleanName = (user.HoTen ?? "").Replace("(Admin)", "").Trim();
+                    string[] parts = cleanName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    litAvatarInitial.Text = parts.Length > 0
+                        ? parts[parts.Length - 1].Substring(0, 1).ToUpper()
+                        : "U";
                 }
+
+                phAdminLink.Visible = (Session["UserRole"] != null && Session["UserRole"].ToString() == "Admin");
             }
             else
             {
@@ -67,7 +86,6 @@ namespace HuynhTramFlowers
             Session.Clear();
             Session.Abandon();
 
-            // Xóa Cookie ghi nhớ nếu có
             if (Request.Cookies["HT_UserToken"] != null)
             {
                 var cookie = new HttpCookie("HT_UserToken")

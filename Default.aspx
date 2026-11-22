@@ -1,6 +1,7 @@
 <%@ Page Title="Trang Chủ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Default.aspx.cs" Inherits="HuynhTramFlowers.Default" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
     <style>
         .carousel-indicators [data-bs-target] {
             width: 30px;
@@ -13,18 +14,35 @@
             opacity: 1;
             background-color: var(--gold-accent);
         }
+
+        .hero-title-main {
+            font-family: 'Playfair Display', Georgia, serif !important;
+            font-weight: 700 !important;
+            font-size: 4.1rem !important;
+            letter-spacing: 6px !important;
+            line-height: 1.05 !important;
+            color: #241611 !important;
+            margin-bottom: 4px !important;
+        }
+        .hero-title-sub {
+            font-family: 'Playfair Display', Georgia, serif !important;
+            font-style: italic !important;
+            font-weight: 600 !important;
+            font-size: 1.85rem !important;
+            letter-spacing: 9px !important;
+            color: #872F35 !important;
+            display: inline-block !important;
+        }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- 1. HERO SECTION (Chuẩn theo Media 1) -->
     <section class="hero-section">
         <div class="container">
             <div class="row align-items-center g-4">
-                <!-- Left: Branding & Metrics -->
                 <div class="col-12 col-lg-5 pe-lg-4">
                     <div>
-                        <div class="hero-title-main">HUYNHTRAM</div>
+                        <div class="hero-title-main">HAUTE</div>
                         <span class="hero-title-sub">FLOWERS</span>
                     </div>
 
@@ -50,7 +68,6 @@
                     </div>
                 </div>
 
-                <!-- Right: Hero Carousel -->
                 <div class="col-12 col-lg-7">
                     <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel-wrap" data-bs-ride="carousel" data-bs-interval="4500">
                         <div class="carousel-indicators">
@@ -59,10 +76,10 @@
                         </div>
                         <div class="carousel-inner h-100">
                             <div class="carousel-item active h-100">
-                                <img src="<%= ResolveUrl("~/Content/images/banner.png") %>" alt="HuynhTram Workshop 1" />
+                                <img src="<%= ResolveUrl("~/Content/images/banner.png") %>" alt="HAUTE Workshop 1" />
                             </div>
                             <div class="carousel-item h-100">
-                                <img src="<%= ResolveUrl("~/Content/images/banner2.png") %>" alt="HuynhTram Workshop 2" />
+                                <img src="<%= ResolveUrl("~/Content/images/banner2.png") %>" alt="HAUTE Workshop 2" />
                             </div>
                         </div>
                         <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
@@ -77,14 +94,12 @@
         </div>
     </section>
 
-    <!-- 2. HUYNHTRAM SIGNATURE COLLECTION (Chuẩn theo Media 2) -->
     <section class="py-5" style="background-color: #F4F0F0;">
         <div class="container">
-            <!-- Header Section with Title and Pill Filters -->
             <div class="row align-items-end mb-4 gy-3">
                 <div class="col-12 col-lg-5">
                     <div style="font-family: var(--font-mono); font-size: 12px; color: #4D433B; letter-spacing: 1.5px; text-transform: uppercase;">
-                        HUYNHTRAM SIGNATURE COLLECTION
+                        HAUTE SIGNATURE COLLECTION
                     </div>
                     <h2 class="serif-title mt-2 mb-2" style="font-size: 2.2rem; line-height: 1.2;">
                         BLOOMS CRAFTED TO SPEAK WHAT WORDS CANNOT.
@@ -97,15 +112,13 @@
                 <div class="col-12 col-lg-7">
                     <div class="pill-tabs-wrap">
                         <button type="button" class="pill-tab-btn active" data-filter="all">Tất Cả Bộ Sưu Tập</button>
-                        <button type="button" class="pill-tab-btn" data-filter="pastel">Hồng Phấn & Pastel</button>
+                        <button type="button" class="pill-tab-btn" data-filter="pastel">Hồng Phấn &amp; Pastel</button>
                         <button type="button" class="pill-tab-btn" data-filter="gold">Sắc Vàng Hoàng Gia</button>
-                        <button type="button" class="pill-tab-btn" data-filter="red">Đỏ Nhung Kiêu Kỳ</button>
                         <button type="button" class="pill-tab-btn" data-filter="bespoke">Bespoke Cao Cấp</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Flower Cards Grid (Repeater) -->
             <div class="row g-4 justify-content-center pt-3">
                 <asp:Repeater ID="rptFeaturedFlowers" runat="server">
                     <ItemTemplate>
@@ -153,16 +166,14 @@
 
             <div class="text-center mt-5">
                 <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-outline-dark px-4 py-2" style="border-radius: 20px; font-weight: 600; font-size: 13px; letter-spacing: 1px;">
-                    XEM TẤT CẢ 20+ BÓ HOA HUYNHTRAM →
+                    XEM TẤT CẢ BÓ HOA TRONG SHOP →
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- 3. GARDEN OF POETRY & CARE RITUALS (Chuẩn theo Media 3) -->
     <section class="garden-poetry-section">
         <div class="container">
-            <!-- Header title -->
             <div class="text-center mb-5">
                 <div style="font-family: var(--font-body); font-size: 14px; color: #8F634E; text-transform: uppercase; letter-spacing: 3px; font-weight: 600;">
                     GARDEN OF POETRY
@@ -171,18 +182,16 @@
                     Petals Written in Warm Light
                 </h2>
                 <div class="mx-auto" style="max-width: 680px; font-family: var(--font-body); color: #6E5A52; font-size: 15px;">
-                    Mỗi cành hoa tại tiệm HuynhTram thầm thì một câu chuyện trìu mến. Chúng tôi tự tay tuyển chọn những đóa hoa tinh túy sớm mai, nâng niu bọc từng nếp giấy lụa để gửi trao trọn vẹn những dịu dàng nhất của bạn.
+                    Mỗi cành hoa tại tiệm HAUTE thầm thì một câu chuyện trìu mến. Chúng tôi tự tay tuyển chọn những đóa hoa tinh túy sớm mai, nâng niu bọc từng nếp giấy lụa để gửi trao trọn vẹn những dịu dàng nhất của bạn.
                 </div>
             </div>
 
-            <!-- Two Rounded Columns -->
             <div class="row g-4 align-items-stretch">
-                <!-- Left Box: Little Gestures -->
                 <div class="col-12 col-lg-7">
                     <div class="poetry-box-left d-flex flex-column justify-content-between">
                         <div>
                             <div style="font-family: var(--font-body); font-size: 11px; letter-spacing: 1.5px; color: #857273; font-weight: 600;">
-                                NHỮNG CỬ CHỈ TINH TẾ TẠI HUYNHTRAM
+                                NHỮNG CỬ CHỈ TINH TẾ TẠI HAUTE
                             </div>
 
                             <div class="gesture-item">
@@ -222,7 +231,6 @@
                     </div>
                 </div>
 
-                <!-- Right Box: Care Rituals -->
                 <div class="col-12 col-lg-5">
                     <div class="poetry-box-right d-flex flex-column justify-content-between">
                         <div>
@@ -236,7 +244,6 @@
                                 Yêu hoa là khi ta nâng niu hoa thật dịu dàng. Chỉ cần dành 2 phút mỗi ngày với những cử chỉ sau:
                             </p>
 
-                            <!-- Step 1 -->
                             <div class="care-card-item">
                                 <img src="<%= ResolveUrl("~/Content/images/cut.png") %>" alt="Cut" />
                                 <div>
@@ -249,7 +256,6 @@
                                 </div>
                             </div>
 
-                            <!-- Step 2 -->
                             <div class="care-card-item">
                                 <img src="<%= ResolveUrl("~/Content/images/tem.png") %>" alt="Space" />
                                 <div>
@@ -262,7 +268,6 @@
                                 </div>
                             </div>
 
-                            <!-- Step 3 -->
                             <div class="care-card-item">
                                 <img src="<%= ResolveUrl("~/Content/images/pain.png") %>" alt="Water" />
                                 <div>
@@ -287,7 +292,6 @@
         </div>
     </section>
 
-    <!-- 4. CUSTOMER REVIEWS CAROUSEL -->
     <section class="py-5" style="background-color: #FAF6F0; border-top: 1px dashed #D1B073;">
         <div class="container text-center">
             <span style="font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #8F634E; font-weight: bold;">
@@ -310,7 +314,7 @@
                             <div class="carousel-item">
                                 <div style="font-size: 20px; color: #C9A961;" class="mb-2">★★★★★</div>
                                 <p class="fst-italic" style="font-size: 16px; color: #494038; line-height: 1.8;">
-                                    "Đặt hoa giao hỏa tốc 2 giờ đến cơ quan của vợ, lúc đầu lo sợ đường đi hoa bị dập nhưng shop đóng gói và giao cực kỳ cẩn thận. Vợ mình rất xúc động. Cảm ơn HuynhTram Flowers đã giúp người đàn ông khô khan gửi gắm trọn vẹn yêu thương."
+                                    "Đặt hoa giao hỏa tốc 2 giờ đến cơ quan của vợ, lúc đầu lo sợ đường đi hoa bị dập nhưng shop đóng gói và giao cực kỳ cẩn thận. Vợ mình rất xúc động. Cảm ơn HAUTE Flowers đã giúp người đàn ông khô khan gửi gắm trọn vẹn yêu thương."
                                 </p>
                                 <div class="fw-bold" style="color: #2A1B14;">Anh Trần Minh Khoa</div>
                                 <small class="text-muted">Kỷ niệm ngày cưới 5 năm</small>
@@ -329,14 +333,18 @@
     </section>
 
     <script>
-        // Kiểm tra đăng nhập khi bấm đặt hoa ở card
+        // @ts-nocheck
         function onCardOrderClick(flowerId, detailUrl) {
-            var isLoggedIn = <%= (Session["User"] != null) ? "true" : "false" %>;
+            var isLoggedIn = '<%= Session["User"] != null %>' === 'True';
             if (!isLoggedIn) {
-                promptLogin(detailUrl);
-            } else {
-                window.location.href = detailUrl;
-            }
+                if (typeof promptLogin === 'function') {
+                    promptLogin(detailUrl);
+                } else {
+            window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(detailUrl);
         }
-    </script>
+    } else {
+        window.location.href = detailUrl;
+    }
+}
+</script>
 </asp:Content>

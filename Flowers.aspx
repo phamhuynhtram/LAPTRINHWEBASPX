@@ -46,7 +46,6 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- Breadcrumb & Page Banner -->
     <section class="py-4" style="background-color: #F8F5F0; border-bottom: 1px solid #EAE3DC;">
         <div class="container">
             <nav aria-label="breadcrumb">
@@ -55,21 +54,18 @@
                     <li class="breadcrumb-item active" aria-current="page">Bộ sưu tập hoa tươi</li>
                 </ol>
             </nav>
-            <h1 class="serif-title mb-1" style="font-size: 2.2rem; color: #2A1B14;">Bộ Sưu Tập Hoa Tươi HuynhTram</h1>
+            <h1 class="serif-title mb-1" style="font-size: 2.2rem; color: #2A1B14;">Bộ Sưu Tập Hoa Tươi HAUTE</h1>
             <p class="text-muted mb-0" style="font-size: 14px;">
-                Tuyển chọn hơn 20+ tác phẩm hoa cắm tay, hoa hộp và kệ hoa nghệ thuật cao cấp tại TP. Cao Lãnh.
+                Tuyển chọn các tác phẩm hoa cắm tay, hoa hộp và hoa nghệ thuật cao cấp tại TP. Cao Lãnh.
             </p>
         </div>
     </section>
 
-    <!-- Main Content & Filters -->
     <section class="py-5">
         <div class="container">
             <div class="row g-4">
-                <!-- Sidebar Filters -->
                 <div class="col-12 col-lg-3">
                     <div class="filter-sidebar">
-                        <!-- Search Box -->
                         <div class="mb-4">
                             <div class="filter-title">Tìm kiếm</div>
                             <div class="input-group">
@@ -78,7 +74,6 @@
                             </div>
                         </div>
 
-                        <!-- Categories -->
                         <div class="mb-4">
                             <div class="filter-title">Danh mục dịp tặng</div>
                             <div>
@@ -97,7 +92,6 @@
                             </div>
                         </div>
 
-                        <!-- Price Ranges -->
                         <div class="mb-4">
                             <div class="filter-title">Khoảng giá</div>
                             <asp:RadioButtonList ID="rblPriceRange" runat="server" AutoPostBack="true" OnSelectedIndexChanged="rblPriceRange_SelectedIndexChanged" CssClass="d-flex flex-column gap-2" RepeatLayout="UnorderedList">
@@ -109,7 +103,6 @@
                             </asp:RadioButtonList>
                         </div>
 
-                        <!-- Reset Filter -->
                         <div>
                             <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-sm btn-outline-secondary w-100" style="border-radius: 12px;">
                                 ↻ Đặt lại bộ lọc
@@ -118,9 +111,7 @@
                     </div>
                 </div>
 
-                <!-- Product Grid -->
                 <div class="col-12 col-lg-9">
-                    <!-- Sorting & Result Summary Bar -->
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 bg-white rounded-3 border" style="border-color: #ECE5DE !important;">
                         <div style="font-size: 13.5px; color: #5E4D48;">
                             Tìm thấy <strong style="color: #872F35;"><asp:Literal ID="litResultCount" runat="server">0</asp:Literal></strong> tác phẩm hoa tươi
@@ -136,7 +127,6 @@
                         </div>
                     </div>
 
-                    <!-- Flower Cards Grid -->
                     <div class="row g-4">
                         <asp:Repeater ID="rptFlowers" runat="server">
                             <ItemTemplate>
@@ -196,13 +186,18 @@
     </section>
 
     <script>
+        // @ts-nocheck
         function onCardOrderClick(flowerId, detailUrl) {
-            var isLoggedIn = <%= (Session["User"] != null) ? "true" : "false" %>;
+            var isLoggedIn = '<%= Session["User"] != null %>' === 'True';
             if (!isLoggedIn) {
-                promptLogin(detailUrl);
-            } else {
-                window.location.href = detailUrl;
-            }
+                if (typeof promptLogin === 'function') {
+                    promptLogin(detailUrl);
+                } else {
+            window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(detailUrl);
         }
-    </script>
+    } else {
+        window.location.href = detailUrl;
+    }
+}
+</script>
 </asp:Content>

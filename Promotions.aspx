@@ -1,31 +1,28 @@
-<%@ Page Title="Ưu Đãi & Tri Ân | HuynhTram Flowers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Promotions.aspx.cs" Inherits="HuynhTramFlowers.Promotions" %>
+<%@ Page Title="Ưu Đãi & Tri Ân | HAUTE Flowers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Promotions.aspx.cs" Inherits="HuynhTramFlowers.Promotions" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- 1. HERO BANNER -->
     <section class="py-5" style="background: linear-gradient(135deg, #FFFBF7 0%, #F5EAE1 100%); border-bottom: 1px solid #EFE8E1;">
         <div class="container text-center py-4">
-            <span class="badge-botanical mb-3 d-inline-block">HUYNHTRAM PRIVILEGE</span>
-            <h1 class="serif-title mb-3" style="color: #7A3B3B; font-size: 38px;">Hương Sắc Tri Ân & Mã Ưu Đãi Độc Quyền</h1>
+            <span class="badge-botanical mb-3 d-inline-block">HAUTE PRIVILEGE</span>
+            <h1 class="serif-title mb-3" style="color: #7A3B3B; font-size: 38px;">Hương Sắc Tri Ân &amp; Mã Ưu Đãi Độc Quyền</h1>
             <p class="mx-auto text-muted" style="max-width: 650px; font-size: 15px; line-height: 1.8;">
-                Mỗi nhành hoa là một tấm chân tình. HuynhTram Flowers trân quý và gửi gắm những đặc quyền ngọt ngào nhất 
+                Mỗi nhành hoa là một tấm chân tình. HAUTE Flowers trân quý và gửi gắm những đặc quyền ngọt ngào nhất 
                 dành riêng cho khách hàng thân thiết tại Cao Lãnh và toàn quốc.
             </p>
         </div>
     </section>
 
-    <!-- 2. FLASH SALE COUNTDOWN -->
     <section class="py-5">
         <div class="container">
             <div class="p-4 p-md-5 rounded-4 shadow-sm" style="background-color: #2A1B14; color: #FFFBF7;">
                 <div class="row align-items-center g-4">
                     <div class="col-lg-6">
-                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3" style="font-size: 13px;">⚡ GIỜ VÀNG HOA TƯƠI</span>
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3" style="font-size: 13px;">GIỜ VÀNG HOA TƯƠI</span>
                         <h2 class="serif-title text-white mb-3" style="font-size: 32px;">Đóa Hồng Yêu Thương - Giảm Đến 30%</h2>
                         <p style="color: #D6CBC4; font-size: 14.5px; line-height: 1.7;" class="mb-4">
                             Cơ hội sở hữu những mẫu hoa nhập khẩu và thiết kế thủ công độc bản với mức giá ưu ái nhất hôm nay. 
                             Số lượng hoa tươi trong ngày có giới hạn!
                         </p>
-                        <!-- Countdown Timer -->
                         <div class="d-flex gap-3 text-center">
                             <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.1); min-width: 70px;">
                                 <span class="d-block fw-bold fs-3 text-warning" id="flashHours">08</span>
@@ -51,7 +48,6 @@
         </div>
     </section>
 
-    <!-- 3. DANH SÁCH MÃ GIẢM GIÁ (VOUCHER) -->
     <section class="py-5" style="background-color: #FFFDF9;">
         <div class="container">
             <div class="text-center mb-5">
@@ -98,14 +94,13 @@
         </div>
     </section>
 
-    <!-- 4. CHÍNH SÁCH HẠNG THÀNH VIÊN VIP & TÍCH ĐIỂM -->
     <section class="py-5">
         <div class="container">
             <div class="text-center mb-5">
                 <span class="badge-botanical mb-2">MEMBERSHIP TIERS</span>
-                <h2 class="serif-title" style="color: #7A3B3B;">Hạng Thành Viên & Đặc Quyền Tích Điểm</h2>
+                <h2 class="serif-title" style="color: #7A3B3B;">Hạng Thành Viên &amp; Đặc Quyền Tích Điểm</h2>
                 <p class="text-muted mx-auto" style="max-width: 600px; font-size: 14px;">
-                    Mỗi lần trao gửi hoa tươi là một dấu ấn tích lũy. Càng đồng hành nhiều cùng HuynhTram, 
+                    Mỗi lần trao gửi hoa tươi là một dấu ấn tích lũy. Càng đồng hành nhiều cùng HAUTE, 
                     bạn càng nhận được nhiều ưu đãi nâng niu.
                 </p>
             </div>
@@ -168,34 +163,34 @@
         </div>
     </section>
 
-    <!-- SCRIPT ĐẾM NGƯỢC -->
     <script>
-        function updateFlashCountdown() {
-            var now = new Date();
-            var endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-            var diff = Math.floor((endOfDay - now) / 1000);
-            if (diff < 0) diff = 0;
+// @ts-nocheck
+function updateFlashCountdown() {
+    var now = new Date();
+    var endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+    var diff = Math.floor((endOfDay - now) / 1000);
+    if (diff < 0) diff = 0;
 
-            var hours = Math.floor(diff / 3600);
-            var minutes = Math.floor((diff % 3600) / 60);
-            var seconds = diff % 60;
+    var hours = Math.floor(diff / 3600);
+    var minutes = Math.floor((diff % 3600) / 60);
+    var seconds = diff % 60;
 
-            var elH = document.getElementById('flashHours');
-            var elM = document.getElementById('flashMinutes');
-            var elS = document.getElementById('flashSeconds');
-            if (elH) elH.innerText = (hours < 10 ? '0' : '') + hours;
-            if (elM) elM.innerText = (minutes < 10 ? '0' : '') + minutes;
-            if (elS) elS.innerText = (seconds < 10 ? '0' : '') + seconds;
-        }
-        setInterval(updateFlashCountdown, 1000);
-        updateFlashCountdown();
+    var elH = document.getElementById('flashHours');
+    var elM = document.getElementById('flashMinutes');
+    var elS = document.getElementById('flashSeconds');
+    if (elH) elH.innerText = (hours < 10 ? '0' : '') + hours;
+    if (elM) elM.innerText = (minutes < 10 ? '0' : '') + minutes;
+    if (elS) elS.innerText = (seconds < 10 ? '0' : '') + seconds;
+}
+setInterval(updateFlashCountdown, 1000);
+updateFlashCountdown();
 
-        function copyVoucher(code) {
-            navigator.clipboard.writeText(code).then(function() {
-                alert('Đã sao chép mã giảm giá: ' + code + '. Bạn có thể dán vào ô Mã Giảm Giá tại trang Giỏ Hàng!');
-            }, function() {
-                alert('Mã giảm giá của bạn là: ' + code);
-            });
-        }
-    </script>
+function copyVoucher(code) {
+    navigator.clipboard.writeText(code).then(function () {
+        alert('Đã sao chép mã giảm giá: ' + code + '. Bạn có thể dán vào ô Mã Giảm Giá tại trang Giỏ Hàng!');
+    }, function () {
+        alert('Mã giảm giá của bạn là: ' + code);
+    });
+}
+</script>
 </asp:Content>

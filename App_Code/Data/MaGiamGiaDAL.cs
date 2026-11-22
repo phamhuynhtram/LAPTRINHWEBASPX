@@ -50,22 +50,82 @@ namespace HuynhTramFlowers.Data
             DataTable dt = DatabaseHelper.ExecuteQuery(sql);
             foreach (DataRow r in dt.Rows)
             {
-                list.Add(new MaGiamGia
-                {
-                    MaGiamGiaId = Convert.ToInt32(r["MaGiamGia"]),
-                    Code = r["Code"].ToString(),
-                    MoTa = r["MoTa"].ToString(),
-                    PhanTramGiam = Convert.ToInt32(r["PhanTramGiam"]),
-                    SoTienGiamToiDa = Convert.ToDecimal(r["SoTienGiamToiDa"]),
-                    DonHangToiThieu = Convert.ToDecimal(r["DonHangToiThieu"]),
-                    SoLuong = Convert.ToInt32(r["SoLuong"]),
-                    DaDung = Convert.ToInt32(r["DaDung"]),
-                    NgayBatDau = Convert.ToDateTime(r["NgayBatDau"]),
-                    NgayKetThuc = Convert.ToDateTime(r["NgayKetThuc"]),
-                    TrangThai = Convert.ToBoolean(r["TrangThai"])
-                });
+                list.Add(MapRow(r));
             }
             return list;
+        }
+
+        public MaGiamGia GetById(int id)
+        {
+            string sql = "SELECT * FROM MaGiamGia WHERE MaGiamGia = @Id";
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@Id", id));
+            if (dt.Rows.Count > 0)
+            {
+                return MapRow(dt.Rows[0]);
+            }
+            return null;
+        }
+
+        public void Insert(MaGiamGia m)
+        {
+            string sql = @"INSERT INTO MaGiamGia (Code, MoTa, PhanTramGiam, SoTienGiamToiDa, DonHangToiThieu, SoLuong, DaDung, NgayBatDau, NgayKetThuc, TrangThai)
+                           VALUES (@Code, @MoTa, @PhanTramGiam, @SoTienGiamToiDa, @DonHangToiThieu, @SoLuong, 0, @NgayBatDau, @NgayKetThuc, @TrangThai)";
+            DatabaseHelper.ExecuteNonQuery(sql,
+                new SqlParameter("@Code", m.Code.Trim().ToUpper()),
+                new SqlParameter("@MoTa", m.MoTa ?? ""),
+                new SqlParameter("@PhanTramGiam", m.PhanTramGiam),
+                new SqlParameter("@SoTienGiamToiDa", m.SoTienGiamToiDa),
+                new SqlParameter("@DonHangToiThieu", m.DonHangToiThieu),
+                new SqlParameter("@SoLuong", m.SoLuong),
+                new SqlParameter("@NgayBatDau", m.NgayBatDau),
+                new SqlParameter("@NgayKetThuc", m.NgayKetThuc),
+                new SqlParameter("@TrangThai", m.TrangThai)
+            );
+        }
+
+        public void Update(MaGiamGia m)
+        {
+            string sql = @"UPDATE MaGiamGia 
+                           SET Code = @Code, MoTa = @MoTa, PhanTramGiam = @PhanTramGiam, SoTienGiamToiDa = @SoTienGiamToiDa, 
+                               DonHangToiThieu = @DonHangToiThieu, SoLuong = @SoLuong, NgayBatDau = @NgayBatDau, 
+                               NgayKetThuc = @NgayKetThuc, TrangThai = @TrangThai
+                           WHERE MaGiamGia = @Id";
+            DatabaseHelper.ExecuteNonQuery(sql,
+                new SqlParameter("@Id", m.MaGiamGiaId),
+                new SqlParameter("@Code", m.Code.Trim().ToUpper()),
+                new SqlParameter("@MoTa", m.MoTa ?? ""),
+                new SqlParameter("@PhanTramGiam", m.PhanTramGiam),
+                new SqlParameter("@SoTienGiamToiDa", m.SoTienGiamToiDa),
+                new SqlParameter("@DonHangToiThieu", m.DonHangToiThieu),
+                new SqlParameter("@SoLuong", m.SoLuong),
+                new SqlParameter("@NgayBatDau", m.NgayBatDau),
+                new SqlParameter("@NgayKetThuc", m.NgayKetThuc),
+                new SqlParameter("@TrangThai", m.TrangThai)
+            );
+        }
+
+        public void Delete(int id)
+        {
+            string sql = "DELETE FROM MaGiamGia WHERE MaGiamGia = @Id";
+            DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id));
+        }
+
+        private MaGiamGia MapRow(DataRow r)
+        {
+            return new MaGiamGia
+            {
+                MaGiamGiaId = Convert.ToInt32(r["MaGiamGia"]),
+                Code = r["Code"].ToString(),
+                MoTa = r["MoTa"] == DBNull.Value ? "" : r["MoTa"].ToString(),
+                PhanTramGiam = Convert.ToInt32(r["PhanTramGiam"]),
+                SoTienGiamToiDa = Convert.ToDecimal(r["SoTienGiamToiDa"]),
+                DonHangToiThieu = Convert.ToDecimal(r["DonHangToiThieu"]),
+                SoLuong = Convert.ToInt32(r["SoLuong"]),
+                DaDung = Convert.ToInt32(r["DaDung"]),
+                NgayBatDau = Convert.ToDateTime(r["NgayBatDau"]),
+                NgayKetThuc = Convert.ToDateTime(r["NgayKetThuc"]),
+                TrangThai = Convert.ToBoolean(r["TrangThai"])
+            };
         }
     }
 }

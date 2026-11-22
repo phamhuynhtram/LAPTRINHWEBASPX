@@ -21,7 +21,6 @@ namespace HuynhTramFlowers
 
             if (id <= 0)
             {
-                // Fallback nếu không truyền id thì lấy bó hoa đầu tiên
                 id = 1;
             }
 
@@ -42,13 +41,6 @@ namespace HuynhTramFlowers
                 rptStems.DataSource = CurrentBoHoa.DanhSachLoaiHoa;
                 rptStems.DataBind();
 
-                // Load gallery
-                if (CurrentBoHoa.DanhSachHinhAnh.Count > 1)
-                {
-                    rptGalleryThumbs.DataSource = CurrentBoHoa.DanhSachHinhAnh;
-                    rptGalleryThumbs.DataBind();
-                }
-
                 // Load related
                 var related = boHoaDAL.GetRelated(CurrentBoHoa.MaDanhMuc, CurrentBoHoa.MaBoHoa, 4);
                 rptRelated.DataSource = related;
@@ -58,7 +50,6 @@ namespace HuynhTramFlowers
 
         protected void btnAddToCart_Click(object sender, EventArgs e)
         {
-            // Kiểm tra phân quyền: Khách vãng lai không được thêm giỏ
             if (Session["User"] == null)
             {
                 string returnUrl = Request.RawUrl;
@@ -71,7 +62,6 @@ namespace HuynhTramFlowers
 
         protected void btnBuyNow_Click(object sender, EventArgs e)
         {
-            // Kiểm tra phân quyền: Khách vãng lai không được đặt hàng
             if (Session["User"] == null)
             {
                 string returnUrl = Request.RawUrl;
@@ -121,7 +111,6 @@ namespace HuynhTramFlowers
 
             Session["Cart"] = cart;
 
-            // Cập nhật Master Page cart count
             SiteMaster master = Master as SiteMaster;
             if (master != null)
             {

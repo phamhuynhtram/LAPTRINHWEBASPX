@@ -1,11 +1,12 @@
 using System;
+using System.IO;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
 
 namespace HuynhTramFlowers.Account
 {
-    public partial class Profile : Page
+    public partial class UserProfile : Page
     {
         private NguoiDungDAL nguoiDungDAL = new NguoiDungDAL();
 
@@ -33,13 +34,47 @@ namespace HuynhTramFlowers.Account
                 Session["User"] = freshUser;
             }
 
+            bool isGoogleTempPhone = !string.IsNullOrEmpty(user.SoDienThoai) && user.SoDienThoai.StartsWith("GG_");
+            string displayPhone = isGoogleTempPhone ? "" : user.SoDienThoai;
+
             litVipName.Text = user.HoTen;
-            litVipPhone.Text = user.SoDienThoai;
+            litVipPhone.Text = displayPhone;
             litVipPoints.Text = user.DiemTichLuy.ToString();
             litSidebarName.Text = user.HoTen;
 
+            // Hiển thị Avatar ảnh thật hoặc chữ cái đầu tên thành viên
+            bool hasValidAvatar = false;
+            if (!string.IsNullOrEmpty(user.AnhDaiDien))
+            {
+                string candidate = user.AnhDaiDien.StartsWith("~") || user.AnhDaiDien.StartsWith("/")
+                    ? user.AnhDaiDien
+                    : "~/" + user.AnhDaiDien.TrimStart('/');
+
+                if (candidate.StartsWith("http", StringComparison.OrdinalIgnoreCase) || File.Exists(Server.MapPath(candidate)))
+                {
+                    imgProfileAvatar.ImageUrl = candidate;
+                    hasValidAvatar = true;
+                }
+            }
+
+            if (hasValidAvatar)
+            {
+                imgProfileAvatar.Visible = true;
+                pnlProfileInitials.Visible = false;
+            }
+            else
+            {
+                imgProfileAvatar.Visible = false;
+                pnlProfileInitials.Visible = true;
+                string cleanName = (user.HoTen ?? "").Replace("(Admin)", "").Trim();
+                string[] parts = cleanName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                litProfileInitial.Text = parts.Length > 0
+                    ? parts[parts.Length - 1].Substring(0, 1).ToUpper()
+                    : "U";
+            }
+
             txtName.Text = user.HoTen;
-            txtPhone.Text = user.SoDienThoai;
+            txtPhone.Text = displayPhone;
             txtEmail.Text = user.Email;
             txtAddress.Text = user.DiaChi;
         }
@@ -55,6 +90,7 @@ namespace HuynhTramFlowers.Account
             {
                 Session["User"] = user;
                 pnlMsg.Visible = true;
+                pnlMsg.CssClass = "alert alert-success py-2 mb-3";
                 litMsg.Text = "Cập nhật thông tin cá nhân thành công!";
                 LoadUserInfo();
             }

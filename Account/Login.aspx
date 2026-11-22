@@ -1,7 +1,6 @@
 <%@ Page Title="Đăng Nhập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="HuynhTramFlowers.Account.Login" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
-    <!-- Google Identity Services Library -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
         .auth-card {
@@ -33,6 +32,14 @@
             background-color: #7A3B3B;
             color: #FFFFFF;
         }
+        .custom-asp-checkbox input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            vertical-align: middle;
+            accent-color: #872F35;
+            cursor: pointer;
+        }
     </style>
 </asp:Content>
 
@@ -48,12 +55,10 @@
                     </p>
                 </div>
 
-                <!-- Error / Info Alert -->
                 <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-danger py-2 mb-3" style="font-size: 13px; border-radius: 10px;">
                     <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
                 </asp:Panel>
 
-                <!-- Phone & Password Form -->
                 <div class="mb-3">
                     <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại</label>
                     <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="Ví dụ: 0379226372"></asp:TextBox>
@@ -67,48 +72,38 @@
                     <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" placeholder="••••••••"></asp:TextBox>
                 </div>
 
-                <div class="mb-4 form-check">
-                    <asp:CheckBox ID="chkRememberMe" runat="server" CssClass="form-check-input" />
-                    <label class="form-check-label text-muted" style="font-size: 13px;">Ghi nhớ phiên đăng nhập</label>
+                <div class="mb-4 d-flex align-items-center">
+                    <asp:CheckBox ID="chkRememberMe" runat="server" CssClass="custom-asp-checkbox" />
+                    <label for="<%= chkRememberMe.ClientID %>" class="text-muted mb-0" style="font-size: 13px; cursor: pointer;">Ghi nhớ phiên đăng nhập</label>
                 </div>
 
                 <asp:Button ID="btnLogin" runat="server" Text="ĐĂNG NHẬP" CssClass="btn btn-dark w-100 py-2 mb-3" style="background-color: #872F35; border: none; border-radius: 12px; font-weight: 600; letter-spacing: 1px;" OnClick="btnLogin_Click" />
 
-                <!-- Google OAuth 2.0 Sign-In Section -->
                 <div class="position-relative text-center my-4">
                     <hr class="m-0" />
                     <span class="position-absolute top-50 start-50 translate-middle px-3 bg-white text-muted" style="font-size: 12px;">HOẶC</span>
                 </div>
 
-                <!-- Google Identity Services Button Container -->
                 <div id="g_id_onload"
-                     data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+                     data-client_id="765441723619-uinadd7j8f8tomt38399p5gcdafdtmcs.apps.googleusercontent.com"
+                     data-context="signin"
+                     data-ux_mode="popup"
                      data-callback="handleCredentialResponse"
-                     data-auto_prompt="false">
+                     data-auto_select="false"
+                     data-auto_prompt="false"
+                     data-itp_support="true">
                 </div>
                 <div class="d-flex justify-content-center mb-3">
-                    <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="outline" data-text="signin_with" data-size="large"></div>
-                </div>
-
-                <!-- Demo Google Login Button (Nút giả lập kiểm thử tức thì không cần ClientId thật) -->
-                <asp:Button ID="btnDemoGoogle" runat="server" Text="🌐 Đăng nhập nhanh Google Demo" CssClass="btn btn-sm btn-outline-secondary w-100 py-2 mb-3" style="border-radius: 12px; font-size: 12.5px;" OnClick="btnDemoGoogle_Click" />
-
-                <!-- Quick Test Fill Buttons (Cho Hội đồng chấm đồ án) -->
-                <div class="p-3 rounded-3 mt-3" style="background-color: #F8F5F0; border: 1px dashed #D1B073;">
-                    <div class="fw-bold mb-2" style="font-size: 11.5px; color: #7A3B3B;">⚡ Tài khoản mẫu phục vụ chấm thi:</div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="quick-fill-btn" onclick="fillAccount('0379226372', 'Admin@123')">
-                            👑 Admin (Huỳnh Trâm)
-                        </button>
-                        <button type="button" class="quick-fill-btn" onclick="fillAccount('0901234567', 'Khach@123')">
-                            🛍️ Khách 1 (Thảo My)
-                        </button>
-                        <button type="button" class="quick-fill-btn" onclick="fillAccount('0918765432', 'Khach@123')">
-                            💐 Khách 2 (Minh Khoa)
-                        </button>
+                    <div class="g_id_signin"
+                         data-type="standard"
+                         data-shape="pill"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-size="large"
+                         data-logo_alignment="left">
                     </div>
                 </div>
-
+               
                 <div class="text-center mt-4" style="font-size: 13.5px;">
                     Chưa có tài khoản? 
                     <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" style="color: #872F35; font-weight: 600;">Đăng ký ngay</a>
@@ -117,7 +112,6 @@
         </div>
     </section>
 
-    <!-- Hidden input để nhận Google JWT Token từ JS client -->
     <asp:HiddenField ID="hfGoogleToken" runat="server" />
     <asp:Button ID="btnGoogleCallback" runat="server" style="display:none;" OnClick="btnGoogleCallback_Click" />
 
@@ -132,8 +126,10 @@
         }
 
         function handleCredentialResponse(response) {
-            document.getElementById('<%= hfGoogleToken.ClientID %>').value = response.credential;
-            document.getElementById('<%= btnGoogleCallback.ClientID %>').click();
+            if (response && response.credential) {
+                document.getElementById('<%= hfGoogleToken.ClientID %>').value = response.credential;
+                document.getElementById('<%= btnGoogleCallback.ClientID %>').click();
+            }
         }
     </script>
 </asp:Content>

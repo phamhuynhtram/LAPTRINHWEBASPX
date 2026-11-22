@@ -32,8 +32,7 @@ namespace HuynhTramFlowers
                 rptItems.DataSource = CurrentOrder.ChiTiet;
                 rptItems.DataBind();
 
-                // Tạo URL VietQR Napas
-                string bank = "MB";
+                string bank = "BIDV";
                 string accNo = "0379226372";
                 string accName = Server.UrlEncode("PHAM HUYNH TRAM");
                 string memo = Server.UrlEncode(CurrentOrder.MaDonHangCode);

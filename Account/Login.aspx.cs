@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Text;
 using System.Web;
+using System.Web.Script.Serialization;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
@@ -17,7 +20,7 @@ namespace HuynhTramFlowers.Account
                 if (Request.QueryString["error"] == "unauthorized")
                 {
                     pnlAlert.Visible = true;
-                    litAlertMsg.Text = "Khu vực này yêu cầu quyền Quản trị viên (Admin). Vui lòng đăng nhập bằng tài khoản Admin.";
+                    litAlertMsg.Text = "Trang này cần quyền quản trị viên (Admin). Vui lòng đăng nhập bằng tài khoản Admin!";
                 }
             }
         }
@@ -42,7 +45,7 @@ namespace HuynhTramFlowers.Account
                 Session["UserId"] = user.MaNguoiDung;
                 Session["UserRole"] = user.TenVaiTro;
 
-                // Ghi nhớ cookie nếu check
+                // Ghi nhớ 
                 if (chkRememberMe.Checked)
                 {
                     HttpCookie cookie = new HttpCookie("HT_UserToken", user.SoDienThoai);
@@ -80,37 +83,56 @@ namespace HuynhTramFlowers.Account
             string token = hfGoogleToken.Value;
             if (!string.IsNullOrEmpty(token))
             {
-                // Giải mã payload jwt cơ bản
                 try
                 {
                     string[] parts = token.Split('.');
                     if (parts.Length > 1)
                     {
-                        string payload = parts[1];
-                        while (payload.Length % 4 != 0) payload += "=";
+                        // Chuyển Base64Url của JWT sang Base64 chuẩn
+                        string payload = parts[1].Replace('-', '+').Replace('_', '/');
+                        switch (payload.Length % 4)
+                        {
+                            case 2: payload += "=="; break;
+                            case 3: payload += "="; break;
+                        }
+
                         byte[] bytes = Convert.FromBase64String(payload);
-                        string json = System.Text.Encoding.UTF8.GetString(bytes);
+                        string json = Encoding.UTF8.GetString(bytes);
 
-                        string googleId = "GG_" + Guid.NewGuid().ToString().Substring(0, 8);
-                        string email = "googleuser@gmail.com";
-                        string name = "Khách hàng Google";
+                        // Đọc dữ liệu thật từ Google Token
+                        JavaScriptSerializer serializer = new JavaScriptSerializer();
+                        var data = serializer.Deserialize<Dictionary<string, object>>(json);
 
-                        NguoiDung user = nguoiDungDAL.LoginOrRegisterGoogle(googleId, email, name, "/Content/images/user-default.png");
-                        Session["User"] = user;
-                        Session["UserId"] = user.MaNguoiDung;
-                        Session["UserRole"] = user.TenVaiTro;
+                        string expectedClientId = "765441723619-uinadd7j8f8tomt38399p5gcdafdtmcs.apps.googleusercontent.com";
+                        string aud = data.ContainsKey("aud") ? data["aud"].ToString() : "";
 
-                        RedirectAfterLogin(user);
-                        return;
+                        if (aud == expectedClientId && data.ContainsKey("email"))
+                        {
+                            string googleId = data.ContainsKey("sub") ? data["sub"].ToString() : Guid.NewGuid().ToString();
+                            string email = data["email"].ToString();
+                            string name = data.ContainsKey("name") ? data["name"].ToString() : email.Split('@')[0];
+                            string avatar = data.ContainsKey("picture") ? data["picture"].ToString() : "/Content/images/user-default.png";
+
+                            NguoiDung user = nguoiDungDAL.LoginOrRegisterGoogle(googleId, email, name, avatar);
+                            Session["User"] = user;
+                            Session["UserId"] = user.MaNguoiDung;
+                            Session["UserRole"] = user.TenVaiTro;
+
+                            RedirectAfterLogin(user);
+                            return;
+                        }
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    pnlAlert.Visible = true;
+                    litAlertMsg.Text = "Lỗi xác thực Google: " + ex.Message;
+                    return;
                 }
             }
 
             pnlAlert.Visible = true;
-            litAlertMsg.Text = "Đăng nhập Google không thành công. Vui lòng đăng nhập bằng Số điện thoại.";
+            litAlertMsg.Text = "Đăng nhập Google không thành công. Vui lòng thử lại hoặc đăng nhập bằng Số điện thoại.";
         }
 
         private void RedirectAfterLogin(NguoiDung user)

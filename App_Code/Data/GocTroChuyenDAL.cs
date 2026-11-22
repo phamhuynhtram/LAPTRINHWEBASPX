@@ -45,6 +45,19 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        public BaiDang GetById(int id)
+        {
+            string sql = @"
+                SELECT bd.*, nd.HoTen AS TenNguoiDang, nd.AnhDaiDien AS AnhNguoiDang
+                FROM BaiDang_GocTroChuyen bd
+                INNER JOIN NguoiDung nd ON bd.MaNguoiDung = nd.MaNguoiDung
+                WHERE bd.MaBaiDang = @Id";
+
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@Id", id));
+            if (dt.Rows.Count == 0) return null;
+            return MapRowToPost(dt.Rows[0]);
+        }
+
         public int InsertPost(BaiDang p)
         {
             string sql = @"
@@ -67,6 +80,13 @@ namespace HuynhTramFlowers.Data
             return DatabaseHelper.ExecuteNonQuery(sql,
                 new SqlParameter("@Approve", approve),
                 new SqlParameter("@Id", id)) > 0;
+        }
+
+        public bool DeletePost(int id)
+        {
+            DatabaseHelper.ExecuteNonQuery("DELETE FROM BinhLuan WHERE MaBaiDang = @Id", new SqlParameter("@Id", id));
+            string sql = "DELETE FROM BaiDang_GocTroChuyen WHERE MaBaiDang = @Id";
+            return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id)) > 0;
         }
 
         public bool LikePost(int id)

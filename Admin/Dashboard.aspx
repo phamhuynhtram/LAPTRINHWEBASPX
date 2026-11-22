@@ -1,125 +1,158 @@
 <%@ Page Title="Tổng Quan Dashboard" Language="C#" MasterPageFile="~/Admin/Admin.master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="HuynhTramFlowers.Admin.Dashboard" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
-    <!-- Thư viện Chart.js cho biểu đồ doanh thu -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        .stat-card {
-            background-color: #FFFFFF;
+        .lux-stat-card {
+            background: linear-gradient(145deg, #FFFFFF 0%, #FCF9F4 100%);
             border-radius: 16px;
-            padding: 24px;
-            border: 1px solid #ECE5DE;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+            padding: 24px 26px;
+            border: 1px solid #D8BE84;
+            box-shadow: 0 6px 20px rgba(42, 27, 20, 0.04);
+            height: 100%;
             display: flex;
-            align-items: center;
-            gap: 20px;
+            flex-direction: column;
+            justify-content: flex-start;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
-        .stat-icon {
-            width: 55px;
-            height: 55px;
-            border-radius: 14px;
+        .lux-stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #C9A961;
+            box-shadow: 0 10px 26px rgba(42, 27, 20, 0.07);
+        }
+        .lux-stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: #8C7A6B;
+            margin-bottom: 12px;
+        }
+        .lux-stat-val {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            font-style: normal;
+            color: #2A1B14;
+            line-height: 1.2;
+            min-height: 34px;
             display: flex;
+            align-items: baseline;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .lux-stat-sub {
+            font-size: 12px;
+            line-height: 1.45;
+            color: #9A8A7C;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #EAE0D5;
+            min-height: 48px;
+        }
+        .lux-section-title {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            font-style: normal;
+            color: #2A1B14;
+        }
+        .lux-rank-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid #C9A961;
+            color: #872F35;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-        }
-        .stat-val {
-            font-size: 24px;
-            font-weight: 700;
-            color: #2A1B14;
+            flex-shrink: 0;
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <!-- 4 Stats Cards -->
     <div class="row g-4 mb-4">
-        <!-- Doanh thu -->
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-icon" style="background-color: #FEF3E2; color: #D1B073;">💰</div>
-                <div>
-                    <small class="text-muted text-uppercase fw-bold" style="font-size: 11px;">TỔNG DOANH THU</small>
-                    <div class="stat-val text-success">
-                        <asp:Literal ID="litRevenue" runat="server">0 đ</asp:Literal>
-                    </div>
+            <div class="lux-stat-card">
+                <div class="lux-stat-label">Tổng Doanh Thu</div>
+                <div class="lux-stat-val" style="color: #872F35;">
+                    <asp:Literal ID="litRevenue" runat="server">0 đ</asp:Literal>
                 </div>
+                <div class="lux-stat-sub">Doanh thu ghi nhận từ đơn hoàn tất</div>
             </div>
         </div>
 
-        <!-- Đơn chờ xác nhận -->
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-icon" style="background-color: #FEEEEE; color: #872F35;">📦</div>
-                <div>
-                    <small class="text-muted text-uppercase fw-bold" style="font-size: 11px;">ĐƠN CẦN XỬ LÝ</small>
-                    <div class="stat-val text-danger">
-                        <asp:Literal ID="litPendingOrders" runat="server">0</asp:Literal> đơn
-                    </div>
+            <div class="lux-stat-card">
+                <div class="lux-stat-label">Đơn Hàng Chờ Xử Lý</div>
+                <div class="lux-stat-val">
+                    <asp:Literal ID="litPendingOrders" runat="server">0</asp:Literal> <span style="font-size: 14px; font-weight: 500; color: #6E5D50;">đơn</span>
                 </div>
+                <div class="lux-stat-sub">Cần xác nhận và chuẩn bị cắm hoa</div>
             </div>
         </div>
 
-        <!-- Bó hoa đang bán -->
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-icon" style="background-color: #E8F5E9; color: #2E7D32;">💐</div>
-                <div>
-                    <small class="text-muted text-uppercase fw-bold" style="font-size: 11px;">BÓ HOA KINH DOANH</small>
-                    <div class="stat-val text-primary">
-                        <asp:Literal ID="litTotalFlowers" runat="server">22</asp:Literal> mẫu
-                    </div>
+            <div class="lux-stat-card">
+                <div class="lux-stat-label">Bó Hoa Đang Kinh Doanh</div>
+                <div class="lux-stat-val">
+                    <asp:Literal ID="litTotalFlowers" runat="server">0</asp:Literal> <span style="font-size: 14px; font-weight: 500; color: #6E5D50;">tác phẩm</span>
                 </div>
+                <div class="lux-stat-sub">Bộ sưu tập thiết kế hiện hành</div>
             </div>
         </div>
 
-        <!-- Khách hàng -->
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-                <div class="stat-icon" style="background-color: #EDE7F6; color: #512DA8;">👥</div>
-                <div>
-                    <small class="text-muted text-uppercase fw-bold" style="font-size: 11px;">KHÁCH HÀNG THÀNH VIÊN</small>
-                    <div class="stat-val">
-                        <asp:Literal ID="litTotalUsers" runat="server">0</asp:Literal>
-                    </div>
+            <div class="lux-stat-card">
+                <div class="lux-stat-label">Khách Hàng Thành Viên</div>
+                <div class="lux-stat-val">
+                    <asp:Literal ID="litTotalUsers" runat="server">0</asp:Literal> <span style="font-size: 14px; font-weight: 500; color: #6E5D50;">tài khoản</span>
                 </div>
+                <div class="lux-stat-sub">Thành viên đăng ký tích điểm VIP</div>
             </div>
         </div>
     </div>
 
-    <!-- Chart & Top Selling Flowers -->
     <div class="row g-4 mb-4">
-        <!-- Biểu đồ doanh thu 7 ngày -->
-        <div class="col-12 col-lg-8">
-            <div class="admin-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold mb-0" style="color: #7A3B3B;">📈 Biểu Đồ Doanh Thu Gần Đây</h6>
-                    <span class="badge bg-light text-dark border">Đơn vị: VNĐ</span>
+        <div class="col-12 col-lg-7">
+            <div class="admin-card h-100" style="border-color: #EAE0D5;">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2" style="border-bottom: 1px solid #F2ECE4;">
+                    <div>
+                        <div class="lux-section-title">Biểu Đồ Doanh Thu Gần Đây</div>
+                        <small class="text-muted" style="font-size: 12px;">Thống kê dòng tiền theo ngày</small>
+                    </div>
+                    <span class="text-uppercase fw-semibold" style="font-size: 11px; letter-spacing: 1px; color: #8C7A6B;">Đơn vị: VNĐ</span>
                 </div>
-                <div style="height: 300px;">
+                <div style="height: 310px;">
                     <canvas id="revenueChart"></canvas>
                 </div>
             </div>
         </div>
 
-        <!-- Top 5 Bó Hoa Bán Chạy -->
-        <div class="col-12 col-lg-4">
-            <div class="admin-card h-100">
-                <h6 class="fw-bold mb-3" style="color: #7A3B3B;">🏆 Top Bó Hoa Bán Chạy</h6>
+        <div class="col-12 col-lg-5">
+            <div class="admin-card h-100" style="border-color: #EAE0D5;">
+                <div class="mb-3 pb-2" style="border-bottom: 1px solid #F2ECE4;">
+                    <div class="lux-section-title">Hoa Bán Chạy</div>
+                    <small class="text-muted" style="font-size: 12px;">Xếp hạng theo số lượng đặt hàng</small>
+                </div>
                 <div class="list-group list-group-flush">
                     <asp:Repeater ID="rptTopFlowers" runat="server">
                         <ItemTemplate>
-                            <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center gap-2">
-                                    <img src='<%# ResolveUrl(Eval("HinhAnhChinh").ToString()) %>' alt="Hoa" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;" />
-                                    <div>
-                                        <div class="fw-bold" style="font-size: 13px;"><%# Eval("TenBoHoa") %></div>
-                                        <small class="text-muted"><%# Eval("TenDanhMuc") %></small>
+                            <div class="list-group-item px-0 py-3 d-flex align-items-center justify-content-between gap-2" style="border-color: #F4EFE9;">
+                                <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                                    <span class="lux-rank-num"><%# Container.ItemIndex + 1 %></span>
+                                    <img src='<%# ResolveUrl(Eval("HinhAnhChinh").ToString()) %>' alt="Hoa" style="width: 42px; height: 42px; object-fit: cover; border-radius: 10px; border: 1px solid #EAE0D5; flex-shrink: 0;" />
+                                    <div style="min-width: 0;">
+                                        <div class="fw-bold text-truncate" style="font-size: 13px; color: #2A1B14;"><%# Eval("TenBoHoa") %></div>
+                                        <small class="text-muted d-block text-truncate" style="font-size: 11px;"><%# Eval("TenDanhMuc") %></small>
                                     </div>
                                 </div>
-                                <div class="text-end">
-                                    <span class="badge bg-warning text-dark"><%# Eval("TongSoLuongBan") %> bó</span>
-                                    <div class="small fw-bold text-success"><%# string.Format("{0:#,##0} đ", Eval("TongDoanhThuHoa")) %></div>
+                                <div class="text-end text-nowrap flex-shrink-0">
+                                    <div class="fw-bold" style="font-size: 13px; color: #872F35;"><%# string.Format("{0:#,##0} đ", Eval("TongDoanhThuHoa")) %></div>
+                                    <small class="text-muted" style="font-size: 11px;"><%# Eval("TongSoLuongBan") %> bó đã bán</small>
                                 </div>
                             </div>
                         </ItemTemplate>
@@ -129,39 +162,41 @@
         </div>
     </div>
 
-    <!-- Recent Orders Table -->
-    <div class="admin-card">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h6 class="fw-bold mb-0" style="color: #7A3B3B;">📋 Các Đơn Hàng Mới Cần Xử Lý</h6>
-            <a href="<%= ResolveUrl("~/Admin/ManageOrders.aspx") %>" class="btn btn-sm btn-outline-dark" style="border-radius: 8px;">
-                Xem tất cả đơn hàng →
+    <div class="admin-card" style="border-color: #EAE0D5;">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid #F2ECE4;">
+            <div>
+                <div class="lux-section-title">Đơn Hàng Mới Cần Xử Lý</div>
+                <small class="text-muted" style="font-size: 12px;">Danh sách đơn đặt hoa gần nhất trên hệ thống</small>
+            </div>
+            <a href="<%= ResolveUrl("~/Admin/ManageOrders.aspx") %>" class="btn btn-sm btn-outline-dark px-3" style="border-radius: 8px; font-size: 12px;">
+                Xem tất cả đơn hàng
             </a>
         </div>
 
         <div class="table-responsive">
             <asp:GridView ID="gvRecentOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle" GridLines="None">
                 <Columns>
-                    <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="fw-bold text-danger" />
-                    <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted" />
-                    <asp:BoundField DataField="SoDienThoaiNguoiNhan" HeaderText="Số điện thoại" HeaderStyle-CssClass="text-muted" />
-                    <asp:TemplateField HeaderText="Ngày giao" HeaderStyle-CssClass="text-muted">
+                    <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-nowrap" ItemStyle-ForeColor="#872F35" />
+                    <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-semibold text-nowrap" />
+                    <asp:BoundField DataField="SoDienThoaiNguoiNhan" HeaderText="Số điện thoại" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
+                    <asp:TemplateField HeaderText="Ngày giao" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
                         <ItemTemplate>
                             <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> (<%# Eval("GioGiaoHang") %>)
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Tổng thanh toán" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="fw-bold text-success">
+                    <asp:TemplateField HeaderText="Tổng thanh toán" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-nowrap">
                         <ItemTemplate>
                             <%# string.Format("{0:#,##0} đ", Eval("TongThanhToan")) %>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted">
+                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
                         <ItemTemplate>
-                            <span class='badge <%# Eval("BadgeClass") %>'><%# Eval("TenTrangThaiTiengViet") %></span>
+                            <span class="fw-bold" style="color: #872F35;"><%# Eval("TenTrangThaiTiengViet") %></span>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end" ItemStyle-CssClass="text-end">
+                    <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end text-nowrap" ItemStyle-CssClass="text-end text-nowrap">
                         <ItemTemplate>
-                            <a href='<%# ResolveUrl("~/Admin/ManageOrders.aspx?id=" + Eval("MaDonHang")) %>' class="btn btn-sm btn-outline-primary" style="border-radius: 6px; font-size: 11px;">
+                            <a href='<%# ResolveUrl("~/Admin/ManageOrders.aspx?id=" + Eval("MaDonHang")) %>' class="btn btn-sm btn-outline-dark" style="border-radius: 6px; font-size: 11px;">
                                 Chi tiết
                             </a>
                         </ItemTemplate>
@@ -171,32 +206,66 @@
         </div>
     </div>
 
-    <!-- Script render Chart.js -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var ctx = document.getElementById('revenueChart').getContext('2d');
-            var chart = new Chart(ctx, {
+   <script>
+// @ts-nocheck
+document.addEventListener('DOMContentLoaded', function () {
+    var canvas = document.getElementById('revenueChart');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, 'rgba(135, 47, 53, 0.92)');
+    gradient.addColorStop(1, 'rgba(201, 169, 97, 0.5)');
+
+    var chartLabels = JSON.parse('<%= ChartLabelsJson %>');
+            var chartValues = JSON.parse('<%= ChartDataJson %>');
+
+            new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: <%= ChartLabelsJson %>,
+                    labels: chartLabels,
                     datasets: [{
-                        label: 'Doanh thu thực tế (VNĐ)',
-                        data: <%= ChartDataJson %>,
-                        backgroundColor: 'rgba(135, 47, 53, 0.75)',
+                        label: 'Doanh thu (VNĐ)',
+                        data: chartValues,
+                        backgroundColor: gradient,
                         borderColor: '#872F35',
-                        borderWidth: 1.5,
-                        borderRadius: 8
+                        borderWidth: 1,
+                        borderRadius: 10,
+                        barPercentage: 0.75,
+                        categoryPercentage: 0.85
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2A1B14',
+                            titleColor: '#C9A961',
+                            bodyColor: '#FFFFFF',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function (context) {
+                                    return 'Doanh thu: ' + Number(context.raw).toLocaleString('vi-VN') + ' đ';
+                                }
+                            }
+                        }
+                    },
                     scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#6E5D50', font: { size: 12, weight: '600' } }
+                        },
                         y: {
                             beginAtZero: true,
+                            border: { display: false },
+                            grid: { color: '#F0E9E0', borderDash: [4, 4] },
                             ticks: {
+                                color: '#6E5D50',
+                                font: { size: 12 },
                                 callback: function (value) {
-                                    return value.toLocaleString('vi-VN') + ' đ';
+                                    return Number(value).toLocaleString('vi-VN') + ' đ';
                                 }
                             }
                         }
@@ -204,5 +273,5 @@
                 }
             });
         });
-    </script>
+   </script>
 </asp:Content>

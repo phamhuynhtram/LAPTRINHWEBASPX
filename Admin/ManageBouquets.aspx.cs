@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using HuynhTramFlowers.Data;
@@ -34,7 +36,7 @@ namespace HuynhTramFlowers.Admin
 
         private void LoadBouquets()
         {
-            var list = boHoaDAL.GetAll();
+            var list = boHoaDAL.GetAll().OrderBy(b => b.MaBoHoa).ToList();
             gvBouquets.DataSource = list;
             gvBouquets.DataBind();
         }
@@ -48,9 +50,12 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnShowAddModal_Click(object sender, EventArgs e)
         {
+            pnlAlert.Visible = false;
             pnlEditForm.Visible = true;
             litFormTitle.Text = "Thêm Mới Bó Hoa";
             hfEditId.Value = "0";
+            hfCurrentImage.Value = "";
+            imgPreview.ImageUrl = "~/Content/images/rose.jpg";
             txtName.Text = "";
             txtPrice.Text = "";
             txtDiscountPrice.Text = "";
@@ -74,16 +79,18 @@ namespace HuynhTramFlowers.Admin
                 var b = boHoaDAL.GetById(id);
                 if (b != null)
                 {
+                    pnlAlert.Visible = false;
                     pnlEditForm.Visible = true;
                     litFormTitle.Text = "Chỉnh Sửa Bó Hoa #" + b.MaBoHoa;
                     hfEditId.Value = b.MaBoHoa.ToString();
+                    hfCurrentImage.Value = b.HinhAnhChinh;
+                    imgPreview.ImageUrl = string.IsNullOrEmpty(b.HinhAnhChinh) ? "~/Content/images/rose.jpg" : b.HinhAnhChinh;
                     txtName.Text = b.TenBoHoa;
                     ddlCategory.SelectedValue = b.MaDanhMuc.ToString();
                     ddlBadge.SelectedValue = b.Nhan ?? "";
                     txtPrice.Text = ((int)b.GiaGoc).ToString();
                     txtDiscountPrice.Text = b.GiaKhuyenMai.HasValue ? ((int)b.GiaKhuyenMai.Value).ToString() : "";
                     txtDimensions.Text = b.KichThuoc;
-                    txtImage.Text = b.HinhAnhChinh;
                     txtOccasions.Text = b.DipPhuHop;
                     txtShortDesc.Text = b.MoTaNgan;
                     txtPoeticMeaning.Text = b.YNghiaTongThe;
@@ -95,6 +102,7 @@ namespace HuynhTramFlowers.Admin
             {
                 boHoaDAL.DeleteSoft(id);
                 pnlAlert.Visible = true;
+                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
                 litAlertMsg.Text = "Đã xóa mềm bó hoa #" + id + " thành công!";
                 LoadBouquets();
             }
@@ -107,6 +115,41 @@ namespace HuynhTramFlowers.Admin
             string name = txtName.Text.Trim();
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(txtPrice.Text))
             {
+                pnlAlert.Visible = true;
+                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
+                litAlertMsg.Text = "Vui lòng nhập đầy đủ Tên bó hoa và Giá gốc!";
+                return;
+            }
+
+            string imagePath = hfCurrentImage.Value;
+
+            if (fuImage.HasFile)
+            {
+                string ext = Path.GetExtension(fuImage.FileName).ToLower();
+                if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".webp" && ext != ".gif")
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
+                    litAlertMsg.Text = "Chỉ chấp nhận tệp ảnh định dạng JPG, PNG, WEBP hoặc GIF!";
+                    return;
+                }
+
+                string folderVirtualPath = "~/Content/images/products/";
+                string folderPhysicalPath = Server.MapPath(folderVirtualPath);
+                if (!Directory.Exists(folderPhysicalPath))
+                {
+                    Directory.CreateDirectory(folderPhysicalPath);
+                }
+
+                string fileName = "bohoa_" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ext;
+                fuImage.SaveAs(Path.Combine(folderPhysicalPath, fileName));
+                imagePath = "/Content/images/products/" + fileName;
+            }
+            else if (id == 0 && string.IsNullOrEmpty(imagePath))
+            {
+                pnlAlert.Visible = true;
+                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
+                litAlertMsg.Text = "Vui lòng chọn hình ảnh từ máy tính cho bó hoa mới!";
                 return;
             }
 
@@ -126,7 +169,7 @@ namespace HuynhTramFlowers.Admin
                 MaDanhMuc = Convert.ToInt32(ddlCategory.SelectedValue),
                 GiaGoc = price,
                 GiaKhuyenMai = discount,
-                HinhAnhChinh = txtImage.Text.Trim(),
+                HinhAnhChinh = imagePath,
                 Nhan = ddlBadge.SelectedValue,
                 KichThuoc = txtDimensions.Text.Trim(),
                 DipPhuHop = txtOccasions.Text.Trim(),
@@ -137,7 +180,6 @@ namespace HuynhTramFlowers.Admin
                 SoLuongTon = 50
             };
 
-            // Lấy danh sách loài hoa cấu thành N-N từ Form POST
             var flowerStems = new Dictionary<int, int>();
             string chkFlowers = Request.Form["chkFlower"];
             if (!string.IsNullOrEmpty(chkFlowers))
@@ -160,12 +202,14 @@ namespace HuynhTramFlowers.Admin
             {
                 boHoaDAL.Insert(b, flowerStems);
                 pnlAlert.Visible = true;
-                litAlertMsg.Text = "Đã thêm mới bó hoa thành công!";
+                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
+                litAlertMsg.Text = "Đã thêm mới bó hoa và lưu ảnh thành công!";
             }
             else
             {
                 boHoaDAL.Update(b, flowerStems);
                 pnlAlert.Visible = true;
+                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
                 litAlertMsg.Text = "Đã cập nhật bó hoa #" + id + " thành công!";
             }
 

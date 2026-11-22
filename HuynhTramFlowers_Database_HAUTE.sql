@@ -1,5 +1,5 @@
 -- ============================================================================
--- DỰ ÁN BÀI TẬP LỚN: WEBSITE BÁN HOA TƯƠI HUYNHTRAM FLOWERS (CAO LÃNH, ĐỒNG THÁP)
+-- DỰ ÁN BÀI TẬP LỚN: WEBSITE BÁN HOA TƯƠI HAUTE FLOWERS (CAO LÃNH, ĐỒNG THÁP)
 -- HỆ THỐNG CƠ SỞ DỮ LIỆU SQL SERVER CHUẨN 3NF
 -- TÁC GIẢ: PHẠM HUỲNH TRÂM
 -- CÔNG NGHỆ: C# .NET FRAMEWORK 4.8 / ADO.NET / SQL SERVER
@@ -473,7 +473,7 @@ GO
 -- 1. VAI TRÒ
 SET IDENTITY_INSERT VaiTro ON;
 INSERT INTO VaiTro (MaVaiTro, TenVaiTro, MoTa) VALUES
-(1, N'Admin', N'Quản trị viên toàn quyền hệ thống HuynhTram Flowers'),
+(1, N'Admin', N'Quản trị viên toàn quyền hệ thống HAUTE Flowers'),
 (2, N'NhanVien', N'Nhân viên tiếp nhận đơn, cắm hoa và giao nhận'),
 (3, N'KhachHang', N'Khách hàng mua hoa trực tuyến');
 SET IDENTITY_INSERT VaiTro OFF;
@@ -656,7 +656,7 @@ INSERT INTO BoHoa (MaBoHoa, MaDanhMuc, TenBoHoa, Slug, MoTaNgan, MoTaChiTiet, YN
 
 (22, 1, N'Hương Sắc Đồng Tháp - Lotus & Peony', 'huong-sac-dong-thap', 
  N'Tác phẩm hoa cưới danh giá kết hợp búp sen quan âm gấp cánh và mẫu đơn nhập khẩu.', 
- N'Thiết kế tôn vinh vẻ đẹp thuần khiết Á Đông kết hợp sự sang trọng phương Tây. Búp sen Quan Âm được những nghệ nhân Huỳnh Trâm khéo léo gấp từng cánh hoa mềm mại.', 
+ N'Thiết kế tôn vinh vẻ đẹp thuần khiết Á Đông kết hợp sự sang trọng phương Tây. Búp sen Quan Âm được những nghệ nhân HAUTE khéo léo gấp từng cánh hoa mềm mại.', 
  N'Một tình yêu thuần khiết, thủy chung và thơm ngát hương đời.', 
  2190000, 1990000, '/Content/images/hoa2.jpg', N'Next Day Available', N'Cao 45cm, Rộng 38cm', N'Hoa cưới truyền thống, Lễ vu quy, Lễ đính hôn', N'Bảo quản mát 16-20 độ C.', 12, 730, 29);
 SET IDENTITY_INSERT BoHoa OFF;
@@ -791,7 +791,7 @@ GO
 SET IDENTITY_INSERT MaGiamGia ON;
 INSERT INTO MaGiamGia (MaGiamGia, Code, MoTa, PhanTramGiam, SoTienGiamToiDa, DonHangToiThieu, SoLuong, DaDung, NgayBatDau, NgayKetThuc, TrangThai) VALUES
 (1, 'CHAOBAN', N'Giảm 10% cho khách hàng mới đặt hoa lần đầu', 10, 100000, 300000, 200, 18, '2026-01-01', '2026-12-31', 1),
-(2, 'TRIAN', N'Giảm 15% tối đa 200.000đ mừng kỷ niệm HuynhTram Flowers', 15, 200000, 500000, 150, 42, '2026-01-01', '2026-12-31', 1),
+(2, 'TRIAN', N'Giảm 15% tối đa 200.000đ mừng kỷ niệm HAUTE Flowers', 15, 200000, 500000, 150, 42, '2026-01-01', '2026-12-31', 1),
 (3, 'MUAXUAN', N'Giảm trực tiếp 50.000đ cho đơn hoa mùa yêu thương', 10, 50000, 400000, 300, 65, '2026-01-01', '2026-12-31', 1),
 (4, 'LUXURY', N'Giảm 20% tối đa 500.000đ cho bộ sưu tập hoa cao cấp', 20, 500000, 1500000, 100, 12, '2026-01-01', '2026-12-31', 1),
 (5, 'FREESHIP', N'Hỗ trợ 30.000đ phí giao hoa nội ô Cao Lãnh', 5, 30000, 350000, 500, 108, '2026-01-01', '2026-12-31', 1);
@@ -801,11 +801,11 @@ GO
 -- 9. ĐƠN HÀNG MẪU VÀ CHI TIẾT ĐƠN HÀNG
 SET IDENTITY_INSERT DonHang ON;
 INSERT INTO DonHang (MaDonHang, MaDonHangCode, MaNguoiDung, MaGiamGia, HoTenNguoiNhan, SoDienThoaiNguoiNhan, DiaChiGiaoHang, NgayGiaoHang, GioGiaoHang, LoiNhanThiep, PhuongThucThanhToan, TrangThaiThanhToan, PhiGiaoHang, TongTienHang, SoTienGiam, TongThanhToan, TrangThaiDonHang, GhiChu, NgayTao) VALUES
-(1, 'HT-20261115-001', 2, 1, N'Lê Thảo My', '0901234567', N'Số 88 đường Nguyễn Huệ, Phường 1, TP. Cao Lãnh, Đồng Tháp', '2026-11-15', N'Sáng (08:00 - 11:00)', N'Chúc mừng sinh nhật bạn thân thương! Mong bạn luôn xinh đẹp như những đóa hồng ngát hương này.', N'COD', N'DaThanhToan', 0, 899000, 89900, 809100, N'HOAN_TAT', N'Đã giao đúng giờ', '2026-11-14 15:30:00'),
-(2, 'HT-20261116-002', 3, 2, N'Nguyễn Thị Mai', '0987654321', N'Số 12 đường Hùng Vương, Phường 2, TP. Cao Lãnh, Đồng Tháp', '2026-11-16', N'Chiều (14:00 - 17:00)', N'Kính tặng Mẹ yêu! Con chúc Mẹ luôn bình an và vui khỏe mỗi ngày bên gia đình.', N'ChuyenKhoanQR', N'DaThanhToan', 20000, 1009000, 151350, 877650, N'HOAN_TAT', N'Khách đã quét VietQR thành công', '2026-11-15 09:20:00'),
-(3, 'HT-20261117-003', 2, NULL, N'Lê Thảo My', '0901234567', N'Số 88 đường Nguyễn Huệ, Phường 1, TP. Cao Lãnh, Đồng Tháp', '2026-11-17', N'Sáng (08:00 - 11:00)', N'Gửi em, vạt nắng ban mai ngọt lành nhất đời anh.', N'ChuyenKhoanQR', N'DaThanhToan', 0, 1009000, 0, 1009000, N'DANG_GIAO', N'Shipper đang trên đường giao hoa', '2026-11-17 08:00:00'),
-(4, 'HT-20261118-004', 3, 3, N'Trần Minh Khoa', '0918765432', N'Tòa nhà Viettel Cao Lãnh, Phường Mỹ Phú, TP. Cao Lãnh', '2026-11-18', N'Chiều (14:00 - 17:00)', N'Chúc mừng khai trương đại hồng phát! Chúc anh chị buôn may bán đắt.', N'COD', N'ChuaThanhToan', 20000, 1009000, 50000, 979000, N'DANG_CAM_HOA', N'Florist đang chọn hoa tươi để cắm', '2026-11-18 07:45:00'),
-(5, 'HT-20261118-005', 2, NULL, N'Phan Hoàng Yến', '0933112233', N'Khu dân cư Phường 4, TP. Cao Lãnh, Đồng Tháp', '2026-11-18', N'Tối (17:00 - 20:00)', N'Mừng ngày kỷ niệm tình yêu của chúng ta!', N'ChuyenKhoanQR', N'ChuaThanhToan', 20000, 1390000, 0, 1410000, N'CHO_XAC_NHAN', N'Khách mới đặt qua web', '2026-11-18 08:30:00');
+(1, 'HT-20261115-001', 2, 1, N'Lê Thảo My', '0901234567', N'Số 88 đường Nguyễn Huệ, Phường 1, TP. Cao Lãnh, Đồng Tháp', CAST(DATEADD(DAY, -2, GETDATE()) AS DATE), N'Sáng (08:00 - 11:00)', N'Chúc mừng sinh nhật bạn thân thương! Mong bạn luôn xinh đẹp như những đóa hồng ngát hương này.', N'COD', N'DaThanhToan', 0, 899000, 89900, 809100, N'HOAN_TAT', N'Đã giao đúng giờ', DATEADD(DAY, -2, GETDATE())),
+(2, 'HT-20261116-002', 3, 2, N'Nguyễn Thị Mai', '0987654321', N'Số 12 đường Hùng Vương, Phường 2, TP. Cao Lãnh, Đồng Tháp', CAST(GETDATE() AS DATE), N'Chiều (14:00 - 17:00)', N'Kính tặng Mẹ yêu! Con chúc Mẹ luôn bình an và vui khỏe mỗi ngày bên gia đình.', N'ChuyenKhoanQR', N'DaThanhToan', 20000, 1009000, 151350, 877650, N'HOAN_TAT', N'Khách đã quét VietQR thành công', GETDATE()),
+(3, 'HT-20261117-003', 2, NULL, N'Lê Thảo My', '0901234567', N'Số 88 đường Nguyễn Huệ, Phường 1, TP. Cao Lãnh, Đồng Tháp', CAST(DATEADD(DAY, -1, GETDATE()) AS DATE), N'Sáng (08:00 - 11:00)', N'Gửi em, vạt nắng ban mai ngọt lành nhất đời anh.', N'ChuyenKhoanQR', N'DaThanhToan', 0, 1009000, 0, 1009000, N'DANG_GIAO', N'Shipper đang trên đường giao hoa', DATEADD(DAY, -1, GETDATE())),
+(4, 'HT-20261118-004', 3, 3, N'Trần Minh Khoa', '0918765432', N'Tòa nhà Viettel Cao Lãnh, Phường Mỹ Phú, TP. Cao Lãnh', CAST(GETDATE() AS DATE), N'Chiều (14:00 - 17:00)', N'Chúc mừng khai trương đại hồng phát! Chúc anh chị buôn may bán đắt.', N'COD', N'ChuaThanhToan', 20000, 1009000, 50000, 979000, N'DANG_CAM_HOA', N'Florist đang chọn hoa tươi để cắm', GETDATE()),
+(5, 'HT-20261118-005', 2, NULL, N'Phan Hoàng Yến', '0933112233', N'Khu dân cư Phường 4, TP. Cao Lãnh, Đồng Tháp', CAST(GETDATE() AS DATE), N'Tối (17:00 - 20:00)', N'Mừng ngày kỷ niệm tình yêu của chúng ta!', N'ChuyenKhoanQR', N'ChuaThanhToan', 20000, 1390000, 0, 1410000, N'CHO_XAC_NHAN', N'Khách mới đặt qua web', GETDATE());
 SET IDENTITY_INSERT DonHang OFF;
 GO
 
@@ -819,7 +819,7 @@ GO
 
 -- 10. ĐÁNH GIÁ HOA (Reviews từ khách đã mua)
 INSERT INTO DanhGia (MaNguoiDung, MaBoHoa, MaDonHang, SoSao, NoiDung, NgayDanhGia, TrangThaiDuyet) VALUES
-(2, 1, 1, 5, N'Hoa thực sự đẹp ngoài sức mong đợi! Từng bông hồng O''Hara nở to, cánh dày và thơm ngát khắp phòng. Thiệp viết tay nét chữ rất nắn nót. Mình sẽ ủng hộ shop Huỳnh Trâm dài dài!', '2026-11-15 14:00:00', 1),
+(2, 1, 1, 5, N'Hoa thực sự đẹp ngoài sức mong đợi! Từng bông hồng O''Hara nở to, cánh dày và thơm ngát khắp phòng. Thiệp viết tay nét chữ rất nắn nót. Mình sẽ ủng hộ HAUTE Flowers dài dài!', '2026-11-15 14:00:00', 1),
 (3, 2, 2, 5, N'Mẹ mình nhận hoa khen nức nở. Hoa phối màu pastel rất sang trọng, cắm tỉ mỉ và giao đúng giờ hẹn tại Cao Lãnh. Cảm ơn shop rất nhiều!', '2026-11-16 18:30:00', 1);
 GO
 
@@ -827,13 +827,13 @@ GO
 SET IDENTITY_INSERT BaiViet_MeoChamSoc ON;
 INSERT INTO BaiViet_MeoChamSoc (MaBaiViet, TieuDe, Slug, MaLoaiHoa, TomTat, NoiDung, HinhAnh, LuotXem) VALUES
 (1, N'3 Bước Cơ Bản Để Bình Hoa Cắm Tươi Lâu Suốt 7 Ngày', '3-buoc-co-ban-cham-hoa-tuoi-7-ngay', NULL, 
- N'Bí quyết vàng từ nghệ nhân hoa HuynhTram: Cắt vát 45 độ, giữ nơi thoáng mát và bổ sung nước sạch mỗi ngày.', 
+ N'Bí quyết vàng từ nghệ nhân hoa HAUTE: Cắt vát 45 độ, giữ nơi thoáng mát và bổ sung nước sạch mỗi ngày.', 
  N'Hoa tươi mang lại nguồn sinh khí diệu kỳ cho không gian sống. Tuy nhiên, nếu không biết chăm sóc đúng cách, hoa rất nhanh tàn úng. Sau đây là 3 nguyên tắc căn bản nhất: 1. Cắt vát gốc 45 độ: Luôn dùng dao hoặc kéo thật sắc cắt chéo cuống hoa ngập trong nước để không làm bọt khí lọt vào mao mạch hút nước. 2. Chọn không gian thoáng mát: Tuyệt đối tránh để bình hoa trực tiếp dưới ánh nắng gay gắt, gần quạt gió công suất lớn hoặc gần trái cây chín (khí ethylene từ trái cây sẽ làm hoa nhanh già). 3. Thay nước mỗi ngày: Vi khuẩn sinh sôi trong nước là nguyên nhân chính gây thối cuống hoa. Hãy súc bình thật sạch và bổ sung nước mới mỗi sáng.', 
  '/Content/images/hoa2.jpg', 1420),
 
 (2, N'Cách Dưỡng Hoa Hồng O''Hara Nở Căng Tròn Và Thơm Ngát', 'cach-duong-hoa-hong-ohara', 1, 
  N'Hoa hồng O''Hara kiêu kỳ kiểu Pháp cần mực nước cắm vừa phải và kỹ thuật cắt tỉa gai lá chuẩn mực.', 
- N'Hồng Pink O''Hara là loài hoa chủ đạo tại HuynhTram Flowers. Để đóa hoa nở tròn đầy như đài sen, bạn cần tỉa bỏ hết các lá phía dưới mực nước cắm. Không vặt bỏ những cánh hoa màu ngà ngoài cùng vì đó là cánh bảo vệ form hoa tự nhiên. Nên dùng nước ấm khoảng 30 độ C để kích thích búp hoa hé nở nhẹ nhàng.', 
+ N'Hồng Pink O''Hara là loài hoa chủ đạo tại HAUTE Flowers. Để đóa hoa nở tròn đầy như đài sen, bạn cần tỉa bỏ hết các lá phía dưới mực nước cắm. Không vặt bỏ những cánh hoa màu ngà ngoài cùng vì đó là cánh bảo vệ form hoa tự nhiên. Nên dùng nước ấm khoảng 30 độ C để kích thích búp hoa hé nở nhẹ nhàng.', 
  '/Content/images/rose.jpg', 980),
 
 (3, N'Bí Quyết Hồi Sinh Hoa Cẩm Tú Cầu Bị Héo Rũ Nhanh Chóng', 'bi-quyet-hoi-sinh-cam-tu-cau', 6, 
@@ -872,10 +872,10 @@ GO
 SET IDENTITY_INSERT BaiDang_GocTroChuyen ON;
 INSERT INTO BaiDang_GocTroChuyen (MaBaiDang, MaNguoiDung, TieuDe, NoiDung, HinhAnh, SoLuotThich, TrangThaiDuyet) VALUES
 (1, 2, N'Bó hoa đầu tiên tôi tự thưởng cho bản thân sau ngày bảo vệ luận văn', 
- N'Hôm nay nhận kết quả bảo vệ đồ án tốt nghiệp loại Giỏi, bước chân ra khỏi giảng đường, điều đầu tiên mình làm là ghé tiệm hoa HuynhTram tự tay chọn một bó Rose Bouquet thơm ngát. Phụ nữ chúng mình, đôi khi không cần chờ đợi ai tặng, tự yêu thương và chúc mừng chính mình là điều tuyệt vời nhất!', 
+ N'Hôm nay nhận kết quả bảo vệ đồ án tốt nghiệp loại Giỏi, bước chân ra khỏi giảng đường, điều đầu tiên mình làm là ghé atelier HAUTE Flowers tự tay chọn một bó Rose Bouquet thơm ngát. Phụ nữ chúng mình, đôi khi không cần chờ đợi ai tặng, tự yêu thương và chúc mừng chính mình là điều tuyệt vời nhất!', 
  '/Content/images/rose.jpg', 24, 1),
 (2, 3, N'Kỷ niệm ngày cưới thứ 5 tại Cao Lãnh: Bất ngờ dành cho bà xã', 
- N'Đặt bó Soleil Voreu giao đến cơ quan của vợ, lúc đầu sợ hoa dập nát khi đi đường nhưng shop bọc hoa cực kỳ chu đáo. Vợ gọi điện về giọng rưng rưng vì hạnh phúc. Cảm ơn HuynhTram Flowers đã giúp người đàn ông khô khan như mình gửi trọn yêu thương.', 
+ N'Đặt bó Soleil Voreu giao đến cơ quan của vợ, lúc đầu sợ hoa dập nát khi đi đường nhưng shop bọc hoa cực kỳ chu đáo. Vợ gọi điện về giọng rưng rưng vì hạnh phúc. Cảm ơn HAUTE Flowers đã giúp người đàn ông khô khan như mình gửi trọn yêu thương.', 
  '/Content/images/hoa4.jpg', 18, 1),
 (3, 2, N'Góc ban công nhỏ xanh mát với những bông cúc Tana bình dị', 
  N'Cuối tuần, pha một tách trà sen Đồng Tháp, ngồi ngắm bình cúc Tana cắm mộc mạc bên khung cửa sổ. Bao nhiêu mệt mỏi của tuần làm việc trôi đi hết. Hoa tươi quả thật là liều thuốc chữa lành tâm hồn dịu dàng nhất.', 
@@ -886,20 +886,33 @@ GO
 -- BÌNH LUẬN GÓC TRÒ CHUYỆN
 INSERT INTO BinhLuan (MaBaiDang, MaNguoiDung, NoiDung) VALUES
 (1, 3, N'Chúc mừng bạn Thảo My nhé! Tự thưởng cho bản thân là điều vô cùng xứng đáng.'),
-(1, 1, N'HuynhTram Flowers rất vinh dự được đồng hành cùng khoảnh khắc rạng rỡ của bạn! Chúc bạn gặt hái nhiều thành công mới.'),
+(1, 1, N'HAUTE Flowers rất vinh dự được đồng hành cùng khoảnh khắc rạng rỡ của bạn! Chúc bạn gặt hái nhiều thành công mới.'),
 (2, 2, N'Anh chồng của năm đây rồi! Chúc hai anh chị mãi mãi hạnh phúc như ngày đầu nhé.');
 GO
 
 -- 13. TIN NHẮN HỖ TRỢ KHÁCH HÀNG
 INSERT INTO TinNhanHoTro (MaNguoiDung, HoTenKhach, SdtKhach, NoiDung, PhiaShopTraLoi, DaXem) VALUES
-(2, N'Lê Thảo My', '0901234567', N'Shop ơi, bó Rose Bouquet mình muốn đổi giấy bọc sang màu kem sáng được không?', N'Dạ hoàn toàn được bạn nhé! Nghệ nhân HuynhTram sẽ đổi giấy bọc kem satin cao cấp cho bạn nha.', 1),
+(2, N'Lê Thảo My', '0901234567', N'Shop ơi, bó Rose Bouquet mình muốn đổi giấy bọc sang màu kem sáng được không?', N'Dạ hoàn toàn được bạn nhé! Nghệ nhân HAUTE sẽ đổi giấy bọc kem satin cao cấp cho bạn nha.', 1),
 (NULL, N'Võ Hoàng Quân', '0988776655', N'Mình muốn đặt hoa giao gấp trong 2 tiếng tại Phường 3 Cao Lãnh có kịp không shop?', N'Dạ kịp bạn nhé! Shop có dịch vụ hỏa tốc 2 giờ nội ô Cao Lãnh, bạn chọn mẫu hoa và để lại địa chỉ cụ thể nhé ạ.', 1);
 GO
 
 -- 14. BANNERS TRANG CHỦ
 SET IDENTITY_INSERT Banner ON;
 INSERT INTO Banner (MaBanner, TieuDe, PhuDe, HinhAnh, LienKet, ThuTu, TrangThai) VALUES
-(1, N'HUYNHTRAM FLOWERS', N'Những đóa hoa kể câu chuyện yêu thương dịu dàng nơi xứ sen Cao Lãnh', '/Content/images/banner.png', '/Flowers.aspx', 1, 1),
-(2, N'HUYNHTRAM SIGNATURE COLLECTION', N'Tuyển chọn những đóa hoa ngoại nhập quý hiếm và thiết kế độc bản', '/Content/images/banner2.png', '/Flowers.aspx', 2, 1);
+(1, N'HAUTE FLOWERS', N'Những đóa hoa kể câu chuyện yêu thương dịu dàng nơi xứ sen Cao Lãnh', '/Content/images/banner.png', '/Flowers.aspx', 1, 1),
+(2, N'HAUTE SIGNATURE COLLECTION', N'Tuyển chọn những đóa hoa ngoại nhập quý hiếm và thiết kế độc bản', '/Content/images/banner2.png', '/Flowers.aspx', 2, 1);
 SET IDENTITY_INSERT Banner OFF;
+GO
+
+-- ============================================================================
+-- ĐỒNG BỘ SỐ LƯỢNG ĐÃ BÁN THỰC TẾ GIỮA TRANG SẢN PHẨM VÀ DASHBOARD
+-- ============================================================================
+UPDATE b
+SET b.SoLuotBan = ISNULL((
+    SELECT SUM(ct.SoLuong)
+    FROM ChiTietDonHang ct
+    INNER JOIN DonHang dh ON ct.MaDonHang = dh.MaDonHang
+    WHERE ct.MaBoHoa = b.MaBoHoa AND dh.TrangThaiDonHang <> N'DA_HUY'
+), 0)
+FROM BoHoa b;
 GO

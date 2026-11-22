@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Web.Script.Serialization;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
@@ -38,6 +39,9 @@ namespace HuynhTramFlowers.Admin
                 litRevenue.Text = string.Format("{0:#,##0} đ", totalRev);
             }
 
+            var allBouquets = boHoaDAL.GetAll();
+            litTotalFlowers.Text = allBouquets.Count.ToString();
+
             var topFlowers = DatabaseHelper.ExecuteQuery("EXEC sp_TopHoaBanChay 5");
             rptTopFlowers.DataSource = topFlowers;
             rptTopFlowers.DataBind();
@@ -57,32 +61,32 @@ namespace HuynhTramFlowers.Admin
         private void LoadChartData()
         {
             DataTable dt = donHangDAL.GetRevenue7Days();
+            var revenueByDate = new Dictionary<string, decimal>();
+
+            foreach (DataRow r in dt.Rows)
+            {
+                DateTime d = Convert.ToDateTime(r["Ngay"]);
+                string key = d.ToString("dd/MM");
+                decimal val = r["DoanhThu"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThu"]) : 0;
+                revenueByDate[key] = val;
+            }
+
             var labels = new List<string>();
-            var data = new List<string>();
+            var data = new List<decimal>();
 
-            if (dt.Rows.Count == 0)
+            for (int i = 6; i >= 0; i--)
             {
-                // Dữ liệu mẫu minh họa 7 ngày
-                labels.Add("'12/11'"); data.Add("1200000");
-                labels.Add("'13/11'"); data.Add("890000");
-                labels.Add("'14/11'"); data.Add("2400000");
-                labels.Add("'15/11'"); data.Add("809100");
-                labels.Add("'16/11'"); data.Add("877650");
-                labels.Add("'17/11'"); data.Add("1009000");
-                labels.Add("'18/11'"); data.Add("1410000");
-            }
-            else
-            {
-                foreach (DataRow r in dt.Rows)
-                {
-                    DateTime d = Convert.ToDateTime(r["Ngay"]);
-                    labels.Add("'" + d.ToString("dd/MM") + "'");
-                    data.Add(Convert.ToDecimal(r["DoanhThu"]).ToString());
-                }
+                DateTime day = DateTime.Today.AddDays(-i);
+                string key = day.ToString("dd/MM");
+                decimal amount = revenueByDate.ContainsKey(key) ? revenueByDate[key] : 0;
+
+                labels.Add(key);
+                data.Add(amount);
             }
 
-            ChartLabelsJson = "[" + string.Join(",", labels.ToArray()) + "]";
-            ChartDataJson = "[" + string.Join(",", data.ToArray()) + "]";
+            var serializer = new JavaScriptSerializer();
+            ChartLabelsJson = serializer.Serialize(labels);
+            ChartDataJson = serializer.Serialize(data);
         }
     }
 }

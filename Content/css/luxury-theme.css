@@ -46,47 +46,53 @@ a {
     transition: all 0.25s ease;
 }
 
-a:hover {
-    color: var(--brand-rouge-dark);
-}
+    a:hover {
+        color: var(--brand-rouge-dark);
+    }
 
-/* 1. TOP TICKER STRIP */
 .top-ticker {
     background-color: #F0EBDD;
     border-bottom: 1px solid var(--gold-border);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: #3F2B2D;
-    padding: 10px 0;
-    letter-spacing: 0.5px;
-    height: 40px;
-    
+    padding: 8px 0;
+    letter-spacing: 0.3px;
 }
 
-.top-ticker .ticker-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 10px auto;
-}
+    .top-ticker .ticker-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+    }
 
-.top-ticker .ticker-item img {
-    width: 16px;
-    height: 16px;
-    object-fit: contain;
-}
+        .top-ticker .ticker-item img {
+            width: 15px;
+            height: 15px;
+            object-fit: contain;
+        }
 
-/* 2. NAVBAR & HEADER */
 .main-header {
-    background-color: #FDFAF7;
-    border-bottom: 1px solid var(--gold-border);
+    background-color: rgba(253, 250, 247, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(209, 176, 115, 0.45);
     position: sticky;
     top: 0;
     z-index: 1050;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.03);
-    padding: 12px 0;
+    box-shadow: 0 2px 12px rgba(42, 27, 20, 0.02);
+    padding: 14px 0;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+    .main-header.scrolled {
+        background-color: rgba(255, 251, 247, 0.98);
+        padding: 8px 0;
+        border-bottom: 1px solid var(--gold-border);
+        box-shadow: 0 10px 30px rgba(42, 27, 20, 0.08);
+    }
 
 .brand-logo img {
     width: 44px;
@@ -94,11 +100,17 @@ a:hover {
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid var(--gold-border);
-    transition: transform 0.3s ease;
+    transition: all 0.35s ease;
+}
+
+.main-header.scrolled .brand-logo img {
+    width: 38px;
+    height: 38px;
 }
 
 .brand-logo:hover img {
-    transform: rotate(5deg) scale(1.05);
+    transform: rotate(6deg) scale(1.06);
+    box-shadow: 0 4px 12px rgba(201, 169, 97, 0.35);
 }
 
 .nav-link-custom {
@@ -106,63 +118,82 @@ a:hover {
     font-family: var(--font-body);
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    padding: 8px 16px !important;
+    padding: 8px 10px !important;
     position: relative;
-    transition: all 0.25s ease;
+    transition: color 0.3s ease, transform 0.3s ease;
 }
 
-.nav-link-custom::after {
-    content: '';
-    position: absolute;
-    bottom: 2px;
-    left: 50%;
-    width: 0;
-    height: 2px;
-    background-color: var(--brand-rouge);
-    transition: all 0.3s ease;
-    transform: translateX(-50%);
-}
+    .nav-link-custom:hover {
+        color: var(--gold-accent) !important;
+        transform: translateY(-1px);
+    }
 
-.nav-link-custom:hover::after, .nav-link-custom.active::after {
-    width: 60%;
-}
+    .nav-link-custom::after {
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gold-accent), var(--brand-rouge));
+        border-radius: 2px;
+        transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        transform: translateX(-50%);
+    }
+
+    .nav-link-custom:hover::after,
+    .nav-link-custom.active::after {
+        width: 70%;
+    }
 
 .header-search {
     position: relative;
-    min-width: 220px;
+    width: 185px;
+    min-width: 160px;
+    transition: width 0.35s ease;
 }
 
-.header-search input {
-    width: 100%;
-    height: 36px;
-    background-color: #FEFEFA;
-    border: 1px solid #D1C7BD;
-    border-radius: 20px;
-    padding-left: 38px;
-    padding-right: 14px;
-    font-size: 12.5px;
-    color: var(--brand-rouge);
-    outline: none;
-    transition: border-color 0.25s, box-shadow 0.25s;
-}
+    .header-search:focus-within {
+        width: 215px;
+    }
 
-.header-search input:focus {
-    border-color: var(--brand-rouge);
-    box-shadow: 0 0 0 3px rgba(135, 47, 53, 0.1);
-}
+    .header-search input {
+        width: 100%;
+        height: 36px;
+        background-color: #FEFEFA;
+        border: 1px solid #D1C7BD;
+        border-radius: 20px;
+        padding-left: 38px;
+        padding-right: 14px;
+        font-size: 12.5px;
+        color: var(--brand-rouge);
+        outline: none;
+        transition: all 0.3s ease;
+    }
 
-.header-search .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 15px;
-    height: 15px;
-    opacity: 0.6;
-    pointer-events: none;
-}
+        .header-search input:focus {
+            border-color: var(--gold-border);
+            background-color: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(201, 169, 97, 0.18);
+        }
+
+    .header-search .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 15px;
+        height: 15px;
+        opacity: 0.6;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .header-search:focus-within .search-icon {
+        opacity: 1;
+    }
 
 .header-icon-btn {
     position: relative;
@@ -176,14 +207,16 @@ a:hover {
     justify-content: center;
     color: var(--brand-rouge);
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
 }
 
-.header-icon-btn:hover {
-    background-color: var(--bg-blush);
-    border-color: var(--gold-border);
-    transform: translateY(-2px);
-}
+    .header-icon-btn:hover {
+        background-color: var(--bg-blush);
+        border-color: var(--gold-border);
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(135, 47, 53, 0.15);
+    }
 
 .header-badge {
     position: absolute;
@@ -202,7 +235,42 @@ a:hover {
     border: 2px solid #FFFFFF;
 }
 
-/* 3. HERO SECTION */
+.btn-nav-login {
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--gold-border);
+    color: #7A3B3B;
+    background-color: transparent;
+    transition: all 0.3s ease;
+}
+
+    .btn-nav-login:hover {
+        background-color: var(--bg-blush);
+        border-color: var(--brand-rouge);
+        color: var(--brand-rouge);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(209, 176, 115, 0.25);
+    }
+
+.btn-nav-register {
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #2A1B14;
+    border: 1px solid #2A1B14;
+    color: #FFFFFF;
+    transition: all 0.3s ease;
+}
+
+    .btn-nav-register:hover {
+        background-color: var(--brand-rouge);
+        border-color: var(--brand-rouge);
+        color: #FFFFFF;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(135, 47, 53, 0.3);
+    }
+
 .hero-section {
     padding: 40px 0 60px 0;
 }
@@ -264,18 +332,17 @@ a:hover {
     position: relative;
 }
 
-.hero-carousel-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 6s ease;
-}
+    .hero-carousel-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 6s ease;
+    }
 
-.hero-carousel-wrap:hover img {
-    transform: scale(1.03);
-}
+    .hero-carousel-wrap:hover img {
+        transform: scale(1.03);
+    }
 
-/* 4. PILL FILTER TABS */
 .pill-tabs-wrap {
     display: flex;
     gap: 10px;
@@ -297,19 +364,18 @@ a:hover {
     text-transform: capitalize;
 }
 
-.pill-tab-btn:hover {
-    border-color: #474646;
-    background-color: #F8F6F4;
-}
+    .pill-tab-btn:hover {
+        border-color: #474646;
+        background-color: #F8F6F4;
+    }
 
-.pill-tab-btn.active {
-    background-color: #474646;
-    color: #FFFFFF;
-    border-color: #474646;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
+    .pill-tab-btn.active {
+        background-color: #474646;
+        color: #FFFFFF;
+        border-color: #474646;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
 
-/* 5. LUXURY FLOWER CARD */
 .flower-card {
     background-color: #FFFFFF;
     border: 1px solid #F0EAE1;
@@ -323,11 +389,11 @@ a:hover {
     position: relative;
 }
 
-.flower-card:hover {
-    transform: translateY(-8px);
-    box-shadow: var(--shadow-hover);
-    border-color: var(--gold-border);
-}
+    .flower-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--gold-border);
+    }
 
 .flower-card-thumb {
     position: relative;
@@ -338,12 +404,12 @@ a:hover {
     background-color: #FDF9F5;
 }
 
-.flower-card-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s ease;
-}
+    .flower-card-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
 
 .flower-card:hover .flower-card-thumb img {
     transform: scale(1.08);
@@ -398,17 +464,17 @@ a:hover {
     z-index: 3;
 }
 
-.wishlist-heart-btn:hover {
-    background-color: #FFFFFF;
-    transform: scale(1.15);
-    color: #E24B4B;
-}
+    .wishlist-heart-btn:hover {
+        background-color: #FFFFFF;
+        transform: scale(1.15);
+        color: #E24B4B;
+    }
 
-.wishlist-heart-btn.active {
-    color: #E24B4B;
-    background-color: #FFF0F0;
-    border-color: #FFD1D1;
-}
+    .wishlist-heart-btn.active {
+        color: #E24B4B;
+        background-color: #FFF0F0;
+        border-color: #FFD1D1;
+    }
 
 .flower-card-body {
     padding: 16px 8px 12px 8px;
@@ -419,42 +485,52 @@ a:hover {
 
 .flower-card-header {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 8px;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
 }
 
 .flower-card-title {
     font-family: var(--font-heading);
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
-    line-height: 1.25;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 48px;
 }
+    .flower-card-title a {
+        color: var(--text-primary) !important;
+        text-decoration: none;
+        transition: color 0.25s ease;
+    }
 
-.flower-card-title a {
-    color: inherit;
-}
-
-.flower-card-title a:hover {
-    color: var(--brand-rouge);
-}
+    .flower-card-title a:hover {
+        color: var(--brand-rouge) !important;
+    }
 
 .flower-card-price {
     font-family: var(--font-heading);
-    font-size: 18px;
-    font-weight: 600;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--brand-rouge);
-    white-space: nowrap;
-    margin-left: 8px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: 0;
 }
 
 .flower-card-oldprice {
     font-size: 13px;
+    font-weight: 400;
     text-decoration: line-through;
     color: #A99B91;
-    margin-right: 6px;
+    margin-right: 0;
 }
 
 .flower-card-desc {
@@ -493,13 +569,12 @@ a:hover {
     display: block;
 }
 
-.btn-reserve-order:hover {
-    background-color: var(--brand-rouge);
-    color: #FFFFFF;
-    box-shadow: 0 4px 14px rgba(135, 47, 53, 0.25);
-}
+    .btn-reserve-order:hover {
+        background-color: var(--brand-rouge);
+        color: #FFFFFF;
+        box-shadow: 0 4px 14px rgba(135, 47, 53, 0.25);
+    }
 
-/* 6. GARDEN OF POETRY */
 .garden-poetry-section {
     background-color: #FFFDFC;
     padding: 80px 0;
@@ -562,17 +637,16 @@ a:hover {
     transition: transform 0.2s ease;
 }
 
-.care-card-item:hover {
-    transform: translateX(5px);
-}
+    .care-card-item:hover {
+        transform: translateX(5px);
+    }
 
-.care-card-item img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-}
+    .care-card-item img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+    }
 
-/* 7. FOOTER */
 .main-footer {
     background-color: #FFFFFF;
     border-top: 1px dashed #7B756A;
@@ -601,15 +675,15 @@ a:hover {
     gap: 8px;
 }
 
-.subscribe-input-wrap input {
-    border: 1px solid #A29A93;
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 13px;
-    width: 100%;
-    outline: none;
-    background-color: #FDFDF9;
-}
+    .subscribe-input-wrap input {
+        border: 1px solid #A29A93;
+        border-radius: 6px;
+        padding: 10px 14px;
+        font-size: 13px;
+        width: 100%;
+        outline: none;
+        background-color: #FDFDF9;
+    }
 
 .btn-subscribe {
     background-color: #2B1810;
@@ -624,11 +698,10 @@ a:hover {
     white-space: nowrap;
 }
 
-.btn-subscribe:hover {
-    background-color: var(--brand-rouge);
-}
+    .btn-subscribe:hover {
+        background-color: var(--brand-rouge);
+    }
 
-/* 8. LIVE CHAT FLOATING WIDGET */
 .chat-widget-fab {
     position: fixed;
     bottom: 30px;
@@ -648,10 +721,10 @@ a:hover {
     transition: transform 0.3s ease, background-color 0.3s;
 }
 
-.chat-widget-fab:hover {
-    transform: scale(1.1);
-    background-color: var(--brand-rouge-dark);
-}
+    .chat-widget-fab:hover {
+        transform: scale(1.1);
+        background-color: var(--brand-rouge-dark);
+    }
 
 .chat-widget-box {
     position: fixed;
@@ -670,8 +743,15 @@ a:hover {
 }
 
 @keyframes fadeInSlideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .chat-widget-header {
@@ -690,17 +770,41 @@ a:hover {
     background-color: #FFFBF7;
 }
 
-/* 9. RESPONSIVE BREAKPOINTS */
 @media (max-width: 991px) {
-    .hero-title-main { font-size: 3.5rem; }
-    .hero-title-sub { font-size: 2.8rem; }
-    .hero-carousel-wrap { height: 380px; margin-top: 30px; }
-    .pill-tabs-wrap { justify-content: flex-start; margin-top: 20px; }
+    .hero-title-main {
+        font-size: 3.5rem;
+    }
+
+    .hero-title-sub {
+        font-size: 2.8rem;
+    }
+
+    .hero-carousel-wrap {
+        height: 380px;
+        margin-top: 30px;
+    }
+
+    .pill-tabs-wrap {
+        justify-content: flex-start;
+        margin-top: 20px;
+    }
 }
 
 @media (max-width: 767px) {
-    .hero-title-main { font-size: 2.8rem; }
-    .hero-title-sub { font-size: 2.2rem; }
-    .hero-carousel-wrap { height: 300px; }
-    .top-ticker { font-size: 11px; text-align: center; }
+    .hero-title-main {
+        font-size: 2.8rem;
+    }
+
+    .hero-title-sub {
+        font-size: 2.2rem;
+    }
+
+    .hero-carousel-wrap {
+        height: 300px;
+    }
+
+    .top-ticker {
+        font-size: 11px;
+        text-align: center;
+    }
 }

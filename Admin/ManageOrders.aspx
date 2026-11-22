@@ -2,6 +2,21 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
     <style>
+        .badge {
+            background-color: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .badge-warning, .bg-warning     { color: #D97706 !important; }
+        .badge-info, .bg-info           { color: #0891B2 !important; }
+        .badge-primary, .bg-primary     { color: #2563EB !important; }
+        .badge-success, .bg-success     { color: #16A34A !important; }
+        .badge-danger, .bg-danger       { color: #DC2626 !important; }
+        .badge-secondary, .bg-secondary { color: #6B7280 !important; }
+
         @media print {
             body * { visibility: hidden; }
             #printableInvoice, #printableInvoice * { visibility: visible; }
@@ -32,35 +47,34 @@
         <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
     </asp:Panel>
 
-    <!-- Orders GridView -->
     <div class="admin-card">
         <div class="table-responsive">
             <asp:GridView ID="gvOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle" GridLines="None" OnRowCommand="gvOrders_RowCommand">
                 <Columns>
-                    <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="fw-bold text-danger" />
-                    <asp:BoundField DataField="TenNguoiDat" HeaderText="Người đặt" HeaderStyle-CssClass="text-muted" />
-                    <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted" />
-                    <asp:BoundField DataField="SoDienThoaiNguoiNhan" HeaderText="SĐT nhận" HeaderStyle-CssClass="text-muted" />
-                    <asp:TemplateField HeaderText="Ngày & Giờ giao" HeaderStyle-CssClass="text-muted">
+                    <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-danger text-nowrap" />
+                    <asp:BoundField DataField="TenNguoiDat" HeaderText="Người đặt" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
+                    <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
+                    <asp:BoundField DataField="SoDienThoaiNguoiNhan" HeaderText="SĐT nhận" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
+                    <asp:TemplateField HeaderText="Ngày & Giờ giao" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
                         <ItemTemplate>
                             <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> (<%# Eval("GioGiaoHang") %>)
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Tổng tiền" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="fw-bold text-success">
+                    <asp:TemplateField HeaderText="Tổng tiền" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-success text-nowrap">
                         <ItemTemplate>
                             <%# string.Format("{0:#,##0} đ", Eval("TongThanhToan")) %>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted">
+                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
                         <ItemTemplate>
                             <span class='badge <%# Eval("BadgeClass") %>'><%# Eval("TenTrangThaiTiengViet") %></span>
                         </ItemTemplate>
                     </asp:TemplateField>
                     
-                    <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end" ItemStyle-CssClass="text-end">
+                    <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end text-nowrap" ItemStyle-CssClass="text-end text-nowrap">
                         <ItemTemplate>
                             <asp:LinkButton ID="btnView" runat="server" CommandName="ViewOrder" CommandArgument='<%# Eval("MaDonHang") %>' CssClass="btn btn-sm btn-outline-dark" style="border-radius: 6px; font-size: 11px;">
-                                👁️ Chi tiết & In
+                                Chi tiết & In
                             </asp:LinkButton>
                         </ItemTemplate>
                     </asp:TemplateField>
@@ -69,7 +83,6 @@
         </div>
     </div>
 
-    <!-- Modal Chi Tiết & In Phiếu Giao Hoa -->
     <asp:Panel ID="pnlOrderDetailModal" runat="server" Visible="false" CssClass="admin-card mt-4 border-2" style="border-color: #872F35;">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0" style="color: #7A3B3B;">
@@ -83,7 +96,6 @@
             </div>
         </div>
 
-        <!-- Khối phiếu giao hoa in -->
         <div id="printableInvoice" class="p-4 bg-white border rounded-3 mb-4" style="border-color: #D1B073 !important;">
             <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
                 <div>
@@ -168,7 +180,6 @@
             </div>
         </div>
 
-        <!-- Cập nhật trạng thái đơn hàng -->
         <div class="p-3 bg-light rounded-3 d-flex flex-wrap align-items-center gap-3">
             <span class="fw-bold text-dark" style="font-size: 13.5px;">Cập nhật trạng thái:</span>
             <asp:DropDownList ID="ddlUpdateStatus" runat="server" CssClass="form-select form-select-sm" style="width: 200px;">

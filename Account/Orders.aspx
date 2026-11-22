@@ -5,18 +5,94 @@
         .order-card {
             background-color: #FFFFFF;
             border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 4px 16px rgba(42, 27, 20, 0.04);
-            border: 1px solid #ECE5DE;
-            margin-bottom: 20px;
+            padding: 26px;
+            box-shadow: 0 6px 20px rgba(42, 27, 20, 0.04);
+            border: 1px solid #EAE0D5;
+            margin-bottom: 22px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        .progress-step {
-            font-size: 11.5px;
+        .order-card:hover {
+            border-color: #C9A961;
+            box-shadow: 0 10px 26px rgba(42, 27, 20, 0.07);
+        }
+        .order-card-clickable {
+            cursor: pointer;
+        }
+        .order-item-row {
+            border-bottom: 1px dashed #F0E8DF;
+        }
+        .order-item-row:last-child {
+            border-bottom: none;
+        }
+
+        /* Thanh tiến trình 4 bước Luxury */
+        .order-tracker-box {
+            background-color: #FAF6F0;
+            border: 1px solid #EAE0D5;
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 18px;
+        }
+        .tracker-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        .tracker-steps::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background-color: #E2D9CE;
+            z-index: 1;
+        }
+        .tracker-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 25%;
+        }
+        .tracker-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #E2D9CE;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            transition: all 0.25s ease;
+        }
+        .tracker-label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #9A8D84;
+        }
+        /* Bước đã hoàn thành */
+        .tracker-step.completed .tracker-circle {
+            background-color: #872F35;
+            color: #FFFFFF;
+        }
+        .tracker-step.completed .tracker-label {
+            color: #5E4D48;
             font-weight: 600;
-            color: #A0938C;
         }
-        .progress-step.active {
+        /* Bước đang ở hiện tại */
+        .tracker-step.current .tracker-circle {
+            background-color: #872F35;
+            color: #FFFFFF;
+            box-shadow: 0 0 0 5px rgba(135, 47, 53, 0.18);
+        }
+        .tracker-step.current .tracker-label {
             color: #872F35;
+            font-weight: 700;
         }
     </style>
 </asp:Content>
@@ -24,45 +100,70 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <section class="py-5" style="background-color: #FFFBF7;">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h2 class="serif-title mb-1" style="color: #2A1B14;">Lịch Sử Đơn Hàng Của Bạn</h2>
-                    <p class="text-muted mb-0" style="font-size: 13.5px;">Theo dõi tiến trình cắm hoa và hành trình giao nhận</p>
+                    <p class="text-muted mb-0" style="font-size: 13.5px;">Bấm vào từng đơn hàng để theo dõi tiến trình cắm hoa và hành trình giao nhận</p>
                 </div>
-                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2" style="background-color: #872F35; border: none; border-radius: 12px; font-size: 13px;">
-                    + Đặt thêm hoa tươi
+                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 text-nowrap" style="background-color: #872F35; border: none; border-radius: 12px; font-size: 13px; font-weight: 600;">
+                    Đặt thêm hoa tươi
                 </a>
             </div>
 
-            <asp:Repeater ID="rptOrders" runat="server">
+            <asp:Panel ID="pnlOrderAlert" runat="server" Visible="false" CssClass="alert alert-success py-2 mb-4" style="border-radius: 12px;">
+                <asp:Literal ID="litOrderAlert" runat="server"></asp:Literal>
+            </asp:Panel>
+
+            <asp:Repeater ID="rptOrders" runat="server" OnItemCommand="rptOrders_ItemCommand">
                 <ItemTemplate>
                     <div class="order-card">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center pb-3 border-bottom mb-3">
+                        <!-- Header đơn hàng (Bấm vào để xem tiến trình) -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom mb-3 order-card-clickable"
+                            style="border-color: #EFE7DE !important;"
+                            onclick="toggleOrderTracker('tracker_<%# Eval("MaDonHang") %>')">
                             <div>
-                                <span class="fw-bold" style="font-size: 16px; color: #7A3B3B;"><%# Eval("MaDonHangCode") %></span>
+                                <span class="fw-bold" style="font-size: 16px; color: #872F35;"><%# Eval("MaDonHangCode") %></span>
                                 <span class="text-muted ms-2" style="font-size: 12.5px;">Đặt ngày: <%# Convert.ToDateTime(Eval("NgayTao")).ToString("dd/MM/yyyy HH:mm") %></span>
+                                <span class="ms-2 text-muted" style="font-size: 11.5px; text-decoration: underline;">(Xem tiến trình)</span>
                             </div>
-                            <div>
-                                <span class='badge <%# Eval("BadgeClass") %>' style="font-size: 12px; padding: 6px 14px; border-radius: 20px;">
+                            <div class="d-flex align-items-center gap-3" onclick="event.stopPropagation();">
+                                <span class="fw-bold" style='<%# GetStatusTextStyle(Eval("TenTrangThaiTiengViet")) %>'>
                                     <%# Eval("TenTrangThaiTiengViet") %>
                                 </span>
+                                <asp:LinkButton ID="lnkCancelOrder" runat="server"
+                                    CommandName="CancelOrder"
+                                    CommandArgument='<%# Eval("MaDonHang") %>'
+                                    Visible='<%# IsCancellable(Eval("TenTrangThaiTiengViet")) %>'
+                                    OnClientClick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');"
+                                    CssClass="btn btn-sm btn-outline-danger px-3 py-1"
+                                    style="border-radius: 8px; font-size: 12px;">
+                                    Hủy đơn hàng
+                                </asp:LinkButton>
                             </div>
                         </div>
 
+                        <!-- Khung theo dõi 4 bước (Mở sẵn cho đơn đầu tiên, bấm vào đơn khác sẽ mở ra) -->
+                        <div id='tracker_<%# Eval("MaDonHang") %>' class="order-tracker-box" style='<%# Container.ItemIndex == 0 ? "display: block;" : "display: none;" %>'>
+                            <%# RenderOrderTrackerHtml(Eval("TenTrangThaiTiengViet")) %>
+                        </div>
+
                         <!-- Danh sách hoa trong đơn -->
-                        <div class="mb-3">
+                        <div class="mb-3 order-card-clickable" onclick="toggleOrderTracker('tracker_<%# Eval("MaDonHang") %>')">
                             <asp:Repeater ID="rptItems" runat="server" DataSource='<%# Eval("ChiTiet") %>'>
                                 <ItemTemplate>
-                                    <div class="d-flex align-items-center justify-content-between py-2">
+                                    <div class="d-flex align-items-center justify-content-between py-2 order-item-row">
                                         <div class="d-flex align-items-center gap-3">
-                                            <img src='<%# ResolveUrl(Eval("HinhAnh").ToString()) %>' alt="Hoa" style="width: 55px; height: 55px; object-fit: cover; border-radius: 10px;" />
+                                            <img src='<%# ResolveUrl(Eval("HinhAnh") != null && !string.IsNullOrEmpty(Eval("HinhAnh").ToString()) ? Eval("HinhAnh").ToString() : "~/Content/images/rose.jpg") %>'
+                                                alt="Hoa" style="width: 56px; height: 56px; object-fit: cover; border-radius: 10px; border: 1px solid #EAE0D5;" />
                                             <div>
                                                 <div class="fw-bold" style="font-size: 14px; color: #2A1B14;"><%# Eval("TenBoHoa") %></div>
                                                 <small class="text-muted">Số lượng: <%# Eval("SoLuong") %> x <%# string.Format("{0:#,##0} đ", Eval("DonGia")) %></small>
-                                                <%# !string.IsNullOrEmpty(Eval("LoiNhanThiep").ToString()) ? "<div class='small text-muted fst-italic'>Thiệp: \"" + Eval("LoiNhanThiep") + "\"</div>" : "" %>
+                                                <%# Eval("LoiNhanThiep") != null && !string.IsNullOrEmpty(Eval("LoiNhanThiep").ToString())
+                                                    ? "<div class='small text-muted fst-italic mt-1'>Lời thiệp: \"" + Server.HtmlEncode(Eval("LoiNhanThiep").ToString()) + "\"</div>"
+                                                    : "" %>
                                             </div>
                                         </div>
-                                        <div class="fw-bold" style="color: #2A1B14; font-size: 14px;">
+                                        <div class="fw-bold text-nowrap ms-3" style="color: #2A1B14; font-size: 14px;">
                                             <%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %>
                                         </div>
                                     </div>
@@ -70,15 +171,14 @@
                             </asp:Repeater>
                         </div>
 
-                        <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top" style="font-size: 13px;">
-                            <div class="text-muted">
-                                📍 Người nhận: <strong><%# Eval("HoTenNguoiNhan") %></strong> (<%# Eval("SoDienThoaiNguoiNhan") %>) - <%# Eval("DiaChiGiaoHang") %>
-                                <br />
-                                🕒 Lịch giao: <strong><%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %></strong> - <%# Eval("GioGiaoHang") %>
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pt-3 border-top" style="font-size: 13px; border-color: #EFE7DE !important;">
+                            <div class="text-muted" style="line-height: 1.7;">
+                                <div><strong style="color: #2A1B14;">Người nhận:</strong> <%# Eval("HoTenNguoiNhan") %> (<%# Eval("SoDienThoaiNguoiNhan") %>) — <%# Eval("DiaChiGiaoHang") %></div>
+                                <div><strong style="color: #2A1B14;">Lịch giao dự kiến:</strong> <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> (<%# Eval("GioGiaoHang") %>)</div>
                             </div>
-                            <div class="text-end mt-2 mt-md-0">
+                            <div class="text-end text-nowrap">
                                 <span class="text-muted">Tổng thanh toán:</span>
-                                <span class="serif-title fw-bold fs-5 ms-2" style="color: #872F35;">
+                                <span class="fw-bold fs-5 ms-2" style="color: #872F35;">
                                     <%# string.Format("{0:#,##0} đ", Eval("TongThanhToan")) %>
                                 </span>
                             </div>
@@ -88,13 +188,20 @@
             </asp:Repeater>
 
             <asp:Panel ID="pnlNoOrders" runat="server" Visible="false" CssClass="text-center py-5">
-                <div style="font-size: 50px;">📦</div>
                 <h4 class="serif-title mt-3" style="color: #7A3B3B;">Bạn chưa có đơn hàng nào</h4>
                 <p class="text-muted">Hãy chọn ngay một bó hoa rực rỡ để trao gửi yêu thương đến người thân yêu bạn nhé!</p>
-                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 mt-2" style="background-color: #872F35; border: none; border-radius: 12px;">
+                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 mt-2" style="background-color: #872F35; border: none; border-radius: 12px; font-size: 13px;">
                     Khám phá bộ sưu tập hoa
                 </a>
             </asp:Panel>
         </div>
     </section>
+    S
+    <script>
+function toggleOrderTracker(trackerId) {
+    var el = document.getElementById(trackerId);
+    if (!el) return;
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+        }
+    </script>
 </asp:Content>

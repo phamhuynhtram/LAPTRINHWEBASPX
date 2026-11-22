@@ -67,7 +67,7 @@
                                                 <h5 class="serif-title mb-1" style="font-size: 16px; color: #2A1B14;">
                                                     <a href='<%# ResolveUrl("~/FlowerDetail.aspx?id=" + Eval("MaBoHoa")) %>' class="text-decoration-none text-dark"><%# Eval("TenBoHoa") %></a>
                                                 </h5>
-                                                <%# !string.IsNullOrEmpty(Eval("LoiNhanThiep").ToString()) ? "<div class='text-muted small fst-italic'>Thiệp: \"" + Eval("LoiNhanThiep") + "\"</div>" : "" %>
+                                                <%# Eval("LoiNhanThiep") != null && !string.IsNullOrEmpty(Eval("LoiNhanThiep").ToString()) ? "<div class='text-muted small fst-italic'>Thiệp: \"" + Eval("LoiNhanThiep") + "\"</div>" : "" %>
                                             </div>
                                         </div>
 
@@ -156,7 +156,7 @@
                             </a>
 
                             <div class="mt-3 text-center" style="font-size: 12px; color: #8F7F77;">
-                                🛡️ Bảo mật thanh toán & Cam kết hoa tươi 100%
+                                Bảo mật thanh toán &amp; Cam kết hoa tươi 100%
                             </div>
                         </div>
                     </div>
@@ -165,7 +165,11 @@
 
             <!-- Empty Cart Panel -->
             <asp:Panel ID="pnlCartEmpty" runat="server" Visible="false" CssClass="text-center py-5">
-                <div style="font-size: 60px;">🛒</div>
+                <div class="mb-3" style="color: #872F35;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                    </svg>
+                </div>
                 <h3 class="serif-title mt-3" style="color: #7A3B3B;">Giỏ hàng của bạn đang trống</h3>
                 <p class="text-muted">Chưa có đóa hoa nào được chọn. Hãy ghé xem bộ sưu tập hoa tươi của chúng tôi nhé!</p>
                 <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 mt-2" style="background-color: #872F35; border: none; border-radius: 12px;">

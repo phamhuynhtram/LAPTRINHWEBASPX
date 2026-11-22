@@ -5,32 +5,49 @@
         .checkout-box {
             background-color: #FFFFFF;
             border-radius: 20px;
-            padding: 30px;
+            padding: 28px;
             box-shadow: 0 4px 16px rgba(42, 27, 20, 0.04);
             border: 1px solid #ECE5DE;
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
         .checkout-title {
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
             color: #7A3B3B;
-            border-bottom: 2px solid #C9A961;
-            padding-bottom: 8px;
+            border-bottom: 1px solid #E5D3B3;
+            padding-bottom: 10px;
             margin-bottom: 20px;
             display: flex;
             align-items: center;
             gap: 8px;
+            letter-spacing: 0.3px;
         }
         .payment-option-card {
-            border: 1px solid #D1C7BD;
+            border: 1px solid #DDD4CA;
             border-radius: 14px;
-            padding: 16px;
+            padding: 16px 18px;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.2s ease;
+            display: block;
+            height: 100%;
+            background-color: #FFFFFF;
         }
         .payment-option-card:hover {
             border-color: #872F35;
-            background-color: #FFFDFC;
+            background-color: #FFFDFB;
+        }
+        .payment-option-card.selected {
+            border-color: #872F35;
+            background-color: #FDF9F6;
+            box-shadow: 0 0 0 1px #872F35;
+        }
+        .asp-radio-wrap input[type="radio"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #872F35;
+            cursor: pointer;
+            margin: 0;
+            flex-shrink: 0;
         }
     </style>
 </asp:Content>
@@ -38,7 +55,7 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <section class="py-5" style="background-color: #FFFBF7;">
         <div class="container">
-            <h2 class="serif-title mb-1" style="color: #2A1B14;">Thông Tin Giao Hoa & Thanh Toán</h2>
+            <h2 class="serif-title mb-1" style="color: #2A1B14;">Thông Tin Giao Hoa &amp; Thanh Toán</h2>
             <p class="text-muted mb-4" style="font-size: 13.5px;">Vui lòng điền thông tin người nhận và chọn thời gian giao hoa tại Đồng Tháp</p>
 
             <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-danger py-2 mb-3">
@@ -46,12 +63,13 @@
             </asp:Panel>
 
             <div class="row g-4">
-                <!-- Left: Receiver & Delivery Details -->
                 <div class="col-12 col-lg-8">
-                    <!-- Box 1: Receiver Info -->
                     <div class="checkout-box">
                         <div class="checkout-title">
-                            <span>👤 1. THÔNG TIN NGƯỜI NHẬN HOA</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <span>1. THÔNG TIN NGƯỜI NHẬN HOA</span>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
@@ -77,10 +95,12 @@
                         </div>
                     </div>
 
-                    <!-- Box 2: Schedule & Card Message -->
                     <div class="checkout-box">
                         <div class="checkout-title">
-                            <span>🕒 2. THỜI GIAN GIAO HOA & THIỆP CHÚC</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>2. THỜI GIAN GIAO HOA &amp; THIỆP CHÚC</span>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
@@ -107,43 +127,40 @@
                         </div>
                     </div>
 
-                    <!-- Box 3: Payment Method -->
                     <div class="checkout-box">
                         <div class="checkout-title">
-                            <span>💳 3. PHƯƠNG THỨC THANH TOÁN</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+                            </svg>
+                            <span>3. PHƯƠNG THỨC THANH TOÁN</span>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
-                                <div class="payment-option-card">
-                                    <div class="form-check">
-                                        <asp:RadioButton ID="rbCOD" runat="server" GroupName="PaymentMethod" Checked="true" CssClass="form-check-input" />
-                                        <label class="form-check-label fw-bold ms-2" for="<%= rbCOD.ClientID %>">
-                                            💵 Tiền mặt khi nhận hoa (COD)
-                                        </label>
+                                <label class="payment-option-card" for="<%= rbCOD.ClientID %>" id="cardCOD">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <asp:RadioButton ID="rbCOD" runat="server" GroupName="PaymentMethod" Checked="true" CssClass="asp-radio-wrap d-inline-flex align-items-center" />
+                                        <span class="fw-bold" style="font-size: 14.5px; color: #2A1B14;">Tiền mặt khi nhận hoa (COD)</span>
                                     </div>
-                                    <small class="text-muted d-block mt-2 ps-4">
+                                    <small class="text-muted d-block mt-2" style="padding-left: 25px; line-height: 1.55;">
                                         Thanh toán cho nhân viên giao hoa sau khi kiểm tra hoa nguyên vẹn.
                                     </small>
-                                </div>
+                                </label>
                             </div>
                             <div class="col-12 col-md-6">
-                                <div class="payment-option-card">
-                                    <div class="form-check">
-                                        <asp:RadioButton ID="rbVietQR" runat="server" GroupName="PaymentMethod" CssClass="form-check-input" />
-                                        <label class="form-check-label fw-bold ms-2" for="<%= rbVietQR.ClientID %>">
-                                            📱 Chuyển khoản quét mã VietQR
-                                        </label>
+                                <label class="payment-option-card" for="<%= rbVietQR.ClientID %>" id="cardVietQR">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <asp:RadioButton ID="rbVietQR" runat="server" GroupName="PaymentMethod" CssClass="asp-radio-wrap d-inline-flex align-items-center" />
+                                        <span class="fw-bold" style="font-size: 14.5px; color: #2A1B14;">Chuyển khoản quét mã VietQR</span>
                                     </div>
-                                    <small class="text-muted d-block mt-2 ps-4">
+                                    <small class="text-muted d-block mt-2" style="padding-left: 25px; line-height: 1.55;">
                                         Quét mã QR tự động điền số tài khoản, số tiền và mã đơn hàng.
                                     </small>
-                                </div>
+                                </label>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right: Order Summary Sticky -->
                 <div class="col-12 col-lg-4">
                     <div class="checkout-box" style="position: sticky; top: 100px; border-color: #D1B073;">
                         <h4 class="serif-title mb-3" style="font-size: 20px; color: #7A3B3B;">Đơn Hàng Của Bạn</h4>
@@ -177,7 +194,7 @@
                                 <span class="fw-bold"><asp:Literal ID="litShipFee" runat="server">20,000 đ</asp:Literal></span>
                             </div>
 
-                            <hr />
+                            <hr style="border-color: #EAE0D5;" />
 
                             <div class="d-flex justify-content-between align-items-baseline mb-4">
                                 <span class="fw-bold">TỔNG THANH TOÁN:</span>
@@ -193,4 +210,25 @@
             </div>
         </div>
     </section>
+
+    <script>
+        // @ts-nocheck
+        (function () {
+            var rbCOD = document.getElementById('<%= rbCOD.ClientID %>');
+    var rbVietQR = document.getElementById('<%= rbVietQR.ClientID %>');
+    var cardCOD = document.getElementById('cardCOD');
+    var cardVietQR = document.getElementById('cardVietQR');
+
+    function syncPaymentCards() {
+        if (!rbCOD || !rbVietQR) return;
+        cardCOD.classList.toggle('selected', rbCOD.checked);
+        cardVietQR.classList.toggle('selected', rbVietQR.checked);
+    }
+
+    if (rbCOD) rbCOD.addEventListener('change', syncPaymentCards);
+    if (rbVietQR) rbVietQR.addEventListener('change', syncPaymentCards);
+    document.addEventListener('DOMContentLoaded', syncPaymentCards);
+    syncPaymentCards();
+})();
+</script>
 </asp:Content>

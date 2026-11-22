@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Web.Services;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
@@ -29,6 +30,20 @@ namespace HuynhTramFlowers
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine("Loi load care articles: " + ex.Message);
+            }
+        }
+
+        [WebMethod]
+        public static int TangLuotXem(int maBaiViet)
+        {
+            try
+            {
+                BaiVietDAL articleDal = new BaiVietDAL();
+                return articleDal.TangLuotXem(maBaiViet);
+            }
+            catch
+            {
+                return -1;
             }
         }
     }

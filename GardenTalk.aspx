@@ -1,22 +1,20 @@
-<%@ Page Title="Góc Trò Chuyện & Nhật Ký Hoa | HuynhTram Flowers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="GardenTalk.aspx.cs" Inherits="HuynhTramFlowers.GardenTalk" %>
+<%@ Page Title="Góc Trò Chuyện & Nhật Ký Hoa | HAUTE Flowers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="GardenTalk.aspx.cs" Inherits="HuynhTramFlowers.GardenTalk" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
-    <!-- HERO HEADER -->
     <section class="py-5" style="background: linear-gradient(135deg, #FFFBF7 0%, #FAF0E6 100%); border-bottom: 1px solid #EFE8E1;">
         <div class="container text-center py-4">
             <span class="badge-botanical mb-3 d-inline-block">GARDEN OF MEMORIES</span>
-            <h1 class="serif-title mb-3" style="color: #7A3B3B; font-size: 38px;">Góc Trò Chuyện & Nhật Ký Hoa Cỏ</h1>
+            <h1 class="serif-title mb-3" style="color: #7A3B3B; font-size: 38px;">Góc Trò Chuyện &amp; Nhật Ký Hoa Cỏ</h1>
             <p class="mx-auto text-muted mb-4" style="max-width: 650px; font-size: 15px; line-height: 1.8;">
-                Nơi những người yêu hoa cùng HuynhTram sẻ chia từng khoảnh khắc nhận hoa, câu chuyện kỷ niệm ngọt ngào
+                Nơi những người yêu hoa cùng HAUTE sẻ chia từng khoảnh khắc nhận hoa, câu chuyện kỷ niệm ngọt ngào
                 và cảm xúc đong đầy trong từng đóa hoa tươi trao gửi.
             </p>
             <button type="button" class="btn btn-dark px-4 py-2 rounded-pill shadow-sm" style="background-color: #872F35; border: none; font-size: 14px;" data-bs-toggle="modal" data-bs-target="#modalShareStory">
-                ✨ Chia Sẻ Câu Chuyện Của Bạn
+                Chia Sẻ Câu Chuyện Của Bạn
             </button>
         </div>
     </section>
 
-    <!-- CONTENT FEED -->
     <section class="py-5">
         <div class="container">
             <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-success rounded-4 text-center mb-4">
@@ -35,7 +33,7 @@
                                 
                                 <div class="card-body p-4 d-flex flex-column">
                                     <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 12px; color: #8F7F77;">
-                                        <span>✍ <strong><%# Eval("TenNguoiDang") %></strong></span>
+                                        <span><strong><%# Eval("TenNguoiDang") %></strong></span>
                                         <span><%# string.Format("{0:dd/MM/yyyy}", Eval("NgayTao")) %></span>
                                     </div>
                                     <h5 class="serif-title mb-3" style="color: #2A1B14; font-size: 18px; line-height: 1.4;">
@@ -45,7 +43,6 @@
                                         <%# Eval("NoiDung") %>
                                     </p>
 
-                                    <!-- Bottom like action -->
                                     <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top" style="border-color: #F5EAE1 !important;">
                                         <asp:LinkButton ID="btnLike" runat="server" CommandName="Like" CommandArgument='<%# Eval("MaBaiDang") %>' CssClass="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" style="font-size: 12px;">
                                             ❤️ Yêu thích (<%# Eval("SoLuotThich") %>)
@@ -61,7 +58,6 @@
         </div>
     </section>
 
-    <!-- MODAL ĐĂNG BÀI CHIA SẺ -->
     <div class="modal fade" id="modalShareStory" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow">
@@ -80,7 +76,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label" style="font-size: 13px; font-weight: 600;">Lời tâm sự / Trải nghiệm</label>
-                        <asp:TextBox ID="txtStoryContent" runat="server" TextMode="MultiLine" Rows="4" CssClass="form-control" placeholder="Kể cho HuynhTram và mọi người nghe về nụ cười của người nhận hay cảm xúc của bạn khi nhận được hoa nhé..." />
+                        <asp:TextBox ID="txtStoryContent" runat="server" TextMode="MultiLine" Rows="4" CssClass="form-control" placeholder="Kể cho HAUTE và mọi người nghe về nụ cười của người nhận hay cảm xúc của bạn khi nhận được hoa nhé..." />
                     </div>
                     <div class="mb-3">
                         <label class="form-label" style="font-size: 13px; font-weight: 600;">Đường dẫn ảnh hoa thực tế (tùy chọn)</label>

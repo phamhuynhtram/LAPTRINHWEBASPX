@@ -5,70 +5,62 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%: Page.Title %> - HuynhTram Flowers | Tiệm Hoa Tươi Cao Cấp Cao Lãnh</title>
+    <title><%: Page.Title %> - HAUTE Flowers | Tiệm Hoa Tươi Cao Cấp Cao Lãnh</title>
     
-    <!-- CSS Bootstrap 5 & Luxury Theme -->
     <link href="~/Content/bootstrap/css/bootstrap.min.css" rel="stylesheet" runat="server" />
     <link href="~/Content/css/luxury-theme.css" rel="stylesheet" runat="server" />
-    <link rel="icon" type="image/png" href="~/Content/images/logo.png" runat="server" />
+    <link rel="icon" type="image/png" href="~/Content/images/logo.png?v=2" runat="server" />
 
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
     </asp:ContentPlaceHolder>
 </head>
 <body>
     <form id="form1" runat="server">
-       
 
-        <!-- 2. MAIN NAVBAR & HEADER -->
         <header class="main-header">
             <nav class="navbar navbar-expand-lg navbar-light p-0">
                 <div class="container">
-                    <!-- Brand Logo -->
                     <a class="navbar-brand brand-logo d-flex align-items-center me-4" href="<%= ResolveUrl("~/Default.aspx") %>">
-                        <img src="<%= ResolveUrl("~/Content/images/logo.png") %>" alt="HuynhTram Logo" class="me-2" />
-                        <span class="d-none d-sm-inline serif-title" style="font-size: 20px; color: #7A3B3B; letter-spacing: 1px;">HuynhTram</span>
+                        <img src="<%= ResolveUrl("~/Content/images/logo.png") %>" alt="HAUTE Logo" class="me-2" />
+                        <span class="d-none d-sm-inline serif-title" style="font-size: 20px; color: #7A3B3B; letter-spacing: 2px; font-weight: 700;">HAUTE</span>
                     </a>
 
-                    <!-- Mobile Toggle -->
                     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                         <span class="navbar-toggler-icon"></span>
                     </button>
 
-                    <!-- Nav Links -->
                     <div class="collapse navbar-collapse" id="mainNav">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0" style="font-size: 13px;">
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom" href="<%= ResolveUrl("~/Default.aspx") %>">TRANG CHỦ</a>
+                                <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/Default.aspx") %>">TRANG CHỦ</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom" href="<%= ResolveUrl("~/Flowers.aspx") %>">BỘ SƯU TẬP HOA</a>
+                                <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/Flowers.aspx") %>">BỘ SƯU TẬP HOA</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom" href="<%= ResolveUrl("~/Promotions.aspx") %>">ƯU ĐÃI</a>
+                                <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/Promotions.aspx") %>">ƯU ĐÃI</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom" href="<%= ResolveUrl("~/GardenTalk.aspx") %>">GÓC TRÒ CHUYỆN</a>
+                                <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/GardenTalk.aspx") %>">GÓC TRÒ CHUYỆN</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom" href="<%= ResolveUrl("~/CareTips.aspx") %>">MẸO CHĂM HOA</a>
+                                <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/CareTips.aspx") %>">MẸO CHĂM HOA</a>
                             </li>
                         </ul>
 
-                        <!-- Right Tools: Search, Wishlist, Cart, Account -->
                         <div class="d-flex align-items-center gap-3">
-                            <!-- Live Search Input -->
                             <div class="header-search">
                                 <img src="<%= ResolveUrl("~/Content/images/find.png") %>" class="search-icon" alt="Search" />
                                 <input type="text" id="txtHeaderSearch" placeholder="Tìm tên hoa, ý nghĩa..." onkeydown="if(event.key==='Enter'){ searchFlowers(); return false; }" />
                             </div>
 
-                            <!-- Wishlist Icon -->
                             <a href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>" class="header-icon-btn text-decoration-none" title="Hoa yêu thích">
-                                <img src="<%= ResolveUrl("~/Content/images/like1.png") %>" alt="Wishlist" style="width: 18px; height: 18px;" />
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"/>
+                                </svg>
                                 <span class="header-badge" id="wishlistCountBadge" style="display: none;">0</span>
                             </a>
 
-                            <!-- Shopping Cart Icon -->
                             <a href="<%= ResolveUrl("~/Cart.aspx") %>" class="header-icon-btn text-decoration-none" title="Giỏ hàng hoa tươi">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                   <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
@@ -76,34 +68,38 @@
                                 <span class="header-badge" id="cartCountBadge" runat="server">0</span>
                             </a>
 
-                            <!-- Account Menu -->
                             <asp:Panel ID="pnlGuest" runat="server" CssClass="d-flex align-items-center gap-2">
-                                <a href="<%= ResolveUrl("~/Account/Login.aspx") %>" class="btn btn-sm btn-outline-secondary px-3 py-1" style="border-radius: 20px; font-size: 12px; font-weight: 600; border-color: #D1B073; color: #7A3B3B;">
+                                <a href="<%= ResolveUrl("~/Account/Login.aspx") %>" class="btn btn-sm btn-outline-secondary px-3 py-1 text-nowrap" style="border-radius: 20px; font-size: 12px; font-weight: 600; border-color: #D1B073; color: #7A3B3B;">
                                     Đăng nhập
                                 </a>
-                                <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" class="btn btn-sm btn-dark px-3 py-1" style="border-radius: 20px; font-size: 12px; font-weight: 600; background-color: #2A1B14;">
+                                <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" class="btn btn-sm btn-dark px-3 py-1 text-nowrap" style="border-radius: 20px; font-size: 12px; font-weight: 600; background-color: #2A1B14;">
                                     Đăng ký
                                 </a>
                             </asp:Panel>
 
                             <asp:Panel ID="pnlUser" runat="server" Visible="false" CssClass="dropdown">
                                 <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                    <asp:Image ID="imgAvatar" runat="server" CssClass="rounded-circle me-2" Width="32" Height="32" ImageUrl="~/Content/images/user-default.png" />
-                                    <span class="d-none d-md-inline" style="font-size: 13px; font-weight: 600; color: #2A1B14;">
+                                    <asp:Image ID="imgAvatar" runat="server" CssClass="rounded-circle me-2" Width="32" Height="32"
+                                        style="object-fit: cover; border: 1.5px solid #C9A961;" Visible="false" />
+                                    <asp:Panel ID="pnlAvatarInitials" runat="server" CssClass="rounded-circle me-2 d-inline-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px; background-color: #2A1B14; color: #C9A961; border: 1.5px solid #C9A961; font-size: 13px; font-weight: 700; flex-shrink: 0;">
+                                        <asp:Literal ID="litAvatarInitial" runat="server">U</asp:Literal>
+                                    </asp:Panel>
+                                    <span class="d-none d-md-inline text-nowrap" style="font-size: 13px; font-weight: 600; color: #2A1B14;">
                                         <asp:Literal ID="litUserName" runat="server"></asp:Literal>
                                     </span>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius: 14px; min-width: 200px;">
                                     <li><h6 class="dropdown-header text-muted">Tài khoản thành viên</h6></li>
-                                    <li><a class="dropdown-item py-2" href="<%= ResolveUrl("~/Account/Profile.aspx") %>">Hồ sơ cá nhân</a></li>
+                                    <li><a class="dropdown-item py-2" href="<%= ResolveUrl("~/Account/UserProfile.aspx") %>">Hồ sơ cá nhân</a></li>
                                     <li><a class="dropdown-item py-2" href="<%= ResolveUrl("~/Account/Orders.aspx") %>">Lịch sử đơn hàng</a></li>
                                     <li><a class="dropdown-item py-2" href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>">Bó hoa yêu thích</a></li>
-                                    
+                        
                                     <asp:PlaceHolder ID="phAdminLink" runat="server" Visible="false">
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><a class="dropdown-item py-2 text-danger fw-bold" href="<%= ResolveUrl("~/Admin/Dashboard.aspx") %>">★ TRANG QUẢN TRỊ ADMIN</a></li>
+                                        <li><a style="color: #c3942c" class="dropdown-item py-2 fw-bold" href="<%= ResolveUrl("~/Admin/Dashboard.aspx") %>">TRANG QUẢN TRỊ ADMIN</a></li>
                                     </asp:PlaceHolder>
-                                    
+                        
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <asp:LinkButton ID="lnkLogout" runat="server" CssClass="dropdown-item py-2 text-muted" OnClick="lnkLogout_Click">
@@ -116,38 +112,53 @@
                     </div>
                 </div>
             </nav>
-            
         </header>
-        <!-- 1. TOP TICKER STRIP -->
+
         <div class="top-ticker py-1">
             <div class="container d-flex flex-nowrap justify-content-between align-items-center gap-2" style="font-size: 11.5px; white-space: nowrap; overflow: hidden;">
                 <span class="ticker-item d-inline-flex align-items-center gap-1">
-                    <img src="<%= ResolveUrl("~/Content/images/traitim.png") %>" alt="Love" style="width: 14px; height: 14px;" />
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                    </svg>
                     <span>MỖI ĐÓA HOA KỂ MỘT CÂU CHUYỆN. HÃY ĐỂ CHÚNG TÔI KỂ CÂU CHUYỆN CỦA BẠN!</span>
                 </span>
                 <span class="ticker-item d-none d-xl-inline-flex align-items-center gap-1">
-                    <img src="<%= ResolveUrl("~/Content/images/hoa5canh.png") %>" alt="Fresh" style="width: 14px; height: 14px;" />
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 16.5A4.5 4.5 0 1 1 7.5 12 4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 1 1 4.5 4.5 4.5 4.5 0 1 1-4.5 4.5"/>
+                        <path d="M12 7.5V9"/>
+                        <path d="M7.5 12H9"/>
+                        <path d="M16.5 12H15"/>
+                        <path d="M12 16.5V15"/>
+                        <path d="m8 8 1.88 1.88"/>
+                        <path d="M14.12 9.88 16 8"/>
+                        <path d="m8 16 1.88-1.88"/>
+                        <path d="M14.12 14.12 16 16"/>
+                    </svg>
                     <span>HOA TƯƠI TUYỂN CHỌN MỖI SÁNG MAI</span>
                 </span>
                 <span class="ticker-item d-none d-lg-inline-flex align-items-center gap-1">
-                    <img src="<%= ResolveUrl("~/Content/images/giamgia.png") %>" alt="Sale" style="width: 14px; height: 14px;" />
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                        <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
+                        <path d="m15 9-6 6"/>
+                        <path d="M9 9h.01"/>
+                        <path d="M15 15h.01"/>
+                    </svg>
                     <span>ƯU ĐÃI ĐẶC QUYỀN MÙA HOA YÊU THƯƠNG TẠI CAO LÃNH!</span>
                 </span>
             </div>
         </div>
-        <!-- 3. MAIN CONTENT -->
+
         <main>
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
         </main>
 
-        <!-- 4. FOOTER (Chuẩn theo Media 4) -->
         <footer class="main-footer" id="contact">
             <div class="container">
                 <div class="row gy-5">
-                    <!-- Brand info -->
                     <div class="col-12 col-md-4 pe-md-4">
-                        <h3 class="footer-brand-title mb-3">HuynhTram Flower</h3>
+                        <h3 class="footer-brand-title mb-3">HAUTE Flowers</h3>
                         <p style="font-size: 13px; color: #6E5A52; line-height: 1.8;" class="mb-3">
                             Mỗi cành hoa mang theo câu chuyện tình cảm dịu dàng. Tuyển chọn những đóa hoa sớm mai tươi nguyên nhất, trao gửi trọn vẹn những xúc cảm chân thành và tinh tế của bạn.
                         </p>
@@ -160,7 +171,6 @@
                         </div>
                     </div>
 
-                    <!-- Contact Details -->
                     <div class="col-12 col-md-4">
                         <span class="footer-col-title">LIÊN HỆ VỚI CHÚNG TÔI</span>
                         <ul class="list-unstyled mb-0" style="font-size: 13px; line-height: 2.2; color: #5E4D48;">
@@ -171,9 +181,8 @@
                         </ul>
                     </div>
 
-                    <!-- Newsletter Subscribe -->
                     <div class="col-12 col-md-4">
-                        <span class="footer-col-title">THAM GIA KHU VƯỜN HUYNHTRAM</span>
+                        <span class="footer-col-title">THAM GIA KHU VƯỜN HAUTE</span>
                         <p style="font-size: 13px; color: #6E5A52; line-height: 1.6;" class="mb-3">
                             Đăng ký nhận những câu chuyện hoa cỏ mỗi tuần và nhận mã ưu đãi 10% cho đơn hàng đầu tiên của bạn.
                         </p>
@@ -183,31 +192,34 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="border-top mt-5 pt-4 text-center" style="border-color: #EFE8E1 !important;">
-                    <p class="mb-0" style="font-size: 12px; color: #8F7F77;">
-                        © 2026 HuynhTram Flowers. Thiết kế và phát triển bởi <strong>Phạm Huỳnh Trâm</strong> (Đồng Tháp). Bài tập lớn môn Lập trình Web ASPX.
-                    </p>
-                </div>
             </div>
         </footer>
 
-        <!-- 5. FLOATING LIVE CHAT WIDGET -->
-        <div class="chat-widget-fab" id="chatFabBtn" title="Trò chuyện với HuynhTram Flowers">
+        <div class="chat-widget-fab" id="chatFabBtn" title="Trò chuyện với HAUTE Flowers">
             💬
         </div>
 
         <div class="chat-widget-box" id="chatWidgetBox">
             <div class="chat-widget-header">
                 <div>
-                    <h6 class="mb-0 fw-bold" style="font-size: 14px;">Trò chuyện cùng HuynhTram Flowers</h6>
+                    <h6 class="mb-0 fw-bold" style="font-size: 14px;">Trò chuyện cùng HAUTE Flowers</h6>
                     <small style="font-size: 11px; opacity: 0.9;">Nghệ nhân sẵn sàng hỗ trợ bạn ngay</small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" id="chatCloseBtn"></button>
             </div>
-            <div class="chat-widget-body">
+
+            <div class="d-flex border-bottom" style="background-color: #FAF6F0; font-size: 12px;">
+                <button type="button" id="tabBtnSendChat" class="btn btn-sm flex-fill fw-bold py-2 rounded-0" style="color: #872F35; border-bottom: 2px solid #872F35;" onclick="switchChatTab('send')">
+                    Gửi tư vấn
+                </button>
+                <button type="button" id="tabBtnViewReply" class="btn btn-sm flex-fill text-muted py-2 rounded-0" onclick="switchChatTab('reply')">
+                    Xem phản hồi từ shop
+                </button>
+            </div>
+
+            <div class="chat-widget-body" id="chatTabSend">
                 <div class="mb-3 p-2 rounded" style="background-color: #FFFFF8; border: 1px solid #F0EBCE; font-size: 12.5px;">
-                    🌸 Chào bạn! Cảm ơn bạn đã ghé thăm tiệm hoa HuynhTram. Bạn cần tư vấn mẫu hoa cho dịp nào hay cần giao hoa hỏa tốc tại Cao Lãnh? Hãy để lại tin nhắn nhé!
+                    Chào bạn! Cảm ơn bạn đã ghé thăm tiệm hoa HAUTE. Bạn cần tư vấn mẫu hoa cho dịp nào hay cần giao hoa hỏa tốc tại Cao Lãnh? Hãy để lại tin nhắn nhé!
                 </div>
                 <div class="mb-2">
                     <input type="text" id="txtChatName" class="form-control form-control-sm mb-2" placeholder="Họ và tên của bạn..." />
@@ -218,9 +230,25 @@
                     Gửi tin nhắn tư vấn
                 </button>
             </div>
+
+            <div class="chat-widget-body" id="chatTabReply" style="display: none;">
+                <div class="input-group input-group-sm mb-2">
+                    <input type="text" id="txtLookupPhone" class="form-control" placeholder="Nhập SĐT đã gửi tin nhắn..." onkeydown="if(event.key==='Enter'){ loadChatReplies(); return false; }" />
+                    <button type="button" class="btn btn-dark" style="background-color: #872F35; border: none;" onclick="loadChatReplies()">Xem</button>
+                </div>
+                <div id="chatRepliesList" style="max-height: 210px; overflow-y: auto; font-size: 12.5px;">
+                    <div class="text-muted text-center py-3">Nhập số điện thoại của bạn để xem lời giải đáp từ HAUTE Flowers.</div>
+                </div>
+                <div id="quickReplyComposer" style="display: none; border-top: 1px solid #EAE0D5; padding-top: 8px; margin-top: 8px;">
+                    <input type="text" id="txtQuickReplyName" class="form-control form-control-sm mb-1" placeholder="Tên của bạn..." style="font-size: 12px;" />
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="txtQuickReplyMsg" class="form-control" placeholder="Nhắn tiếp cho shop..." onkeydown="if(event.key==='Enter'){ sendQuickReply(); return false; }" />
+                        <button type="button" class="btn btn-dark" style="background-color: #872F35; border: none;" onclick="sendQuickReply()">Gửi</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- 6. MODAL YÊU CẦU ĐĂNG NHẬP (Chặn khách vãng lai khi đặt hàng) -->
         <div class="modal fade" id="modalRequireLogin" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content" style="border-radius: 20px; border: 1px solid #D1B073;">
@@ -245,10 +273,10 @@
 
     </form>
 
-    <!-- JS Bootstrap 5 & Main scripts -->
     <script src="<%= ResolveUrl("~/Content/bootstrap/js/bootstrap.bundle.min.js") %>"></script>
     <script src="<%= ResolveUrl("~/Content/js/main.js") %>"></script>
     <script>
+        // @ts-nocheck
         function searchFlowers() {
             var q = document.getElementById('txtHeaderSearch').value.trim();
             if (q) {
@@ -276,21 +304,285 @@
                 return;
             }
 
-            // Gửi qua WebMethod hoặc form submit
-            showToast('Cảm ơn ' + name + '! Tiệm đã nhận tin nhắn và sẽ gọi lại cho bạn ngay.');
-            document.getElementById('txtChatMessage').value = '';
-            document.getElementById('chatWidgetBox').style.display = 'none';
+            var formData = new URLSearchParams();
+            formData.append('hoTen', name);
+            formData.append('sdt', phone);
+            formData.append('noiDung', msg);
+
+            fetch('<%= ResolveUrl("~/SendChat.ashx") %>', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: formData.toString()
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.success) {
+                        localStorage.setItem('haute_chat_phone', phone);
+                        localStorage.setItem('haute_chat_name', name);
+                        showToast('Cảm ơn ' + name + '! HAUTE đã nhận tin nhắn và sẽ liên hệ lại ngay.');
+                        document.getElementById('txtChatMessage').value = '';
+                        switchChatTab('reply');
+                    } else {
+                        showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
+                    }
+                })
+                .catch(function () {
+                    showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
+                });
+        }
+
+        function switchChatTab(tab) {
+            var tabSend = document.getElementById('chatTabSend');
+            var tabReply = document.getElementById('chatTabReply');
+            var btnSend = document.getElementById('tabBtnSendChat');
+            var btnReply = document.getElementById('tabBtnViewReply');
+
+            if (tab === 'reply') {
+                tabSend.style.display = 'none';
+                tabReply.style.display = 'block';
+                btnReply.style.color = '#872F35';
+                btnReply.style.fontWeight = '700';
+                btnReply.style.borderBottom = '2px solid #872F35';
+                btnReply.classList.remove('text-muted');
+
+                btnSend.style.color = '';
+                btnSend.style.fontWeight = '400';
+                btnSend.style.borderBottom = 'none';
+                btnSend.classList.add('text-muted');
+
+                var savedPhone = localStorage.getItem('haute_chat_phone') || document.getElementById('txtChatPhone').value.trim();
+                if (savedPhone && !document.getElementById('txtLookupPhone').value.trim()) {
+                    document.getElementById('txtLookupPhone').value = savedPhone;
+                }
+                loadChatReplies();
+            } else {
+                tabReply.style.display = 'none';
+                tabSend.style.display = 'block';
+                btnSend.style.color = '#872F35';
+                btnSend.style.fontWeight = '700';
+                btnSend.style.borderBottom = '2px solid #872F35';
+                btnSend.classList.remove('text-muted');
+
+                btnReply.style.color = '';
+                btnReply.style.fontWeight = '400';
+                btnReply.style.borderBottom = 'none';
+                btnReply.classList.add('text-muted');
+            }
+        }
+
+        function loadChatReplies() {
+            var sdt = document.getElementById('txtLookupPhone').value.trim();
+            if (sdt) {
+                localStorage.setItem('haute_chat_phone', sdt);
+            }
+            var box = document.getElementById('chatRepliesList');
+            var composer = document.getElementById('quickReplyComposer');
+            box.innerHTML = '<div class="text-muted text-center py-3">Đang tải...</div>';
+
+            fetch('<%= ResolveUrl("~/GetChatReplies.ashx") %>?sdt=' + encodeURIComponent(sdt))
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (!data || !data.success) {
+                        composer.style.display = 'none';
+                        box.innerHTML = '<div class="text-muted text-center py-3">' + (data && data.message ? data.message : 'Chưa có dữ liệu.') + '</div>';
+                        return;
+                    }
+
+                    composer.style.display = 'block';
+                    var nameInput = document.getElementById('txtQuickReplyName');
+                    var savedName = localStorage.getItem('haute_chat_name') || document.getElementById('txtChatName').value.trim();
+
+                    if (!data.items || data.items.length === 0) {
+                        if (savedName && !nameInput.value.trim()) nameInput.value = savedName;
+                        box.innerHTML = '<div class="text-muted text-center py-3">Chưa có tin nhắn nào cho số điện thoại này. Bạn có thể nhắn ngay bên dưới.</div>';
+                        return;
+                    }
+
+                    var lastItem = data.items[data.items.length - 1];
+                    if (lastItem.sdt && !sdt) {
+                        document.getElementById('txtLookupPhone').value = lastItem.sdt;
+                        localStorage.setItem('haute_chat_phone', lastItem.sdt);
+                    }
+                    if (lastItem.hoTen) {
+                        localStorage.setItem('haute_chat_name', lastItem.hoTen);
+                        if (!nameInput.value.trim()) nameInput.value = lastItem.hoTen;
+                    } else if (savedName && !nameInput.value.trim()) {
+                        nameInput.value = savedName;
+                    }
+
+                    var html = '';
+                    data.items.forEach(function (item) {
+                        html += '<div class="mb-3">';
+                        html += '<div class="d-flex flex-column align-items-end mb-2">';
+                        html += '<span class="text-muted mb-1" style="font-size: 10.5px;">' + item.hoTen + ' • ' + item.ngayGui + '</span>';
+                        html += '<div class="px-3 py-2" style="background-color: #F3EAE0; color: #2A1B14; border-radius: 14px 14px 4px 14px; max-width: 88%; line-height: 1.5;">' + item.noiDung + '</div>';
+                        html += '</div>';
+
+                        if (item.traLoi && item.traLoi.trim() !== '') {
+                            html += '<div class="d-flex flex-column align-items-start">';
+                            html += '<span class="mb-1 fw-bold" style="font-size: 10.5px; color: #872F35;">HAUTE Flowers</span>';
+                            html += '<div class="px-3 py-2" style="background-color: #FFFFFF; border: 1px solid #E6DCD0; color: #2A1B14; border-radius: 14px 14px 14px 4px; max-width: 90%; line-height: 1.55;">' + item.traLoi + '</div>';
+                            html += '</div>';
+                        } else {
+                            html += '<div class="text-muted fst-italic" style="font-size: 11px;">Shop đã nhận tin nhắn và sẽ sớm phản hồi...</div>';
+                        }
+                        html += '</div>';
+                    });
+                    box.innerHTML = html;
+                    box.scrollTop = box.scrollHeight;
+                })
+                .catch(function () {
+                    composer.style.display = 'none';
+                    box.innerHTML = '<div class="text-danger text-center py-3">Không thể tải tin nhắn lúc này.</div>';
+                });
+        }
+
+        function sendQuickReply() {
+            var sdt = document.getElementById('txtLookupPhone').value.trim() || localStorage.getItem('haute_chat_phone') || '';
+            var name = document.getElementById('txtQuickReplyName').value.trim() || localStorage.getItem('haute_chat_name') || 'Khách hàng';
+            var msgInput = document.getElementById('txtQuickReplyMsg');
+            var msg = msgInput.value.trim();
+
+            if (!sdt) {
+                showToast('Vui lòng nhập số điện thoại của bạn!', true);
+                return;
+            }
+            if (!msg) {
+                showToast('Vui lòng nhập nội dung tin nhắn!', true);
+                return;
+            }
+
+            var formData = new URLSearchParams();
+            formData.append('hoTen', name);
+            formData.append('sdt', sdt);
+            formData.append('noiDung', msg);
+
+            fetch('<%= ResolveUrl("~/SendChat.ashx") %>', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: formData.toString()
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.success) {
+                        localStorage.setItem('haute_chat_phone', sdt);
+                        localStorage.setItem('haute_chat_name', name);
+                        msgInput.value = '';
+                        loadChatReplies();
+                    } else {
+                        showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
+                    }
+                })
+                .catch(function () {
+                    showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
+                });
         }
 
         function promptLogin(returnUrl) {
             var modalEl = document.getElementById('modalRequireLogin');
             var btnLogin = document.getElementById('btnModalLoginRedirect');
-            if (returnUrl) {
+            if (returnUrl && btnLogin) {
                 btnLogin.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(returnUrl);
             }
             var modal = new bootstrap.Modal(modalEl);
             modal.show();
         }
+
+        window.addEventListener('scroll', function () {
+            var header = document.querySelector('.main-header');
+            if (!header) return;
+            if (window.scrollY > 30) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var currentPath = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.nav-link-custom').forEach(function (link) {
+                var href = link.getAttribute('href').toLowerCase();
+                if (currentPath.endsWith(href) || (currentPath === '/' && href.includes('default.aspx'))) {
+                    link.classList.add('active');
+                }
+            });
+        });
     </script>
+    <script>
+        // @ts-nocheck
+        (function () {
+            var userId = '<%= Session["UserId"] ?? "guest" %>';
+            var storageKey = 'huynhtram_wishlist_' + userId;
+
+            function getWishlist() {
+                try {
+                    var raw = localStorage.getItem(storageKey);
+                    var arr = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(arr) ? arr.map(Number) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveWishlist(list) {
+                localStorage.setItem(storageKey, JSON.stringify(list));
+            }
+
+            function syncHeartButtons() {
+                var liked = getWishlist();
+
+                var badge = document.getElementById('wishlistCountBadge');
+                if (badge) {
+                    badge.textContent = liked.length;
+                    badge.style.display = liked.length > 0 ? 'inline-flex' : 'none';
+                }
+
+                document.querySelectorAll('.wishlist-heart-btn').forEach(function (btn) {
+                    var id = Number(btn.getAttribute('data-id'));
+                    if (liked.indexOf(id) !== -1) {
+                        btn.classList.add('active');
+                        btn.innerHTML = '♥';
+                        btn.style.color = '#872F35';
+                    } else {
+                        btn.classList.remove('active');
+                        btn.innerHTML = '♡';
+                        btn.style.color = '';
+                    }
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target && e.target.closest ? e.target.closest('.wishlist-heart-btn') : null;
+                if (!btn) return;
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (userId === 'guest') {
+                    if (typeof promptLogin === 'function') {
+                        promptLogin(window.location.href);
+                    } else {
+                        window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>';
+                    }
+                    return;
+                }
+
+                var id = Number(btn.getAttribute('data-id'));
+                if (!id) return;
+
+                var liked = getWishlist();
+                var idx = liked.indexOf(id);
+                if (idx === -1) {
+                    liked.push(id);
+                } else {
+                    liked.splice(idx, 1);
+                }
+                saveWishlist(liked);
+                syncHeartButtons();
+            });
+
+    document.addEventListener('DOMContentLoaded', syncHeartButtons);
+})();
+</script>
 </body>
 </html>
