@@ -19,6 +19,44 @@
             padding-bottom: 8px;
             margin-bottom: 16px;
         }
+        .sidebar-search-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sidebar-search-group .form-control {
+            border-radius: 10px !important;
+            border: 1px solid #DFD2C3;
+            background-color: #FFFDF9;
+            font-size: 13.5px;
+            padding: 8px 12px;
+            color: #2A1B14;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .sidebar-search-group .form-control:focus {
+            border-color: #872F35;
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(135, 47, 53, 0.08);
+        }
+        .btn-sidebar-search {
+            background-color: #872F35;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px !important;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+        .btn-sidebar-search:hover {
+            background-color: #6E2328;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
         .filter-cat-link {
             display: flex;
             justify-content: space-between;
@@ -56,7 +94,7 @@
             </nav>
             <h1 class="serif-title mb-1" style="font-size: 2.2rem; color: #2A1B14;">Bộ Sưu Tập Hoa Tươi HAUTE</h1>
             <p class="text-muted mb-0" style="font-size: 14px;">
-                Tuyển chọn các tác phẩm hoa cắm tay, hoa hộp và hoa nghệ thuật cao cấp tại TP. Cao Lãnh.
+                Tuyển chọn các tác phẩm hoa cắm tay và hoa nghệ thuật cao cấp tại TP. Cao Lãnh.
             </p>
         </div>
     </section>
@@ -68,10 +106,14 @@
                     <div class="filter-sidebar">
                         <div class="mb-4">
                             <div class="filter-title">Tìm kiếm</div>
-                            <div class="input-group">
-                                <asp:TextBox ID="txtKeyword" runat="server" CssClass="form-control form-control-sm" placeholder="Tên hoa, dịp tặng..."></asp:TextBox>
-                                <asp:Button ID="btnSearch" runat="server" Text="Tìm" CssClass="btn btn-sm btn-dark" style="background-color: #872F35; border: none;" OnClick="btnFilter_Click" />
-                            </div>
+                            <asp:Panel ID="pnlSidebarSearch" runat="server" DefaultButton="btnSearch" CssClass="sidebar-search-group">
+                                <asp:TextBox ID="txtKeyword" runat="server" CssClass="form-control" placeholder="Tên hoa, dịp tặng..."></asp:TextBox>
+                                <asp:LinkButton ID="btnSearch" runat="server" CssClass="btn-sidebar-search" ToolTip="Tìm kiếm" OnClick="btnFilter_Click">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+                                    </svg>
+                                </asp:LinkButton>
+                            </asp:Panel>
                         </div>
 
                         <div class="mb-4">
@@ -172,7 +214,6 @@
                         </asp:Repeater>
 
                         <asp:Panel ID="pnlNoResult" runat="server" Visible="false" CssClass="col-12 text-center py-5">
-                            <div style="font-size: 50px;">🥀</div>
                             <h4 class="serif-title mt-3" style="color: #7A3B3B;">Không tìm thấy tác phẩm hoa phù hợp</h4>
                             <p class="text-muted">Quý khách vui lòng thử tìm kiếm với từ khóa khác hoặc điều chỉnh khoảng giá.</p>
                             <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-outline-dark px-4 py-2 mt-2" style="border-radius: 20px;">

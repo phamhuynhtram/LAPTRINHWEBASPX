@@ -18,6 +18,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadVouchers()
         {
             gvVouchers.DataSource = maGiamGiaDAL.GetAll();
@@ -26,7 +35,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnShowAddVoucher_Click(object sender, EventArgs e)
         {
-            pnlAlert.Visible = false;
+            pnlNotifyModal.Visible = false;
             pnlVoucherForm.Visible = true;
             litVoucherFormTitle.Text = "Thêm Mới Mã Giảm Giá";
             hfVoucherId.Value = "0";
@@ -55,7 +64,7 @@ namespace HuynhTramFlowers.Admin
                 var v = maGiamGiaDAL.GetById(id);
                 if (v != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlVoucherForm.Visible = true;
                     litVoucherFormTitle.Text = "Chỉnh Sửa Mã Giảm Giá #" + v.Code;
                     hfVoucherId.Value = v.MaGiamGiaId.ToString();
@@ -75,16 +84,12 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     maGiamGiaDAL.Delete(id);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã xóa mã giảm giá thành công!";
+                    ShowNotifyModal("Đã Xóa Mã Giảm Giá", "Đã xóa mã giảm giá #" + id + " khỏi hệ thống thành công.");
                     LoadVouchers();
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa mã giảm giá này vì đã được áp dụng cho đơn hàng!";
+                    ShowNotifyModal("Không Thể Xóa Mã Giảm Giá", "Không thể xóa mã giảm giá này vì đã được áp dụng cho đơn hàng.", true);
                 }
             }
         }
@@ -96,26 +101,20 @@ namespace HuynhTramFlowers.Admin
 
             if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(txtDesc.Text.Trim()))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Mã CODE và Mô tả ưu đãi!";
+                ShowNotifyModal("Thiếu Thông Tin Bắt Buộc", "Vui lòng nhập đầy đủ Mã CODE và Mô tả ưu đãi trước khi lưu.", true);
                 return;
             }
 
             DateTime startDate, endDate;
             if (!DateTime.TryParse(txtStartDate.Text, out startDate) || !DateTime.TryParse(txtEndDate.Text, out endDate))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp lệ!";
+                ShowNotifyModal("Ngày Không Hợp Lệ", "Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp lệ.", true);
                 return;
             }
 
             if (endDate < startDate)
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu!";
+                ShowNotifyModal("Thời Gian Không Hợp Lệ", "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.", true);
                 return;
             }
 
@@ -145,16 +144,12 @@ namespace HuynhTramFlowers.Admin
                 if (id == 0)
                 {
                     maGiamGiaDAL.Insert(v);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Thêm mã giảm giá " + code + " thành công!";
+                    ShowNotifyModal("Thêm Mới Thành Công", "Đã thêm mã giảm giá \"" + code + "\" thành công.");
                 }
                 else
                 {
                     maGiamGiaDAL.Update(v);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Cập nhật mã giảm giá " + code + " thành công!";
+                    ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật mã giảm giá \"" + code + "\" thành công.");
                 }
 
                 pnlVoucherForm.Visible = false;
@@ -162,9 +157,7 @@ namespace HuynhTramFlowers.Admin
             }
             catch
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Mã CODE này đã tồn tại trong hệ thống, vui lòng nhập mã khác!";
+                ShowNotifyModal("Mã CODE Đã Tồn Tại", "Mã CODE \"" + code + "\" đã tồn tại trong hệ thống, vui lòng nhập mã khác.", true);
             }
         }
     }

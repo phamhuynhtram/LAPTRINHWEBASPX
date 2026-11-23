@@ -11,17 +11,35 @@ namespace HuynhTramFlowers
         private BoHoaDAL boHoaDAL = new BoHoaDAL();
         public BoHoa CurrentBoHoa { get; set; }
 
-        protected void Page_Load(object sender, EventArgs e)
+        private int ResolveFlowerId()
         {
             int id = 0;
-            if (Request.QueryString["id"] != null)
+
+            if (Request.QueryString["id"] != null && int.TryParse(Request.QueryString["id"], out id) && id > 0)
             {
-                int.TryParse(Request.QueryString["id"], out id);
+                return id;
             }
 
+            if (ViewState["CurrentBoHoaId"] != null)
+            {
+                return Convert.ToInt32(ViewState["CurrentBoHoaId"]);
+            }
+
+            if (Session["LastViewingFlowerId"] != null)
+            {
+                return Convert.ToInt32(Session["LastViewingFlowerId"]);
+            }
+
+            return 0;
+        }
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            int id = ResolveFlowerId();
             if (id <= 0)
             {
-                id = 1;
+                Response.Redirect("~/Flowers.aspx");
+                return;
             }
 
             CurrentBoHoa = boHoaDAL.GetById(id);
@@ -31,100 +49,91 @@ namespace HuynhTramFlowers
                 return;
             }
 
+            ViewState["CurrentBoHoaId"] = id;
+            Session["LastViewingFlowerId"] = id;
+
             if (!IsPostBack)
             {
-                Title = CurrentBoHoa.TenBoHoa;
+                Page.Title = CurrentBoHoa.TenBoHoa;
                 litBreadcrumbCat.Text = CurrentBoHoa.TenDanhMuc;
                 litBreadcrumbName.Text = CurrentBoHoa.TenBoHoa;
 
-                // Load stems (các loài hoa cấu thành)
                 rptStems.DataSource = CurrentBoHoa.DanhSachLoaiHoa;
                 rptStems.DataBind();
 
-                // Load related
+                rptFlowerThumbs.DataSource = CurrentBoHoa.DanhSachLoaiHoa;
+                rptFlowerThumbs.DataBind();
+
                 var related = boHoaDAL.GetRelated(CurrentBoHoa.MaDanhMuc, CurrentBoHoa.MaBoHoa, 4);
+                if (related != null && related.Count > 4)
+                {
+                    related = related.GetRange(0, 4);
+                }
+
                 rptRelated.DataSource = related;
                 rptRelated.DataBind();
             }
+        }
+
+        private GioHangItem BuildCurrentFlowerItem()
+        {
+            int qty = 1;
+            int.TryParse(txtQuantity.Text, out qty);
+            if (qty < 1) qty = 1;
+            if (qty > 50) qty = 50;
+
+            return new GioHangItem
+            {
+                MaBoHoa = CurrentBoHoa.MaBoHoa,
+                TenBoHoa = CurrentBoHoa.TenBoHoa,
+                HinhAnh = CurrentBoHoa.HinhAnhChinh,
+                DonGia = CurrentBoHoa.GiaHienTai,
+                SoLuong = qty,
+                LoiNhanThiep = txtCardMessage.Text.Trim()
+            };
         }
 
         protected void btnAddToCart_Click(object sender, EventArgs e)
         {
             if (Session["User"] == null)
             {
-                string returnUrl = Request.RawUrl;
-                ScriptManager.RegisterStartupScript(this, GetType(), "promptLogin", "promptLogin('" + ResolveUrl(returnUrl) + "');", true);
+                Response.Redirect("~/Account/Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
                 return;
             }
 
-            AddToCartAndRedirect(false);
+            var item = BuildCurrentFlowerItem();
+            var cart = Session["Cart"] as List<GioHangItem>;
+            if (cart == null) cart = new List<GioHangItem>();
+
+            var existing = cart.Find(x => x.MaBoHoa == item.MaBoHoa);
+            if (existing != null)
+            {
+                existing.SoLuong += item.SoLuong;
+                if (!string.IsNullOrEmpty(item.LoiNhanThiep))
+                    existing.LoiNhanThiep = item.LoiNhanThiep;
+            }
+            else
+            {
+                cart.Add(item);
+            }
+
+            Session["Cart"] = cart;
+            Session["CheckoutMode"] = "cart";
+            Response.Redirect("~/Cart.aspx");
         }
 
         protected void btnBuyNow_Click(object sender, EventArgs e)
         {
             if (Session["User"] == null)
             {
-                string returnUrl = Request.RawUrl;
-                ScriptManager.RegisterStartupScript(this, GetType(), "promptLogin", "promptLogin('" + ResolveUrl(returnUrl) + "');", true);
+                Response.Redirect("~/Account/Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
                 return;
             }
 
-            AddToCartAndRedirect(true);
-        }
-
-        private void AddToCartAndRedirect(bool isBuyNow)
-        {
-            int qty = 1;
-            int.TryParse(txtQuantity.Text, out qty);
-            if (qty < 1) qty = 1;
-
-            string note = txtCardMessage.Text.Trim();
-
-            List<GioHangItem> cart = Session["Cart"] as List<GioHangItem>;
-            if (cart == null)
-            {
-                cart = new List<GioHangItem>();
-            }
-
-            var existing = cart.Find(item => item.MaBoHoa == CurrentBoHoa.MaBoHoa);
-            if (existing != null)
-            {
-                existing.SoLuong += qty;
-                if (!string.IsNullOrEmpty(note))
-                {
-                    existing.LoiNhanThiep = note;
-                }
-            }
-            else
-            {
-                cart.Add(new GioHangItem
-                {
-                    MaBoHoa = CurrentBoHoa.MaBoHoa,
-                    TenBoHoa = CurrentBoHoa.TenBoHoa,
-                    Slug = CurrentBoHoa.Slug,
-                    HinhAnh = CurrentBoHoa.HinhAnhChinh,
-                    DonGia = CurrentBoHoa.GiaHienTai,
-                    SoLuong = qty,
-                    LoiNhanThiep = note
-                });
-            }
-
-            Session["Cart"] = cart;
-
-            SiteMaster master = Master as SiteMaster;
-            if (master != null)
-            {
-                master.UpdateCartCount();
-            }
-
-            if (isBuyNow)
-            {
-                Response.Redirect("~/Checkout.aspx");
-            }
-            else
-            {
-                Response.Redirect("~/Cart.aspx");
-            }
+            var singleItem = BuildCurrentFlowerItem();
+            Session["BuyNowCart"] = new List<GioHangItem> { singleItem };
+            Session["CheckoutMode"] = "buynow";
+            Response.Redirect("~/Checkout.aspx");
         }
     }
 }

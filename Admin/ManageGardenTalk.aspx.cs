@@ -17,6 +17,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadPosts()
         {
             gvPosts.DataSource = gocTroChuyenDAL.GetAllAdmin();
@@ -39,11 +48,14 @@ namespace HuynhTramFlowers.Admin
                 {
                     bool newApprove = !post.TrangThaiDuyet;
                     gocTroChuyenDAL.ApprovePost(id, newApprove);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = newApprove
-                        ? "Đã duyệt hiển thị bài viết #" + id + " trên cộng đồng!"
-                        : "Đã ẩn bài viết #" + id + " khỏi trang cộng đồng!";
+                    if (newApprove)
+                    {
+                        ShowNotifyModal("Đã Duyệt Bài Viết", "Đã duyệt hiển thị bài viết #" + id + " trên trang cộng đồng thành công.");
+                    }
+                    else
+                    {
+                        ShowNotifyModal("Đã Ẩn Bài Viết", "Đã ẩn bài viết #" + id + " khỏi trang cộng đồng thành công.");
+                    }
                     LoadPosts();
                 }
             }
@@ -52,7 +64,7 @@ namespace HuynhTramFlowers.Admin
                 var post = gocTroChuyenDAL.GetById(id);
                 if (post != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlPostDetail.Visible = true;
                     litDetailId.Text = post.MaBaiDang.ToString();
                     litAuthor.Text = post.TenNguoiDang;
@@ -76,17 +88,13 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     gocTroChuyenDAL.DeletePost(id);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã xóa bài viết #" + id + " thành công!";
+                    ShowNotifyModal("Đã Xóa Bài Viết", "Đã xóa bài viết cộng đồng #" + id + " thành công.");
                     pnlPostDetail.Visible = false;
                     LoadPosts();
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa bài viết này!";
+                    ShowNotifyModal("Không Thể Xóa Bài Viết", "Đã xảy ra lỗi trong quá trình xóa bài viết này.", true);
                 }
             }
         }

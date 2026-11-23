@@ -32,11 +32,50 @@
             color: #3D2E29;
             white-space: pre-line;
         }
+
+        /* Khối Bí Quyết Nghệ Nhân cỡ vừa hài hòa */
+        .artisan-secret-card {
+            max-width: 1160px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid #EFE8E1;
+            border-radius: 22px;
+            padding: 36px 44px;
+        }
         .editorial-recipe-box {
             background-color: #FFFDF9;
             border: 1px solid #EAE0D5;
-            border-radius: 16px;
-            padding: 20px 24px;
+            border-radius: 15px;
+            padding: 18px 22px;
+        }
+
+        /* Khung tròn mềm cỡ vừa tinh tế */
+        .floral-pebble-wrap {
+            width: 375px;
+            height: 375px;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 11px;
+            background: #FFFDF9;
+            border: 1px solid rgba(201, 169, 97, 0.48);
+            border-radius: 50% 50% 48% 52% / 52% 48% 52% 48%;
+            box-shadow: 0 14px 32px rgba(42, 27, 20, 0.08);
+        }
+        .floral-pebble-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: inherit;
+        }
+        @media (max-width: 575.98px) {
+            .artisan-secret-card {
+                padding: 24px 18px;
+            }
+            .floral-pebble-wrap {
+                width: 295px;
+                height: 295px;
+            }
         }
     </style>
 </asp:Content>
@@ -57,7 +96,7 @@
         <div class="container">
             <div class="text-center mb-5">
                 <span class="badge-botanical mb-2">3 BƯỚC ĐƠN GIẢN</span>
-                <h2 class="serif-title" style="color: #7A3B3B;">Nghi Thức Đón Hoa Về Nhà</h2>
+                <h2 class="serif-title" style="color: #7A3B3B;">Chăm Hoa Tươi Lâu Hơn Tại Nhà</h2>
             </div>
 
             <div class="row g-4">
@@ -103,38 +142,40 @@
         </div>
     </section>
 
-    <section class="py-5" style="background-color: #FFFDF9;">
+    <section class="py-4" style="background-color: #FFFDF9;">
         <div class="container">
-            <div class="p-4 p-md-5 rounded-4 border" style="background: #FFFFFF; border-color: #EFE8E1 !important;">
+            <div class="artisan-secret-card">
                 <div class="row align-items-center g-4">
-                    <div class="col-lg-6">
+                    <div class="col-lg-7">
                         <span class="badge-botanical mb-2">BÍ QUYẾT NGHỆ NHÂN</span>
-                        <h2 class="serif-title mb-3" style="color: #7A3B3B;">Công Thức Dưỡng Hoa Tự Nhiên Tại Nhà</h2>
-                        <p class="text-muted mb-4" style="font-size: 14.5px; line-height: 1.8;">
+                        <h2 class="serif-title mb-2" style="color: #7A3B3B; font-size: 30px;">Công Thức Dưỡng Hoa Tự Nhiên Tại Nhà</h2>
+                        <p class="text-muted mb-3" style="font-size: 14px; line-height: 1.75;">
                             Nếu không có sẵn gói bột dưỡng hoa chuyên dụng FloraLife kèm theo của HAUTE Flowers, 
-                            bạn có thể dễ dàng tự pha chế dung dịch dưỡng hoa cực kỳ hiệu quả từ những nguyên liệu có sẵn trong căn bếp:
+                            bạn có thể dễ dàng tự pha chế dung dịch dưỡng hoa từ những nguyên liệu có sẵn:
                         </p>
                         <div class="editorial-recipe-box mb-3">
-                            <div class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1.5px; color: #9C7228; font-weight: 700;">
+                            <div class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1.4px; color: #9C7228; font-weight: 700;">
                                 CÔNG THỨC 01
                             </div>
-                            <strong class="serif-title d-block mb-1" style="color: #2A1B14; font-size: 17px;">Tỉ lệ vàng 3 thành phần tự nhiên</strong>
-                            <p class="mb-0" style="font-size: 13.5px; color: #5C4A42; line-height: 1.7;">
-                                1 Lít nước sạch + 1 thìa đường trắng (cung cấp đường glucose nuôi cánh) + 1 thìa nước cốt chanh tươi (cân bằng độ pH) + 2 giọt nước rửa chén hoặc giấm (diệt khuẩn).
+                            <strong class="serif-title d-block mb-1" style="color: #2A1B14; font-size: 16.5px;">Tỉ lệ vàng 3 thành phần tự nhiên</strong>
+                            <p class="mb-0" style="font-size: 13.5px; color: #5C4A42; line-height: 1.65;">
+                                1 Lít nước sạch + 1 thìa đường trắng (nuôi cánh) + 1 thìa nước cốt chanh tươi (cân bằng pH) + 2 giọt nước rửa chén hoặc giấm (diệt khuẩn).
                             </p>
                         </div>
                         <div class="editorial-recipe-box">
-                            <div class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1.5px; color: #9C7228; font-weight: 700;">
+                            <div class="text-uppercase mb-1" style="font-size: 11px; letter-spacing: 1.4px; color: #9C7228; font-weight: 700;">
                                 CÔNG THỨC 02
                             </div>
-                            <strong class="serif-title d-block mb-1" style="color: #2A1B14; font-size: 17px;">Dung dịch nước có ga tinh khiết</strong>
-                            <p class="mb-0" style="font-size: 13.5px; color: #5C4A42; line-height: 1.7;">
+                            <strong class="serif-title d-block mb-1" style="color: #2A1B14; font-size: 16.5px;">Dung dịch nước có ga tinh khiết</strong>
+                            <p class="mb-0" style="font-size: 13.5px; color: #5C4A42; line-height: 1.65;">
                                 Pha 1/4 lon nước ngọt Sprite hoặc 7Up vào 3/4 bình nước sạch. Độ ngọt và tính axit nhẹ trong soda giúp hoa nở căng tràn sức sống.
                             </p>
                         </div>
                     </div>
-                    <div class="col-lg-6 text-center">
-                        <img src='<%= ResolveUrl("~/Content/images/hoa4.jpg") %>' alt="Flower Care" class="img-fluid rounded-4 shadow-sm" style="max-height: 380px; object-fit: cover;" />
+                    <div class="col-lg-5">
+                        <div class="floral-pebble-wrap">
+                            <img src='<%= ResolveUrl("~/Content/images/hoa4.jpg") %>' alt="Flower Care" />
+                        </div>
                     </div>
                 </div>
             </div>

@@ -13,8 +13,14 @@ namespace HuynhTramFlowers
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Session["CheckoutMode"] = "cart";
+
             if (!IsPostBack)
             {
+                if (Session["VoucherCode"] != null)
+                {
+                    txtVoucherCode.Text = Session["VoucherCode"].ToString();
+                }
                 BindCart();
             }
         }

@@ -20,7 +20,7 @@
                         <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3" style="font-size: 13px;">GIỜ VÀNG HOA TƯƠI</span>
                         <h2 class="serif-title text-white mb-3" style="font-size: 32px;">Đóa Hồng Yêu Thương - Giảm Đến 30%</h2>
                         <p style="color: #D6CBC4; font-size: 14.5px; line-height: 1.7;" class="mb-4">
-                            Cơ hội sở hữu những mẫu hoa nhập khẩu và thiết kế thủ công độc bản với mức giá ưu ái nhất hôm nay. 
+                            Cơ hội sở hữu những mẫu hoa nhập khẩu và thiết kế thủ công độc bản với mức giá ưu đãi nhất hôm nay. 
                             Số lượng hoa tươi trong ngày có giới hạn!
                         </p>
                         <div class="d-flex gap-3 text-center">
@@ -52,7 +52,7 @@
         <div class="container">
             <div class="text-center mb-5">
                 <span class="badge-botanical mb-2">GIFT VOUCHER</span>
-                <h2 class="serif-title" style="color: #7A3B3B;">Mã Giảm Giá Sẵn Sàng Lưu Lại</h2>
+                <h2 class="serif-title" style="color: #7A3B3B;">Mã Giảm Giá</h2>
                 <p class="text-muted" style="font-size: 14px;">Chạm nút "Sao chép mã" để áp dụng trực tiếp tại bước thanh toán</p>
             </div>
 
@@ -101,14 +101,14 @@
                 <h2 class="serif-title" style="color: #7A3B3B;">Hạng Thành Viên &amp; Đặc Quyền Tích Điểm</h2>
                 <p class="text-muted mx-auto" style="max-width: 600px; font-size: 14px;">
                     Mỗi lần trao gửi hoa tươi là một dấu ấn tích lũy. Càng đồng hành nhiều cùng HAUTE, 
-                    bạn càng nhận được nhiều ưu đãi nâng niu.
+                    bạn càng nhận được nhiều ưu đãi.
                 </p>
             </div>
 
             <div class="row g-4">
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4" style="background: #FFFFFF; border-top: 4px solid #A17A54 !important;">
-                        <div class="mb-3" style="font-size: 36px;">🥉</div>
+                        
                         <h4 class="serif-title fw-bold mb-2" style="color: #2A1B14;">Thành Viên Đồng</h4>
                         <div class="text-muted mb-3" style="font-size: 12.5px;">Chi tiêu: 0đ - 1.000.000đ</div>
                         <ul class="list-unstyled text-start text-muted" style="font-size: 13px; line-height: 2;">
@@ -121,7 +121,7 @@
 
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4" style="background: #FFFFFF; border-top: 4px solid #8E9AAF !important;">
-                        <div class="mb-3" style="font-size: 36px;">🥈</div>
+                        
                         <h4 class="serif-title fw-bold mb-2" style="color: #2A1B14;">Thành Viên Bạc</h4>
                         <div class="text-muted mb-3" style="font-size: 12.5px;">Chi tiêu: 1.000.000đ - 3.000.000đ</div>
                         <ul class="list-unstyled text-start text-muted" style="font-size: 13px; line-height: 2;">
@@ -134,7 +134,7 @@
 
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4" style="background: #FFFFFF; border-top: 4px solid #D1B073 !important;">
-                        <div class="mb-3" style="font-size: 36px;">🥇</div>
+                       
                         <h4 class="serif-title fw-bold mb-2" style="color: #7A3B3B;">Thành Viên Vàng</h4>
                         <div class="text-muted mb-3" style="font-size: 12.5px;">Chi tiêu: 3.000.000đ - 8.000.000đ</div>
                         <ul class="list-unstyled text-start text-muted" style="font-size: 13px; line-height: 2;">
@@ -148,7 +148,7 @@
 
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4" style="background: #FAF6F0; border: 2px solid #D1B073 !important;">
-                        <div class="mb-3" style="font-size: 36px;">💎</div>
+                       
                         <h4 class="serif-title fw-bold mb-2" style="color: #872F35;">Kim Cương (VIP)</h4>
                         <div class="text-muted mb-3" style="font-size: 12.5px;">Chi tiêu trên 8.000.000đ</div>
                         <ul class="list-unstyled text-start text-muted" style="font-size: 13px; line-height: 2;">

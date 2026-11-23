@@ -18,6 +18,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadCats()
         {
             gvCategories.DataSource = danhMucDAL.GetAll(false);
@@ -26,7 +35,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnAddCat_Click(object sender, EventArgs e)
         {
-            pnlAlert.Visible = false;
+            pnlNotifyModal.Visible = false;
             pnlCatForm.Visible = true;
             litCatFormTitle.Text = "Thêm Mới Danh Mục";
             hfCatId.Value = "0";
@@ -50,7 +59,7 @@ namespace HuynhTramFlowers.Admin
                 var cat = danhMucDAL.GetById(id);
                 if (cat != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlCatForm.Visible = true;
                     litCatFormTitle.Text = "Chỉnh Sửa Danh Mục #" + cat.MaDanhMuc;
                     hfCatId.Value = cat.MaDanhMuc.ToString();
@@ -65,16 +74,12 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     danhMucDAL.Delete(id);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã xóa danh mục #" + id + " thành công!";
+                    ShowNotifyModal("Đã Xóa Danh Mục", "Đã xóa danh mục #" + id + " khỏi hệ thống thành công.");
                     LoadCats();
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa danh mục này vì đang chứa các bó hoa!";
+                    ShowNotifyModal("Không Thể Xóa Danh Mục", "Không thể xóa danh mục này vì đang chứa các bó hoa trực thuộc.", true);
                 }
             }
         }
@@ -86,9 +91,7 @@ namespace HuynhTramFlowers.Admin
 
             if (string.IsNullOrEmpty(name))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập Tên danh mục!";
+                ShowNotifyModal("Thiếu Thông Tin Bắt Buộc", "Vui lòng nhập Tên danh mục trước khi lưu.", true);
                 return;
             }
 
@@ -110,16 +113,12 @@ namespace HuynhTramFlowers.Admin
             if (id == 0)
             {
                 danhMucDAL.Insert(cat);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Thêm danh mục mới thành công!";
+                ShowNotifyModal("Thêm Mới Thành Công", "Đã thêm danh mục \"" + name + "\" thành công.");
             }
             else
             {
                 danhMucDAL.Update(cat);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Cập nhật danh mục #" + id + " thành công!";
+                ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật danh mục #" + id + " thành công.");
             }
 
             pnlCatForm.Visible = false;

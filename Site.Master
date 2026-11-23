@@ -11,6 +11,165 @@
     <link href="~/Content/css/luxury-theme.css" rel="stylesheet" runat="server" />
     <link rel="icon" type="image/png" href="~/Content/images/logo.png?v=2" runat="server" />
 
+    <style>
+        .main-header {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            box-sizing: border-box;
+            background-color: #FFFDF9;
+            border-bottom: 1px solid #EFE8E1;
+            transition: background-color 0.35s ease,
+                        box-shadow 0.35s ease,
+                        border-color 0.35s ease;
+        }
+        .main-header.scrolled {
+            background-color: rgba(255, 250, 242, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom-color: rgba(201, 169, 97, 0.5);
+            box-shadow: 0 10px 28px rgba(42, 27, 20, 0.1);
+        }
+
+        /* Thu gọn nhẹ bằng GPU transform khi scroll - không làm thay đổi chiều cao thật của header */
+        .main-header > .navbar {
+            transform: scale(1);
+            transform-origin: center center;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .main-header.scrolled > .navbar {
+            transform: scale(0.985);
+        }
+
+        /* Thanh tiến trình cuộn trang màu vàng-đỏ ở đáy header */
+        .nav-scroll-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 2px;
+            width: 0%;
+            background: linear-gradient(90deg, #C9A961 0%, #872F35 60%, #C9A961 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .main-header.scrolled .nav-scroll-progress {
+            opacity: 1;
+        }
+
+        .main-header .brand-logo {
+            margin-right: 14px !important;
+            transition: transform 0.25s ease;
+        }
+        .main-header .brand-logo:hover {
+            transform: scale(1.02);
+        }
+        .main-header .brand-logo img {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .main-header.scrolled .brand-logo img {
+            transform: scale(0.94);
+        }
+        .main-header .brand-logo:hover img {
+            transform: rotate(-4deg) scale(1.05);
+        }
+
+        .main-header .navbar-nav {
+            gap: 4px;
+        }
+        .main-header .nav-link-custom {
+            position: relative;
+            font-size: 12px !important;
+            padding: 8px 8px !important;
+            letter-spacing: 0.4px;
+            color: #5E4338 !important;
+            border-bottom: none !important;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+        .main-header .nav-link-custom::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 2px;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #C9A961, #872F35);
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .main-header .nav-link-custom:hover {
+            color: #872F35 !important;
+            transform: translateY(-1px);
+        }
+        .main-header .nav-link-custom:hover::after,
+        .main-header .nav-link-custom.active::after {
+            width: 75%;
+        }
+        .main-header .nav-link-custom.active {
+            color: #872F35 !important;
+            font-weight: 700;
+        }
+
+        .main-header .header-search {
+            width: 175px !important;
+            min-width: 150px;
+            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+        .main-header.scrolled .header-search {
+            background-color: #FFFFFF;
+        }
+        .main-header .header-search:focus-within {
+            width: 210px !important;
+            border-color: #872F35;
+            box-shadow: 0 4px 14px rgba(135, 47, 53, 0.1);
+        }
+        .main-header .header-search input {
+            width: 100%;
+            font-size: 12.5px;
+        }
+
+        .main-header .header-actions-wrap {
+            gap: 10px !important;
+        }
+        .main-header .header-icon-btn {
+            transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+        }
+        .main-header .header-icon-btn:hover {
+            transform: translateY(-2px);
+            background-color: #FAF3EA;
+            border-color: #C9A961;
+            color: #872F35;
+        }
+        .main-header .header-actions-wrap .btn {
+            transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+        }
+        .main-header .header-actions-wrap .btn:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 5px 14px rgba(42, 27, 20, 0.12);
+        }
+
+        @media (max-width: 991.98px) {
+            .main-header.scrolled > .navbar {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 1399.98px) {
+            .main-header .nav-link-custom {
+                font-size: 11.5px !important;
+                padding-left: 5px !important;
+                padding-right: 5px !important;
+            }
+            .main-header .header-search {
+                width: 150px !important;
+            }
+            .main-header .header-search:focus-within {
+                width: 175px !important;
+            }
+        }
+    </style>
+
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
     </asp:ContentPlaceHolder>
 </head>
@@ -19,10 +178,10 @@
 
         <header class="main-header">
             <nav class="navbar navbar-expand-lg navbar-light p-0">
-                <div class="container">
-                    <a class="navbar-brand brand-logo d-flex align-items-center me-4" href="<%= ResolveUrl("~/Default.aspx") %>">
+                <div class="container-fluid px-3 px-xl-5" style="max-width: 1380px;">
+                    <a class="navbar-brand brand-logo d-flex align-items-center" href="<%= ResolveUrl("~/Default.aspx") %>">
                         <img src="<%= ResolveUrl("~/Content/images/logo.png") %>" alt="HAUTE Logo" class="me-2" />
-                        <span class="d-none d-sm-inline serif-title" style="font-size: 20px; color: #7A3B3B; letter-spacing: 2px; font-weight: 700;">HAUTE</span>
+                        <span class="d-none d-sm-inline serif-title" style="font-size: 19px; color: #7A3B3B; letter-spacing: 2px; font-weight: 700;">HAUTE</span>
                     </a>
 
                     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
@@ -30,12 +189,15 @@
                     </button>
 
                     <div class="collapse navbar-collapse" id="mainNav">
-                        <ul class="navbar-nav me-auto mb-2 mb-lg-0" style="font-size: 13px;">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                             <li class="nav-item">
                                 <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/Default.aspx") %>">TRANG CHỦ</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/Flowers.aspx") %>">BỘ SƯU TẬP HOA</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/SingleFlowers.aspx") %>">CÁC LOÀI HOA</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link nav-link-custom text-nowrap" href="<%= ResolveUrl("~/Promotions.aspx") %>">ƯU ĐÃI</a>
@@ -48,7 +210,7 @@
                             </li>
                         </ul>
 
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center header-actions-wrap">
                             <div class="header-search">
                                 <img src="<%= ResolveUrl("~/Content/images/find.png") %>" class="search-icon" alt="Search" />
                                 <input type="text" id="txtHeaderSearch" placeholder="Tìm tên hoa, ý nghĩa..." onkeydown="if(event.key==='Enter'){ searchFlowers(); return false; }" />
@@ -85,7 +247,7 @@
                                         style="width: 32px; height: 32px; background-color: #2A1B14; color: #C9A961; border: 1.5px solid #C9A961; font-size: 13px; font-weight: 700; flex-shrink: 0;">
                                         <asp:Literal ID="litAvatarInitial" runat="server">U</asp:Literal>
                                     </asp:Panel>
-                                    <span class="d-none d-md-inline text-nowrap" style="font-size: 13px; font-weight: 600; color: #2A1B14;">
+                                    <span class="d-none d-md-inline text-nowrap" style="font-size: 12.5px; font-weight: 600; color: #2A1B14; max-width: 155px; overflow: hidden; text-overflow: ellipsis;">
                                         <asp:Literal ID="litUserName" runat="server"></asp:Literal>
                                     </span>
                                 </a>
@@ -112,6 +274,7 @@
                     </div>
                 </div>
             </nav>
+            <div class="nav-scroll-progress" id="navScrollProgress"></div>
         </header>
 
         <div class="top-ticker py-1">
@@ -174,7 +337,7 @@
                     <div class="col-12 col-md-4">
                         <span class="footer-col-title">LIÊN HỆ VỚI CHÚNG TÔI</span>
                         <ul class="list-unstyled mb-0" style="font-size: 13px; line-height: 2.2; color: #5E4D48;">
-                            <li><strong>Atelier:</strong> Phường 1, TP. Cao Lãnh, Đồng Tháp</li>
+                            <li><strong>Address:</strong> Trường Đại Học Đồng Tháp</li>
                             <li><strong>Hotline:</strong> (+84) 379226372</li>
                             <li><strong>Email:</strong> phamhuynhtram1104@gmail.com</li>
                             <li><strong>Giờ mở cửa:</strong> 08:00 AM - 10:00 PM (Thứ 2 - Chủ Nhật)</li>
@@ -182,9 +345,9 @@
                     </div>
 
                     <div class="col-12 col-md-4">
-                        <span class="footer-col-title">THAM GIA KHU VƯỜN HAUTE</span>
+                        <span class="footer-col-title">THAM GIA VƯỜN HOA NHÀ HAUTE</span>
                         <p style="font-size: 13px; color: #6E5A52; line-height: 1.6;" class="mb-3">
-                            Đăng ký nhận những câu chuyện hoa cỏ mỗi tuần và nhận mã ưu đãi 10% cho đơn hàng đầu tiên của bạn.
+                            Đăng ký để xem thông báo những bó hoa mới ra mắt và nhận mã ưu đãi 10% cho đơn hàng đầu tiên của bạn.
                         </p>
                         <div class="subscribe-input-wrap">
                             <input type="email" id="txtSubEmail" placeholder="Nhập địa chỉ email của bạn..." />
@@ -222,8 +385,8 @@
                     Chào bạn! Cảm ơn bạn đã ghé thăm tiệm hoa HAUTE. Bạn cần tư vấn mẫu hoa cho dịp nào hay cần giao hoa hỏa tốc tại Cao Lãnh? Hãy để lại tin nhắn nhé!
                 </div>
                 <div class="mb-2">
-                    <input type="text" id="txtChatName" class="form-control form-control-sm mb-2" placeholder="Họ và tên của bạn..." />
-                    <input type="text" id="txtChatPhone" class="form-control form-control-sm mb-2" placeholder="Số điện thoại nhận tư vấn..." />
+                    <input type="text" id="txtChatName" class="form-control form-control-sm mb-2" autocomplete="off" placeholder="Họ và tên của bạn..." />
+                    <input type="text" id="txtChatPhone" class="form-control form-control-sm mb-2" autocomplete="off" placeholder="Số điện thoại nhận tư vấn..." />
                     <textarea id="txtChatMessage" class="form-control form-control-sm" rows="3" placeholder="Lời nhắn hoặc yêu cầu bó hoa riêng..."></textarea>
                 </div>
                 <button type="button" class="btn btn-sm btn-dark w-100" style="background-color: #872F35; border: none;" onclick="sendChatMessage()">
@@ -233,16 +396,16 @@
 
             <div class="chat-widget-body" id="chatTabReply" style="display: none;">
                 <div class="input-group input-group-sm mb-2">
-                    <input type="text" id="txtLookupPhone" class="form-control" placeholder="Nhập SĐT đã gửi tin nhắn..." onkeydown="if(event.key==='Enter'){ loadChatReplies(); return false; }" />
+                    <input type="text" id="txtLookupPhone" class="form-control" autocomplete="off" placeholder="Nhập SĐT đã gửi tin nhắn..." onkeydown="if(event.key==='Enter'){ loadChatReplies(); return false; }" />
                     <button type="button" class="btn btn-dark" style="background-color: #872F35; border: none;" onclick="loadChatReplies()">Xem</button>
                 </div>
                 <div id="chatRepliesList" style="max-height: 210px; overflow-y: auto; font-size: 12.5px;">
                     <div class="text-muted text-center py-3">Nhập số điện thoại của bạn để xem lời giải đáp từ HAUTE Flowers.</div>
                 </div>
                 <div id="quickReplyComposer" style="display: none; border-top: 1px solid #EAE0D5; padding-top: 8px; margin-top: 8px;">
-                    <input type="text" id="txtQuickReplyName" class="form-control form-control-sm mb-1" placeholder="Tên của bạn..." style="font-size: 12px;" />
+                    <input type="text" id="txtQuickReplyName" class="form-control form-control-sm mb-1" autocomplete="off" placeholder="Tên của bạn..." style="font-size: 12px;" />
                     <div class="input-group input-group-sm">
-                        <input type="text" id="txtQuickReplyMsg" class="form-control" placeholder="Nhắn tiếp cho shop..." onkeydown="if(event.key==='Enter'){ sendQuickReply(); return false; }" />
+                        <input type="text" id="txtQuickReplyMsg" class="form-control" autocomplete="off" placeholder="Nhắn tiếp cho shop..." onkeydown="if(event.key==='Enter'){ sendQuickReply(); return false; }" />
                         <button type="button" class="btn btn-dark" style="background-color: #872F35; border: none;" onclick="sendQuickReply()">Gửi</button>
                     </div>
                 </div>
@@ -250,19 +413,38 @@
         </div>
 
         <div class="modal fade" id="modalRequireLogin" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content" style="border-radius: 20px; border: 1px solid #D1B073;">
-                    <div class="modal-body text-center p-4">
-                        <div style="font-size: 45px; margin-bottom: 15px;">🌸</div>
-                        <h4 class="serif-title mb-3" style="color: #7A3B3B;">Vui lòng đăng nhập</h4>
-                        <p style="font-size: 14px; color: #5E4D48; line-height: 1.6;" class="mb-4">
+            <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+                <div class="modal-content" style="border-radius: 24px; border: 1px solid #D8C092; background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%); box-shadow: 0 24px 60px rgba(34, 21, 16, 0.22);">
+                    <div class="modal-body text-center px-4 py-4 position-relative">
+                        <button type="button" class="btn-close position-absolute" data-bs-dismiss="modal" aria-label="Đóng" style="top: 16px; right: 16px; font-size: 12px;"></button>
+
+                        <div style="width: 72px; height: 72px; margin: 4px auto 14px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #FFFDF9 0%, #F7EFE3 100%); border: 1px solid #C9A961; box-shadow: 0 8px 20px rgba(135, 47, 53, 0.08), inset 0 0 0 4px #FFFDF9, inset 0 0 0 5px rgba(201, 169, 97, 0.45); display: flex; align-items: center; justify-content: center;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 48 48" fill="none">
+                                <path d="M24 39V25" stroke="#9C7228" stroke-width="1.4" stroke-linecap="round"/>
+                                <path d="M24 33C19.5 33 16.5 30.2 16.5 27C19.8 26.8 22.8 28.8 24 33Z" stroke="#9C7228" stroke-width="1.3" stroke-linejoin="round"/>
+                                <path d="M24 30C28.5 30 31.5 27.2 31.5 24C28.2 23.8 25.2 25.8 24 30Z" stroke="#9C7228" stroke-width="1.3" stroke-linejoin="round"/>
+                                <path d="M24 10.5C27.5 10.5 30.2 13 30.2 16.2C30.2 19.6 27.5 22.2 24 22.2C20.5 22.2 17.8 19.6 17.8 16.2C17.8 13 20.5 10.5 24 10.5Z" stroke="#872F35" stroke-width="1.4"/>
+                                <path d="M24 13.4C25.7 13.4 27 14.6 27 16.2C27 17.8 25.7 19 24 19C22.4 19 21.2 17.8 21.2 16.3C21.2 15.1 22.2 14.2 23.4 14.2C24.3 14.2 25 14.9 25 15.8C25 16.4 24.5 16.9 23.9 16.9" stroke="#872F35" stroke-width="1.35" stroke-linecap="round"/>
+                                <path d="M18.2 18.2C16.2 19.4 15.6 22 17.2 23.8C18.8 25.5 21.6 25.4 24 24.6" stroke="#872F35" stroke-width="1.35" stroke-linecap="round"/>
+                                <path d="M29.8 18.2C31.8 19.4 32.4 22 30.8 23.8C29.2 25.5 26.4 25.4 24 24.6" stroke="#872F35" stroke-width="1.35" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+
+                        <div style="font-size: 10px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: #9C7228; margin-bottom: 4px;">
+                            HAUTE FLORAL ATELIER
+                        </div>
+                        <h4 class="serif-title mb-2" style="color: #2A1B14; font-weight: 700;">Vui Lòng Đăng Nhập</h4>
+                        <div style="width: 44px; height: 1px; background: #D1B073; margin: 0 auto 14px;"></div>
+
+                        <p style="font-size: 13.5px; color: #5E4D48; line-height: 1.65;" class="mb-4 px-2">
                             Quý khách vui lòng đăng nhập tài khoản (bằng Số điện thoại hoặc Google) để thêm giỏ hàng, viết thiệp và tiến hành đặt hoa tươi trao gửi yêu thương.
                         </p>
-                        <div class="d-flex justify-content-center gap-2">
-                            <button type="button" class="btn btn-outline-secondary px-4 py-2" data-bs-dismiss="modal" style="border-radius: 12px; font-size: 13px;">
+
+                        <div class="d-flex justify-content-center gap-2 pb-1">
+                            <button type="button" class="btn btn-outline-secondary px-4 py-2" data-bs-dismiss="modal" style="border-radius: 12px; font-size: 13px; border-color: #D8C8B4; color: #5E4338; background: #FFFFFF;">
                                 Để sau
                             </button>
-                            <a id="btnModalLoginRedirect" href="<%= ResolveUrl("~/Account/Login.aspx") %>" class="btn btn-dark px-4 py-2" style="border-radius: 12px; font-size: 13px; background-color: #872F35; border: none;">
+                            <a id="btnModalLoginRedirect" href="<%= ResolveUrl("~/Account/Login.aspx") %>" class="btn btn-dark px-4 py-2" style="border-radius: 12px; font-size: 13px; font-weight: 600; background-color: #872F35; border: none; box-shadow: 0 6px 16px rgba(135, 47, 53, 0.25);">
                                 Đăng nhập ngay
                             </a>
                         </div>
@@ -277,6 +459,58 @@
     <script src="<%= ResolveUrl("~/Content/js/main.js") %>"></script>
     <script>
         // @ts-nocheck
+        document.addEventListener('DOMContentLoaded', function () {
+            var currentPath = window.location.pathname.toLowerCase();
+            var navLinks = document.querySelectorAll('.main-header .nav-link-custom');
+
+            navLinks.forEach(function (link) {
+                var href = (link.getAttribute('href') || '').toLowerCase().split('?')[0];
+                if (!href) return;
+
+                if (currentPath === href ||
+                    (currentPath.endsWith('/') && href.endsWith('/default.aspx')) ||
+                    (href.endsWith('/flowers.aspx') && currentPath.endsWith('/flowerdetail.aspx'))) {
+                    link.classList.add('active');
+                }
+            });
+
+            var header = document.querySelector('.main-header');
+            var progressBar = document.getElementById('navScrollProgress');
+            if (header) {
+                var isScrolled = false;
+                var ticking = false;
+
+                function handleHeaderScroll() {
+                    var y = window.scrollY || window.pageYOffset || 0;
+
+                    if (!isScrolled && y > 55) {
+                        isScrolled = true;
+                        header.classList.add('scrolled');
+                    } else if (isScrolled && y < 20) {
+                        isScrolled = false;
+                        header.classList.remove('scrolled');
+                    }
+
+                    if (progressBar) {
+                        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+                        progressBar.style.width = pct.toFixed(1) + '%';
+                    }
+
+                    ticking = false;
+                }
+
+                window.addEventListener('scroll', function () {
+                    if (!ticking) {
+                        window.requestAnimationFrame(handleHeaderScroll);
+                        ticking = true;
+                    }
+                }, { passive: true });
+
+                handleHeaderScroll();
+            }
+        });
+
         function searchFlowers() {
             var q = document.getElementById('txtHeaderSearch').value.trim();
             if (q) {
@@ -317,10 +551,10 @@
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     if (data && data.success) {
-                        localStorage.setItem('haute_chat_phone', phone);
-                        localStorage.setItem('haute_chat_name', name);
                         showToast('Cảm ơn ' + name + '! HAUTE đã nhận tin nhắn và sẽ liên hệ lại ngay.');
                         document.getElementById('txtChatMessage').value = '';
+                        document.getElementById('txtLookupPhone').value = phone;
+                        document.getElementById('txtQuickReplyName').value = name;
                         switchChatTab('reply');
                     } else {
                         showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
@@ -350,11 +584,13 @@
                 btnSend.style.borderBottom = 'none';
                 btnSend.classList.add('text-muted');
 
-                var savedPhone = localStorage.getItem('haute_chat_phone') || document.getElementById('txtChatPhone').value.trim();
-                if (savedPhone && !document.getElementById('txtLookupPhone').value.trim()) {
-                    document.getElementById('txtLookupPhone').value = savedPhone;
+                var currentPhone = document.getElementById('txtLookupPhone').value.trim();
+                if (currentPhone) {
+                    loadChatReplies();
+                } else {
+                    document.getElementById('quickReplyComposer').style.display = 'none';
+                    document.getElementById('chatRepliesList').innerHTML = '<div class="text-muted text-center py-3">Nhập số điện thoại của bạn để xem lời giải đáp từ HAUTE Flowers.</div>';
                 }
-                loadChatReplies();
             } else {
                 tabReply.style.display = 'none';
                 tabSend.style.display = 'block';
@@ -372,11 +608,15 @@
 
         function loadChatReplies() {
             var sdt = document.getElementById('txtLookupPhone').value.trim();
-            if (sdt) {
-                localStorage.setItem('haute_chat_phone', sdt);
-            }
             var box = document.getElementById('chatRepliesList');
             var composer = document.getElementById('quickReplyComposer');
+
+            if (!sdt) {
+                composer.style.display = 'none';
+                box.innerHTML = '<div class="text-muted text-center py-3">Vui lòng nhập số điện thoại để xem phản hồi.</div>';
+                return;
+            }
+
             box.innerHTML = '<div class="text-muted text-center py-3">Đang tải...</div>';
 
             fetch('<%= ResolveUrl("~/GetChatReplies.ashx") %>?sdt=' + encodeURIComponent(sdt))
@@ -390,24 +630,19 @@
 
                     composer.style.display = 'block';
                     var nameInput = document.getElementById('txtQuickReplyName');
-                    var savedName = localStorage.getItem('haute_chat_name') || document.getElementById('txtChatName').value.trim();
+                    var typedName = document.getElementById('txtChatName').value.trim();
 
                     if (!data.items || data.items.length === 0) {
-                        if (savedName && !nameInput.value.trim()) nameInput.value = savedName;
+                        if (typedName && !nameInput.value.trim()) nameInput.value = typedName;
                         box.innerHTML = '<div class="text-muted text-center py-3">Chưa có tin nhắn nào cho số điện thoại này. Bạn có thể nhắn ngay bên dưới.</div>';
                         return;
                     }
 
                     var lastItem = data.items[data.items.length - 1];
-                    if (lastItem.sdt && !sdt) {
-                        document.getElementById('txtLookupPhone').value = lastItem.sdt;
-                        localStorage.setItem('haute_chat_phone', lastItem.sdt);
-                    }
-                    if (lastItem.hoTen) {
-                        localStorage.setItem('haute_chat_name', lastItem.hoTen);
-                        if (!nameInput.value.trim()) nameInput.value = lastItem.hoTen;
-                    } else if (savedName && !nameInput.value.trim()) {
-                        nameInput.value = savedName;
+                    if (lastItem.hoTen && !nameInput.value.trim()) {
+                        nameInput.value = lastItem.hoTen;
+                    } else if (typedName && !nameInput.value.trim()) {
+                        nameInput.value = typedName;
                     }
 
                     var html = '';
@@ -438,8 +673,8 @@
         }
 
         function sendQuickReply() {
-            var sdt = document.getElementById('txtLookupPhone').value.trim() || localStorage.getItem('haute_chat_phone') || '';
-            var name = document.getElementById('txtQuickReplyName').value.trim() || localStorage.getItem('haute_chat_name') || 'Khách hàng';
+            var sdt = document.getElementById('txtLookupPhone').value.trim();
+            var name = document.getElementById('txtQuickReplyName').value.trim() || 'Khách hàng';
             var msgInput = document.getElementById('txtQuickReplyMsg');
             var msg = msgInput.value.trim();
 
@@ -457,132 +692,26 @@
             formData.append('sdt', sdt);
             formData.append('noiDung', msg);
 
-            fetch('<%= ResolveUrl("~/SendChat.ashx") %>', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                body: formData.toString()
-            })
-                .then(function (res) { return res.json(); })
-                .then(function (data) {
-                    if (data && data.success) {
-                        localStorage.setItem('haute_chat_phone', sdt);
-                        localStorage.setItem('haute_chat_name', name);
-                        msgInput.value = '';
-                        loadChatReplies();
-                    } else {
-                        showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
-                    }
-                })
-                .catch(function () {
-                    showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
-                });
-        }
-
-        function promptLogin(returnUrl) {
-            var modalEl = document.getElementById('modalRequireLogin');
-            var btnLogin = document.getElementById('btnModalLoginRedirect');
-            if (returnUrl && btnLogin) {
-                btnLogin.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(returnUrl);
-            }
-            var modal = new bootstrap.Modal(modalEl);
-            modal.show();
-        }
-
-        window.addEventListener('scroll', function () {
-            var header = document.querySelector('.main-header');
-            if (!header) return;
-            if (window.scrollY > 30) {
-                header.classList.add('scrolled');
+    fetch('<%= ResolveUrl("~/SendChat.ashx") %>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: formData.toString()
+    })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data && data.success) {
+                msgInput.value = '';
+                loadChatReplies();
             } else {
-                header.classList.remove('scrolled');
+                showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
             }
+        })
+        .catch(function () {
+            showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
         });
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var currentPath = window.location.pathname.toLowerCase();
-            document.querySelectorAll('.nav-link-custom').forEach(function (link) {
-                var href = link.getAttribute('href').toLowerCase();
-                if (currentPath.endsWith(href) || (currentPath === '/' && href.includes('default.aspx'))) {
-                    link.classList.add('active');
-                }
-            });
-        });
-    </script>
-    <script>
-        // @ts-nocheck
-        (function () {
-            var userId = '<%= Session["UserId"] ?? "guest" %>';
-            var storageKey = 'huynhtram_wishlist_' + userId;
-
-            function getWishlist() {
-                try {
-                    var raw = localStorage.getItem(storageKey);
-                    var arr = raw ? JSON.parse(raw) : [];
-                    return Array.isArray(arr) ? arr.map(Number) : [];
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            function saveWishlist(list) {
-                localStorage.setItem(storageKey, JSON.stringify(list));
-            }
-
-            function syncHeartButtons() {
-                var liked = getWishlist();
-
-                var badge = document.getElementById('wishlistCountBadge');
-                if (badge) {
-                    badge.textContent = liked.length;
-                    badge.style.display = liked.length > 0 ? 'inline-flex' : 'none';
-                }
-
-                document.querySelectorAll('.wishlist-heart-btn').forEach(function (btn) {
-                    var id = Number(btn.getAttribute('data-id'));
-                    if (liked.indexOf(id) !== -1) {
-                        btn.classList.add('active');
-                        btn.innerHTML = '♥';
-                        btn.style.color = '#872F35';
-                    } else {
-                        btn.classList.remove('active');
-                        btn.innerHTML = '♡';
-                        btn.style.color = '';
-                    }
-                });
-            }
-
-            document.addEventListener('click', function (e) {
-                var btn = e.target && e.target.closest ? e.target.closest('.wishlist-heart-btn') : null;
-                if (!btn) return;
-
-                e.preventDefault();
-                e.stopPropagation();
-
-                if (userId === 'guest') {
-                    if (typeof promptLogin === 'function') {
-                        promptLogin(window.location.href);
-                    } else {
-                        window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>';
-                    }
-                    return;
-                }
-
-                var id = Number(btn.getAttribute('data-id'));
-                if (!id) return;
-
-                var liked = getWishlist();
-                var idx = liked.indexOf(id);
-                if (idx === -1) {
-                    liked.push(id);
-                } else {
-                    liked.splice(idx, 1);
-                }
-                saveWishlist(liked);
-                syncHeartButtons();
-            });
-
-    document.addEventListener('DOMContentLoaded', syncHeartButtons);
-})();
+}
 </script>
+    <asp:ContentPlaceHolder ID="ScriptsContent" runat="server">
+    </asp:ContentPlaceHolder>
 </body>
 </html>

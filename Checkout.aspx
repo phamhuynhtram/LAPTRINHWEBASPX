@@ -110,14 +110,14 @@
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Khung giờ giao hoa <span class="text-danger">*</span></label>
                                 <asp:DropDownList ID="ddlTimeSlot" runat="server" CssClass="form-select">
-                                    <asp:ListItem Text="Sáng: 08:00 - 11:00 (Nắng sớm dịu mát)" Value="Sáng (08:00 - 11:00)" Selected="True"></asp:ListItem>
-                                    <asp:ListItem Text="Chiều: 13:00 - 17:00 (Trà chiều tao nhã)" Value="Chiều (13:00 - 17:00)"></asp:ListItem>
-                                    <asp:ListItem Text="Tối: 17:00 - 20:00 (Bữa tối lãng mạn)" Value="Tối (17:00 - 20:00)"></asp:ListItem>
+                                    <asp:ListItem Text="Sáng: 08:00 - 11:00" Value="Sáng (08:00 - 11:00)" Selected="True"></asp:ListItem>
+                                    <asp:ListItem Text="Chiều: 13:00 - 17:00" Value="Chiều (13:00 - 17:00)"></asp:ListItem>
+                                    <asp:ListItem Text="Tối: 17:00 - 20:00" Value="Tối (17:00 - 20:00)"></asp:ListItem>
                                     <asp:ListItem Text="Giao hỏa tốc 2 giờ (Ngay khi cắm xong)" Value="Giao hỏa tốc 2 giờ"></asp:ListItem>
                                 </asp:DropDownList>
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold" style="font-size: 13px;">Nội dung viết thiệp chúc mừng (Miễn phí)</label>
+                                <label class="form-label fw-bold" style="font-size: 13px;">Nội dung viết thiệp (Miễn phí)</label>
                                 <asp:TextBox ID="txtCardMessage" runat="server" TextMode="MultiLine" Rows="2" CssClass="form-control" placeholder="Nắn nót viết tay lời chúc gửi trao người nhận..."></asp:TextBox>
                             </div>
                             <div class="col-12">
@@ -179,6 +179,15 @@
                                 </div>
                             </ItemTemplate>
                         </asp:Repeater>
+
+                        <div class="pt-3 pb-2 border-bottom" style="border-color: #EAE0D5 !important;">
+                            <label class="form-label fw-bold mb-1" style="font-size: 13px; color: #2A1B14;">Mã ưu đãi / Voucher</label>
+                            <div class="input-group input-group-sm">
+                                <asp:TextBox ID="txtCheckoutVoucher" runat="server" CssClass="form-control" placeholder="Nhập mã (TRIAN, CHAOBAN...)" style="text-transform: uppercase; border-radius: 10px 0 0 10px;"></asp:TextBox>
+                                <asp:Button ID="btnApplyCheckoutVoucher" runat="server" Text="Áp dụng" CssClass="btn btn-dark" style="background-color: #2A1B14; border-radius: 0 10px 10px 0;" OnClick="btnApplyCheckoutVoucher_Click" CausesValidation="false" />
+                            </div>
+                            <asp:Label ID="lblCheckoutVoucherMsg" runat="server" CssClass="small mt-1 d-block"></asp:Label>
+                        </div>
 
                         <div class="pt-3">
                             <div class="d-flex justify-content-between mb-2" style="font-size: 13.5px;">

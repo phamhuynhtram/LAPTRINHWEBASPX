@@ -54,6 +54,17 @@ namespace HuynhTramFlowers
         private void LoadFlowers()
         {
             int? cat = SelectedCatId > 0 ? (int?)SelectedCatId : null;
+            int? flowerId = null;
+
+            if (Request.QueryString["flowerId"] != null)
+            {
+                int parsedFlowerId;
+                if (int.TryParse(Request.QueryString["flowerId"], out parsedFlowerId) && parsedFlowerId > 0)
+                {
+                    flowerId = parsedFlowerId;
+                }
+            }
+
             decimal? minPrice = null;
             decimal? maxPrice = null;
 
@@ -78,7 +89,7 @@ namespace HuynhTramFlowers
             string keyword = txtKeyword.Text.Trim();
             string sortBy = ddlSort.SelectedValue;
 
-            List<BoHoa> list = boHoaDAL.GetAll(cat, minPrice, maxPrice, keyword, sortBy);
+            List<BoHoa> list = boHoaDAL.GetAll(cat, minPrice, maxPrice, keyword, sortBy, flowerId);
 
             litResultCount.Text = list.Count.ToString();
 

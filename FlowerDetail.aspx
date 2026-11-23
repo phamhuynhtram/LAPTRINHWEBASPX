@@ -119,8 +119,18 @@
                             </div>
                         </div>
 
-                        <div class="d-flex gap-2">
-                            <img src='<%= ResolveUrl(CurrentBoHoa.HinhAnhChinh) %>' class="gallery-thumb active" onclick="switchImage(this)" alt='<%= CurrentBoHoa.TenBoHoa %>' />
+                        <div class="d-flex flex-wrap gap-2">
+                            <img src='<%= ResolveUrl(CurrentBoHoa.HinhAnhChinh) %>' class="gallery-thumb active" onclick="switchImage(this)" alt='<%= CurrentBoHoa.TenBoHoa %>' title='<%= CurrentBoHoa.TenBoHoa %>' />
+
+                            <asp:Repeater ID="rptFlowerThumbs" runat="server">
+                                <ItemTemplate>
+                                    <img src='<%# ResolveUrl(Eval("HinhAnh") == null || string.IsNullOrEmpty(Eval("HinhAnh").ToString()) ? "~/Content/images/rose.jpg" : Eval("HinhAnh").ToString()) %>'
+                                         class="gallery-thumb"
+                                         onclick="switchImage(this)"
+                                         alt='<%# Eval("TenLoaiHoa") %>'
+                                         title='<%# Eval("TenLoaiHoa") %>' />
+                                </ItemTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
                 </div>

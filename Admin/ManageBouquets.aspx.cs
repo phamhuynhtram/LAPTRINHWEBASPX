@@ -25,6 +25,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadCategoriesDropdown()
         {
             var cats = danhMucDAL.GetAll(false);
@@ -41,16 +50,34 @@ namespace HuynhTramFlowers.Admin
             gvBouquets.DataBind();
         }
 
-        private void LoadFlowerOptions()
+        private void LoadFlowerOptions(List<LoaiHoa> selectedFlowers = null)
         {
             var flowers = loaiHoaDAL.GetAll();
-            rptFlowerOptions.DataSource = flowers;
+            var selectedMap = new Dictionary<int, int>();
+
+            if (selectedFlowers != null)
+            {
+                foreach (var item in selectedFlowers)
+                {
+                    selectedMap[item.MaLoaiHoa] = item.SoLuongCanh;
+                }
+            }
+
+            var optionList = flowers.Select(f => new
+            {
+                MaLoaiHoa = f.MaLoaiHoa,
+                TenLoaiHoa = f.TenLoaiHoa,
+                IsSelected = selectedMap.ContainsKey(f.MaLoaiHoa),
+                SoLuongCanh = selectedMap.ContainsKey(f.MaLoaiHoa) ? selectedMap[f.MaLoaiHoa] : 5
+            }).ToList();
+
+            rptFlowerOptions.DataSource = optionList;
             rptFlowerOptions.DataBind();
         }
 
         protected void btnShowAddModal_Click(object sender, EventArgs e)
         {
-            pnlAlert.Visible = false;
+            pnlNotifyModal.Visible = false;
             pnlEditForm.Visible = true;
             litFormTitle.Text = "Thêm Mới Bó Hoa";
             hfEditId.Value = "0";
@@ -59,10 +86,14 @@ namespace HuynhTramFlowers.Admin
             txtName.Text = "";
             txtPrice.Text = "";
             txtDiscountPrice.Text = "";
+            txtDimensions.Text = "";
             txtShortDesc.Text = "";
             txtFullDesc.Text = "";
             txtPoeticMeaning.Text = "";
+            txtCareGuide.Text = "";
             txtOccasions.Text = "";
+            ddlBadge.SelectedValue = "";
+            LoadFlowerOptions();
         }
 
         protected void btnCancelEdit_Click(object sender, EventArgs e)
@@ -79,7 +110,7 @@ namespace HuynhTramFlowers.Admin
                 var b = boHoaDAL.GetById(id);
                 if (b != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlEditForm.Visible = true;
                     litFormTitle.Text = "Chỉnh Sửa Bó Hoa #" + b.MaBoHoa;
                     hfEditId.Value = b.MaBoHoa.ToString();
@@ -96,14 +127,14 @@ namespace HuynhTramFlowers.Admin
                     txtPoeticMeaning.Text = b.YNghiaTongThe;
                     txtFullDesc.Text = b.MoTaChiTiet;
                     txtCareGuide.Text = b.HuongDanBaoQuan;
+
+                    LoadFlowerOptions(b.DanhSachLoaiHoa);
                 }
             }
             else if (e.CommandName == "DeleteItem")
             {
                 boHoaDAL.DeleteSoft(id);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Đã xóa mềm bó hoa #" + id + " thành công!";
+                ShowNotifyModal("Đã Xóa Bó Hoa", "Đã xóa mềm bó hoa #" + id + " khỏi danh sách trưng bày thành công.");
                 LoadBouquets();
             }
         }
@@ -115,9 +146,7 @@ namespace HuynhTramFlowers.Admin
             string name = txtName.Text.Trim();
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(txtPrice.Text))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Tên bó hoa và Giá gốc!";
+                ShowNotifyModal("Thiếu Thông Tin Bắt Buộc", "Vui lòng nhập đầy đủ Tên bó hoa và Giá gốc trước khi lưu.", true);
                 return;
             }
 
@@ -128,9 +157,7 @@ namespace HuynhTramFlowers.Admin
                 string ext = Path.GetExtension(fuImage.FileName).ToLower();
                 if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".webp" && ext != ".gif")
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Chỉ chấp nhận tệp ảnh định dạng JPG, PNG, WEBP hoặc GIF!";
+                    ShowNotifyModal("Định Dạng Ảnh Không Hợp Lệ", "Chỉ chấp nhận tệp ảnh định dạng JPG, PNG, WEBP hoặc GIF.", true);
                     return;
                 }
 
@@ -147,9 +174,7 @@ namespace HuynhTramFlowers.Admin
             }
             else if (id == 0 && string.IsNullOrEmpty(imagePath))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng chọn hình ảnh từ máy tính cho bó hoa mới!";
+                ShowNotifyModal("Chưa Chọn Hình Ảnh", "Vui lòng chọn hình ảnh từ máy tính cho bó hoa mới.", true);
                 return;
             }
 
@@ -201,16 +226,12 @@ namespace HuynhTramFlowers.Admin
             if (id == 0)
             {
                 boHoaDAL.Insert(b, flowerStems);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Đã thêm mới bó hoa và lưu ảnh thành công!";
+                ShowNotifyModal("Thêm Mới Thành Công", "Đã thêm mới bó hoa \"" + name + "\" và lưu thông tin thành công.");
             }
             else
             {
                 boHoaDAL.Update(b, flowerStems);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Đã cập nhật bó hoa #" + id + " thành công!";
+                ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật thông tin bó hoa #" + id + " thành công.");
             }
 
             pnlEditForm.Visible = false;

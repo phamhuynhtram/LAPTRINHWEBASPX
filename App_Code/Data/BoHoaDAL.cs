@@ -8,7 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class BoHoaDAL
     {
-        public List<BoHoa> GetAll(int? maDanhMuc = null, decimal? giaTu = null, decimal? giaDen = null, string keyword = null, string sortBy = null)
+        public List<BoHoa> GetAll(int? maDanhMuc = null, decimal? giaTu = null, decimal? giaDen = null, string keyword = null, string sortBy = null, int? maLoaiHoa = null)
         {
             var list = new List<BoHoa>();
             string sql = @"
@@ -25,6 +25,12 @@ namespace HuynhTramFlowers.Data
                 cmdParams.Add(new SqlParameter("@MaDanhMuc", maDanhMuc.Value));
             }
 
+            if (maLoaiHoa.HasValue && maLoaiHoa.Value > 0)
+            {
+                sql += " AND EXISTS (SELECT 1 FROM BoHoa_LoaiHoa bhlh WHERE bhlh.MaBoHoa = b.MaBoHoa AND bhlh.MaLoaiHoa = @MaLoaiHoa)";
+                cmdParams.Add(new SqlParameter("@MaLoaiHoa", maLoaiHoa.Value));
+            }
+
             if (giaTu.HasValue)
             {
                 sql += " AND ISNULL(b.GiaKhuyenMai, b.GiaGoc) >= @GiaTu";
@@ -39,7 +45,18 @@ namespace HuynhTramFlowers.Data
 
             if (!string.IsNullOrWhiteSpace(keyword))
             {
-                sql += " AND (b.TenBoHoa LIKE @Keyword OR b.MoTaNgan LIKE @Keyword OR b.YNghiaTongThe LIKE @Keyword)";
+                sql += @" AND (
+                    b.TenBoHoa LIKE @Keyword 
+                    OR b.MoTaNgan LIKE @Keyword 
+                    OR b.YNghiaTongThe LIKE @Keyword
+                    OR EXISTS (
+                        SELECT 1 
+                        FROM BoHoa_LoaiHoa bhlh
+                        INNER JOIN LoaiHoa lh ON bhlh.MaLoaiHoa = lh.MaLoaiHoa
+                        WHERE bhlh.MaBoHoa = b.MaBoHoa
+                          AND (lh.TenLoaiHoa LIKE @Keyword OR lh.TenKhoaHoc LIKE @Keyword OR lh.YNghia LIKE @Keyword)
+                    )
+                )";
                 cmdParams.Add(new SqlParameter("@Keyword", "%" + keyword.Trim() + "%"));
             }
 
@@ -130,8 +147,8 @@ namespace HuynhTramFlowers.Data
                 WHERE b.DaXoa = 0 AND b.MaDanhMuc = @MaDanhMuc AND b.MaBoHoa <> @CurrentId
                 ORDER BY b.SoLuotBan DESC";
 
-            DataTable dt = DatabaseHelper.ExecuteQuery(sql, 
-                new SqlParameter("@MaDanhMuc", maDanhMuc), 
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql,
+                new SqlParameter("@MaDanhMuc", maDanhMuc),
                 new SqlParameter("@CurrentId", currentId));
             foreach (DataRow r in dt.Rows)
             {

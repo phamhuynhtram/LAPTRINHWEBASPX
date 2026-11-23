@@ -17,6 +17,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadMessages()
         {
             gvMessages.DataSource = tinNhanDAL.GetAll();
@@ -37,7 +46,7 @@ namespace HuynhTramFlowers.Admin
                 var msg = tinNhanDAL.GetById(id);
                 if (msg != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlReplyForm.Visible = true;
                     litReplyId.Text = msg.MaTinNhan.ToString();
                     hfMessageId.Value = msg.MaTinNhan.ToString();
@@ -52,17 +61,13 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     tinNhanDAL.Delete(id);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã xóa tin nhắn #" + id + " thành công!";
+                    ShowNotifyModal("Đã Xóa Tin Nhắn", "Đã xóa tin nhắn tư vấn #" + id + " thành công.");
                     pnlReplyForm.Visible = false;
                     LoadMessages();
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa tin nhắn này!";
+                    ShowNotifyModal("Không Thể Xóa Tin Nhắn", "Đã xảy ra lỗi trong quá trình xóa tin nhắn này.", true);
                 }
             }
         }
@@ -74,17 +79,13 @@ namespace HuynhTramFlowers.Admin
 
             if (string.IsNullOrEmpty(replyText))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập nội dung phản hồi cho khách hàng!";
+                ShowNotifyModal("Thiếu Nội Dung Phản Hồi", "Vui lòng nhập nội dung phản hồi cho khách hàng trước khi lưu.", true);
                 return;
             }
 
             if (tinNhanDAL.Reply(id, replyText))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Đã lưu phản hồi tư vấn cho tin nhắn #" + id + " thành công!";
+                ShowNotifyModal("Đã Gửi Phản Hồi", "Đã lưu phản hồi tư vấn cho tin nhắn #" + id + " thành công.");
                 pnlReplyForm.Visible = false;
                 LoadMessages();
             }

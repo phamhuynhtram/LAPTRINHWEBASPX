@@ -19,6 +19,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadFlowers()
         {
             gvFlowers.DataSource = loaiHoaDAL.GetAll();
@@ -27,7 +36,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnShowAddFlower_Click(object sender, EventArgs e)
         {
-            pnlAlert.Visible = false;
+            pnlNotifyModal.Visible = false;
             pnlEditFlower.Visible = true;
             litFlowerFormTitle.Text = "Thêm Mới Loài Hoa";
             hfFlowerId.Value = "0";
@@ -54,7 +63,7 @@ namespace HuynhTramFlowers.Admin
                 var f = loaiHoaDAL.GetById(id);
                 if (f != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlEditFlower.Visible = true;
                     litFlowerFormTitle.Text = "Chỉnh Sửa Loài Hoa #" + f.MaLoaiHoa;
                     hfFlowerId.Value = f.MaLoaiHoa.ToString();
@@ -74,23 +83,17 @@ namespace HuynhTramFlowers.Admin
                     bool deleted = loaiHoaDAL.Delete(id);
                     if (deleted)
                     {
-                        pnlAlert.Visible = true;
-                        pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                        litAlertMsg.Text = "Đã xóa loài hoa #" + id + " thành công!";
+                        ShowNotifyModal("Đã Xóa Loài Hoa", "Đã xóa loài hoa #" + id + " khỏi hệ thống thành công.");
                         LoadFlowers();
                     }
                     else
                     {
-                        pnlAlert.Visible = true;
-                        pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                        litAlertMsg.Text = "Không thể xóa loài hoa #" + id + " vì đang được gắn trong danh sách bó hoa!";
+                        ShowNotifyModal("Không Thể Xóa Loài Hoa", "Không thể xóa loài hoa #" + id + " vì đang được gắn trong danh sách bó hoa.", true);
                     }
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa loài hoa này vì đang có dữ liệu bài viết liên quan!";
+                    ShowNotifyModal("Không Thể Xóa Loài Hoa", "Không thể xóa loài hoa này vì đang có dữ liệu bài viết liên quan.", true);
                 }
             }
         }
@@ -102,9 +105,7 @@ namespace HuynhTramFlowers.Admin
 
             if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(txtFlowerMeaning.Text.Trim()))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Tên loài hoa và Ý nghĩa biểu tượng!";
+                ShowNotifyModal("Thiếu Thông Tin Bắt Buộc", "Vui lòng nhập đầy đủ Tên loài hoa và Ý nghĩa biểu tượng trước khi lưu.", true);
                 return;
             }
 
@@ -115,9 +116,7 @@ namespace HuynhTramFlowers.Admin
                 string ext = Path.GetExtension(fuFlowerImage.FileName).ToLower();
                 if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".webp" && ext != ".gif")
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Chỉ chấp nhận tệp ảnh định dạng JPG, PNG, WEBP hoặc GIF!";
+                    ShowNotifyModal("Định Dạng Ảnh Không Hợp Lệ", "Chỉ chấp nhận tệp ảnh định dạng JPG, PNG, WEBP hoặc GIF.", true);
                     return;
                 }
 
@@ -134,9 +133,7 @@ namespace HuynhTramFlowers.Admin
             }
             else if (id == 0 && string.IsNullOrEmpty(imagePath))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng chọn hình ảnh từ máy tính cho loài hoa mới!";
+                ShowNotifyModal("Chưa Chọn Hình Ảnh", "Vui lòng chọn hình ảnh từ máy tính cho loài hoa mới.", true);
                 return;
             }
 
@@ -154,16 +151,12 @@ namespace HuynhTramFlowers.Admin
             if (id == 0)
             {
                 loaiHoaDAL.Insert(f);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Thêm loài hoa mới và lưu ảnh thành công!";
+                ShowNotifyModal("Thêm Mới Thành Công", "Đã thêm loài hoa \"" + name + "\" thành công.");
             }
             else
             {
                 loaiHoaDAL.Update(f);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Cập nhật loài hoa #" + id + " thành công!";
+                ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật thông tin loài hoa #" + id + " thành công.");
             }
 
             pnlEditFlower.Visible = false;

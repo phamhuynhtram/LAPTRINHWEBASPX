@@ -19,6 +19,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadRoles()
         {
             ddlRole.DataSource = nguoiDungDAL.GetAllRoles();
@@ -35,7 +44,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnShowAddUser_Click(object sender, EventArgs e)
         {
-            pnlAlert.Visible = false;
+            pnlNotifyModal.Visible = false;
             pnlUserForm.Visible = true;
             litUserFormTitle.Text = "Thêm Mới Tài Khoản";
             litPassLabel.Text = "Mật khẩu đăng nhập *";
@@ -65,9 +74,7 @@ namespace HuynhTramFlowers.Admin
                 var currentUser = Session["User"] as NguoiDung;
                 if (currentUser != null && currentUser.MaNguoiDung == uId)
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể tự khóa tài khoản quản trị đang đăng nhập!";
+                    ShowNotifyModal("Thao Tác Bị Từ Chối", "Không thể tự khóa tài khoản quản trị đang đăng nhập.", true);
                     return;
                 }
 
@@ -76,9 +83,10 @@ namespace HuynhTramFlowers.Admin
                 {
                     string newStatus = u.TrangThai == "HoatDong" ? "BiKhoa" : "HoatDong";
                     nguoiDungDAL.ToggleStatus(uId, newStatus);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã cập nhật trạng thái người dùng #" + uId + " thành công!";
+                    string actionMsg = newStatus == "BiKhoa"
+                        ? "Đã khóa tài khoản người dùng #" + uId + " thành công."
+                        : "Đã mở khóa tài khoản người dùng #" + uId + " thành công.";
+                    ShowNotifyModal("Cập Nhật Trạng Thái", actionMsg);
                     LoadUsers();
                 }
             }
@@ -87,7 +95,7 @@ namespace HuynhTramFlowers.Admin
                 var u = nguoiDungDAL.GetById(uId);
                 if (u != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlUserForm.Visible = true;
                     litUserFormTitle.Text = "Chỉnh Sửa & Phân Quyền Người Dùng #" + u.MaNguoiDung;
                     litPassLabel.Text = "Đặt lại mật khẩu mới (Bỏ trống nếu giữ nguyên)";
@@ -111,25 +119,19 @@ namespace HuynhTramFlowers.Admin
                 var currentUser = Session["User"] as NguoiDung;
                 if (currentUser != null && currentUser.MaNguoiDung == uId)
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể tự xóa tài khoản quản trị đang đăng nhập!";
+                    ShowNotifyModal("Thao Tác Bị Từ Chối", "Không thể tự xóa tài khoản quản trị đang đăng nhập.", true);
                     return;
                 }
 
                 try
                 {
                     nguoiDungDAL.Delete(uId);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã xóa người dùng #" + uId + " thành công!";
+                    ShowNotifyModal("Đã Xóa Tài Khoản", "Đã xóa vĩnh viễn người dùng #" + uId + " khỏi hệ thống thành công.");
                     LoadUsers();
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa người dùng này vì đã có dữ liệu đơn hàng liên quan (Hãy dùng tính năng Khóa tài khoản)!";
+                    ShowNotifyModal("Không Thể Xóa Tài Khoản", "Không thể xóa người dùng này vì đã có dữ liệu đơn hàng liên quan (Hãy dùng tính năng Khóa tài khoản).", true);
                 }
             }
         }
@@ -143,9 +145,7 @@ namespace HuynhTramFlowers.Admin
 
             if (string.IsNullOrEmpty(fullName) || string.IsNullOrEmpty(phone))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Họ tên và Số điện thoại!";
+                ShowNotifyModal("Thiếu Thông Tin Bắt Buộc", "Vui lòng nhập đầy đủ Họ tên và Số điện thoại trước khi lưu.", true);
                 return;
             }
 
@@ -157,9 +157,7 @@ namespace HuynhTramFlowers.Admin
             {
                 if (string.IsNullOrEmpty(password))
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Vui lòng nhập mật khẩu cho tài khoản mới!";
+                    ShowNotifyModal("Thiếu Mật Khẩu", "Vui lòng nhập mật khẩu cho tài khoản mới.", true);
                     return;
                 }
 
@@ -176,9 +174,7 @@ namespace HuynhTramFlowers.Admin
                 int result = nguoiDungDAL.Register(newUser, password);
                 if (result == -1)
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Số điện thoại này đã được đăng ký trong hệ thống!";
+                    ShowNotifyModal("Số Điện Thoại Đã Tồn Tại", "Số điện thoại này đã được đăng ký trong hệ thống.", true);
                     return;
                 }
 
@@ -187,9 +183,7 @@ namespace HuynhTramFlowers.Admin
                     nguoiDungDAL.ToggleStatus(result, "BiKhoa");
                 }
 
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Thêm tài khoản mới thành công!";
+                ShowNotifyModal("Thêm Mới Thành Công", "Đã tạo tài khoản cho \"" + fullName + "\" thành công.");
             }
             else
             {
@@ -205,9 +199,7 @@ namespace HuynhTramFlowers.Admin
                 };
 
                 nguoiDungDAL.AdminUpdateUser(editUser, password);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Cập nhật thông tin và phân quyền người dùng #" + id + " thành công!";
+                ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật thông tin và phân quyền người dùng #" + id + " thành công.");
             }
 
             pnlUserForm.Visible = false;

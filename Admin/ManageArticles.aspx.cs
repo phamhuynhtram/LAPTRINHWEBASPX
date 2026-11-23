@@ -22,6 +22,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadFlowers()
         {
             ddlFlower.DataSource = baiVietDAL.GetAllFlowers();
@@ -39,7 +48,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnShowAddArticle_Click(object sender, EventArgs e)
         {
-            pnlAlert.Visible = false;
+            pnlNotifyModal.Visible = false;
             pnlArticleForm.Visible = true;
             litArticleFormTitle.Text = "Thêm Mới Bài Viết Cẩm Nang";
             hfArticleId.Value = "0";
@@ -65,7 +74,7 @@ namespace HuynhTramFlowers.Admin
                 var bv = baiVietDAL.GetById(id);
                 if (bv != null)
                 {
-                    pnlAlert.Visible = false;
+                    pnlNotifyModal.Visible = false;
                     pnlArticleForm.Visible = true;
                     litArticleFormTitle.Text = "Chỉnh Sửa Bài Viết #" + bv.MaBaiViet;
                     hfArticleId.Value = bv.MaBaiViet.ToString();
@@ -82,16 +91,12 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     baiVietDAL.Delete(id);
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                    litAlertMsg.Text = "Đã xóa bài viết #" + id + " thành công!";
+                    ShowNotifyModal("Đã Xóa Bài Viết", "Đã xóa bài viết #" + id + " khỏi cẩm nang thành công.");
                     LoadArticles();
                 }
                 catch
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Không thể xóa bài viết này!";
+                    ShowNotifyModal("Không Thể Xóa Bài Viết", "Đã xảy ra lỗi trong quá trình xóa bài viết này.", true);
                 }
             }
         }
@@ -105,9 +110,7 @@ namespace HuynhTramFlowers.Admin
 
             if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(summary) || string.IsNullOrEmpty(content))
             {
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Tiêu đề, Tóm tắt và Nội dung bài viết!";
+                ShowNotifyModal("Thiếu Thông Tin Bắt Buộc", "Vui lòng nhập đầy đủ Tiêu đề, Tóm tắt và Nội dung bài viết.", true);
                 return;
             }
 
@@ -128,9 +131,7 @@ namespace HuynhTramFlowers.Admin
                 }
                 else
                 {
-                    pnlAlert.Visible = true;
-                    pnlAlert.CssClass = "alert alert-danger py-2 mb-3";
-                    litAlertMsg.Text = "Chỉ chấp nhận file ảnh định dạng .jpg, .jpeg, .png, .webp!";
+                    ShowNotifyModal("Định Dạng Ảnh Không Hợp Lệ", "Chỉ chấp nhận tệp ảnh định dạng .jpg, .jpeg, .png hoặc .webp.", true);
                     return;
                 }
             }
@@ -152,16 +153,12 @@ namespace HuynhTramFlowers.Admin
             if (id == 0)
             {
                 baiVietDAL.Insert(bv);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Đăng bài viết cẩm nang mới thành công!";
+                ShowNotifyModal("Đăng Bài Thành Công", "Đã đăng bài viết cẩm nang \"" + title + "\" thành công.");
             }
             else
             {
                 baiVietDAL.Update(bv);
-                pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success py-2 mb-3";
-                litAlertMsg.Text = "Cập nhật bài viết #" + id + " thành công!";
+                ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật bài viết #" + id + " thành công.");
             }
 
             pnlArticleForm.Visible = false;

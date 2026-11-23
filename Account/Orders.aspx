@@ -173,8 +173,12 @@
 
                         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 pt-3 border-top" style="font-size: 13px; border-color: #EFE7DE !important;">
                             <div class="text-muted" style="line-height: 1.7;">
-                                <div><strong style="color: #2A1B14;">Người nhận:</strong> <%# Eval("HoTenNguoiNhan") %> (<%# Eval("SoDienThoaiNguoiNhan") %>) — <%# Eval("DiaChiGiaoHang") %></div>
-                                <div><strong style="color: #2A1B14;">Lịch giao dự kiến:</strong> <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> (<%# Eval("GioGiaoHang") %>)</div>
+                                <div>
+                                    <strong style="color: #2A1B14;">Người nhận:</strong> <%# Eval("HoTenNguoiNhan") %> - <%# Eval("SoDienThoaiNguoiNhan") %> — <%# (Eval("DiaChiGiaoHang") ?? "").ToString().Replace("))", ")").Replace(" (", " - ").TrimEnd(')') %>
+                                </div>
+                                <div>
+                                    <strong style="color: #2A1B14;">Lịch giao dự kiến:</strong> <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> <span class="mx-1">|</span> <%# Eval("GioGiaoHang") %>
+                                </div>
                             </div>
                             <div class="text-end text-nowrap">
                                 <span class="text-muted">Tổng thanh toán:</span>
@@ -196,12 +200,13 @@
             </asp:Panel>
         </div>
     </section>
-    S
+
     <script>
+// @ts-nocheck
 function toggleOrderTracker(trackerId) {
     var el = document.getElementById(trackerId);
     if (!el) return;
     el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
-        }
-    </script>
+}
+</script>
 </asp:Content>

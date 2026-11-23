@@ -3,105 +3,206 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
         .success-card {
-            background-color: #FFFFFF;
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 10px 40px rgba(42, 27, 20, 0.08);
-            border: 1px solid #ECE5DE;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);
+            border-radius: 28px;
+            padding: 48px 42px;
+            box-shadow: 0 20px 60px rgba(42, 27, 20, 0.06);
+            border: 1px solid #E5D7C3;
+            position: relative;
         }
-        .success-icon-badge {
-            width: 60px;
-            height: 60px;
+        .haute-atelier-seal {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            margin: 0 auto 18px;
             border-radius: 50%;
-            background-color: #FAF4EC;
-            border: 1px solid #D1B073;
-            color: #872F35;
-            display: inline-flex;
+            background: radial-gradient(circle at 30% 30%, #FFFDF9 0%, #F7EFE3 100%);
+            border: 1px solid #C9A961;
+            box-shadow: 0 10px 25px rgba(135, 47, 53, 0.08), inset 0 0 0 5px #FFFDF9, inset 0 0 0 6px rgba(201, 169, 97, 0.45);
+            display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 14px;
+            color: #872F35;
+        }
+        .haute-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.8px;
+            text-transform: uppercase;
+            color: #9C7228;
+            margin-bottom: 6px;
+        }
+        .haute-divider {
+            width: 56px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #C9A961, transparent);
+            margin: 14px auto 18px;
+        }
+        .order-code-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 24px;
+            border-radius: 50px;
+            background-color: #FAF5EE;
+            border: 1px solid #D8C092;
+            margin: 8px 0 14px;
         }
         .order-step-bar {
             display: flex;
             justify-content: space-between;
             position: relative;
-            margin: 30px 0;
+            margin: 34px auto 38px;
+            max-width: 620px;
         }
         .order-step-bar::before {
             content: '';
             position: absolute;
-            top: 16px;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background-color: #E2D9CF;
+            top: 18px;
+            left: 12%;
+            right: 12%;
+            height: 1px;
+            background-color: #DFD3C3;
             z-index: 1;
         }
         .order-step-item {
             position: relative;
             z-index: 2;
             text-align: center;
+            width: 25%;
         }
         .step-circle {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background-color: #E2D9CF;
-            color: #FFFFFF;
+            background-color: #FAF6F0;
+            border: 1px solid #D8C8B4;
+            color: #9A8A7E;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 600;
             font-size: 13px;
-            margin-bottom: 8px;
+            margin-bottom: 9px;
         }
         .step-circle.active {
             background-color: #872F35;
-            box-shadow: 0 0 0 4px #F4D6D0;
+            border-color: #872F35;
+            color: #FFFFFF;
+            box-shadow: 0 0 0 5px #F7EBE8, 0 4px 12px rgba(135, 47, 53, 0.25);
         }
         .vietqr-box {
-            background-color: #FFFDF9;
-            border: 1px dashed #C9A961;
-            border-radius: 16px;
-            padding: 24px;
+            background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%);
+            border: 1px solid #D8C092;
+            border-radius: 20px;
+            padding: 26px;
+        }
+        .order-summary-box {
+            background-color: #FCF9F4;
+            border: 1px solid #EAE0D2;
+            border-radius: 20px;
+            padding: 28px;
+        }
+        .gift-note-card {
+            background-color: #FFFFFF;
+            border-left: 3px solid #C9A961;
+            border-radius: 0 12px 12px 0;
+            padding: 12px 16px;
+            margin-top: 8px;
+            color: #4A3831;
+            font-size: 13.5px;
+        }
+        .btn-haute-outline {
+            border: 1px solid #C9A961;
+            color: #5E4338;
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            padding: 11px 24px;
+            transition: all 0.2s ease;
+        }
+        .btn-haute-outline:hover {
+            background-color: #FAF4EC;
+            border-color: #872F35;
+            color: #872F35;
+        }
+        .btn-haute-primary {
+            background-color: #872F35;
+            border: 1px solid #872F35;
+            color: #FFFFFF;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            padding: 11px 26px;
+            box-shadow: 0 6px 18px rgba(135, 47, 53, 0.22);
+            transition: all 0.2s ease;
+        }
+        .btn-haute-primary:hover {
+            background-color: #6E2328;
+            border-color: #6E2328;
+            color: #FFFFFF;
+            transform: translateY(-1px);
+        }
+        @media (max-width: 576px) {
+            .success-card {
+                padding: 32px 20px;
+            }
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <section class="py-5" style="background-color: #FFFBF7;">
+    <section class="py-5" style="background-color: #FAF6F0;">
         <div class="container" style="max-width: 820px;">
             <div class="success-card text-center">
-                <div class="success-icon-badge">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="20 6 9 17 4 12"/>
+                <div class="haute-atelier-seal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 48 48" fill="none">
+                        <path d="M24 38V23" stroke="#9C7228" stroke-width="1.4" stroke-linecap="round"/>
+                        <path d="M24 31C19.5 31 16.5 28 16.5 24.5C20 24.5 23 26.8 24 31Z" stroke="#9C7228" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M24 28C28.5 28 31.5 25 31.5 21.5C28 21.5 25 23.8 24 28Z" stroke="#9C7228" stroke-width="1.3" stroke-linejoin="round"/>
+                        <path d="M24 10C26.8 10 29 12.2 29 15C29 18.2 26.6 20.5 24 21.5C21.4 20.5 19 18.2 19 15C19 12.2 21.2 10 24 10Z" stroke="#872F35" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M19.3 14.2C17.2 14.5 15.8 16.3 16.2 18.4C16.6 20.5 19.2 21.8 24 21.8" stroke="#872F35" stroke-width="1.4" stroke-linecap="round"/>
+                        <path d="M28.7 14.2C30.8 14.5 32.2 16.3 31.8 18.4C31.4 20.5 28.8 21.8 24 21.8" stroke="#872F35" stroke-width="1.4" stroke-linecap="round"/>
+                        <circle cx="24" cy="15.5" r="1.3" fill="#C9A961"/>
                     </svg>
                 </div>
-                <h2 class="serif-title mb-2" style="font-size: 2.2rem; color: #7A3B3B;">Đặt Hoa Tươi Thành Công!</h2>
-                <p class="text-muted" style="font-size: 14px;">
-                    Cảm ơn bạn đã trao gửi niềm tin tại <strong>HAUTE Flowers</strong>. Nghệ nhân đang chuẩn bị những cành hoa tươi thắm nhất cho bạn.
+
+                <div class="haute-eyebrow">HAUTE FLORAL ATELIER</div>
+                <h2 class="serif-title mb-2" style="font-size: 2.15rem; color: #2A1B14; font-weight: 700;">Đặt Hoa Tươi Thành Công</h2>
+                <div class="haute-divider"></div>
+                <p class="text-muted mx-auto" style="font-size: 14px; max-width: 520px; line-height: 1.7;">
+                    Cảm ơn quý khách đã tin chọn <strong>HAUTE Flowers</strong>. Nghệ nhân của chúng tôi đã tiếp nhận đơn và đang tuyển chọn những cành hoa tươi nguyên nhất cho tác phẩm của bạn.
                 </p>
 
-                <div class="d-inline-block px-4 py-2 rounded-pill my-2" style="background-color: #F8F5F0; border: 1px solid #D1B073;">
-                    <span class="text-muted small">MÃ ĐƠN HÀNG:</span> 
-                    <strong class="fs-5 ms-1" style="color: #2A1B14;"><%= CurrentOrder.MaDonHangCode %></strong>
+                <div class="order-code-pill">
+                    <span class="text-muted" style="font-size: 11px; letter-spacing: 1.5px; font-weight: 600;">MÃ ĐƠN HÀNG</span>
+                    <span style="color: #C9A961;">|</span>
+                    <strong style="font-size: 16px; color: #7A3B3B; letter-spacing: 1px;"><%= CurrentOrder.MaDonHangCode %></strong>
                 </div>
 
                 <div class="order-step-bar">
                     <div class="order-step-item">
-                        <div class="step-circle active">✓</div>
+                        <div class="step-circle active">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
                         <div class="small fw-bold" style="color: #872F35;">Chờ xác nhận</div>
                     </div>
                     <div class="order-step-item">
-                        <div class="step-circle">2</div>
+                        <div class="step-circle">02</div>
                         <div class="small text-muted">Đang cắm hoa</div>
                     </div>
                     <div class="order-step-item">
-                        <div class="step-circle">3</div>
+                        <div class="step-circle">03</div>
                         <div class="small text-muted">Đang giao hoa</div>
                     </div>
                     <div class="order-step-item">
-                        <div class="step-circle">4</div>
+                        <div class="step-circle">04</div>
                         <div class="small text-muted">Hoàn tất</div>
                     </div>
                 </div>
@@ -110,81 +211,103 @@
                     <div class="vietqr-box text-start my-4">
                         <div class="row align-items-center g-4">
                             <div class="col-12 col-md-5 text-center">
-                                <img src='<%= VietQRImageUrl %>' alt="Mã VietQR BIDV" style="width: 220px; max-width: 100%; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);" />
-                                <small class="text-muted d-block mt-2">Mở app Ngân hàng để quét QR</small>
+                                <div class="p-2 bg-white d-inline-block rounded-4 shadow-sm" style="border: 1px solid #E6D8C5;">
+                                    <img src='<%= VietQRImageUrl %>' alt="Mã VietQR BIDV" style="width: 205px; max-width: 100%; border-radius: 10px;" />
+                                </div>
+                                <small class="text-muted d-block mt-2" style="font-size: 12px;">Mở ứng dụng Ngân hàng để quét mã</small>
                             </div>
                             <div class="col-12 col-md-7">
-                                <h5 class="serif-title mb-2" style="color: #7A3B3B;">Chuyển Khoản Nhanh Qua VietQR</h5>
+                                <div class="haute-eyebrow" style="font-size: 10px;">THANH TOÁN CHUYỂN KHOẢN</div>
+                                <h5 class="serif-title mb-2" style="color: #2A1B14; font-weight: 700;">Chuyển Khoản Nhanh Qua VietQR</h5>
                                 <p style="font-size: 13px; color: #5E4D48;" class="mb-3">
-                                    Vui lòng quét mã QR bên cạnh hoặc chuyển khoản theo thông tin:
+                                    Vui lòng quét mã QR bên cạnh hoặc chuyển khoản theo thông tin bên dưới:
                                 </p>
-                                <ul class="list-unstyled mb-0" style="font-size: 13px; line-height: 2;">
-                                    <li>Ngân hàng: <strong>BIDV (Ngân hàng TMCP Đầu tư và Phát triển Việt Nam)</strong></li>
-                                    <li>Số tài khoản: <strong class="text-danger fs-6">0379226372</strong></li>
+                                <ul class="list-unstyled mb-0" style="font-size: 13.5px; line-height: 2.1; color: #3D2E28;">
+                                    <li>Ngân hàng: <strong>BIDV (TMCP Đầu tư và Phát triển Việt Nam)</strong></li>
+                                    <li>Số tài khoản: <strong style="color: #872F35; font-size: 15px; letter-spacing: 0.5px;">0379226372</strong></li>
                                     <li>Chủ tài khoản: <strong>PHAM HUYNH TRAM</strong></li>
-                                    <li>Số tiền: <strong class="text-danger fs-6"><%= string.Format("{0:#,##0} đ", CurrentOrder.TongThanhToan) %></strong></li>
-                                    <li>Nội dung chuyển khoản: <strong class="text-primary"><%= CurrentOrder.MaDonHangCode %></strong></li>
+                                    <li>Số tiền: <strong style="color: #872F35; font-size: 15px;"><%= string.Format("{0:#,##0} đ", CurrentOrder.TongThanhToan) %></strong></li>
+                                    <li>Nội dung CK: <strong style="color: #9C7228; letter-spacing: 0.5px;"><%= CurrentOrder.MaDonHangCode %></strong></li>
                                 </ul>
                             </div>
                         </div>
                     </div>
                 <% } %>
 
-                <div class="text-start p-4 rounded-3 my-4" style="background-color: #FDFBF8; border: 1px solid #ECE5DE;">
-                    <h5 class="fw-bold mb-3" style="font-size: 15px; color: #2A1B14;">Chi Tiết Đơn Hàng</h5>
+                <div class="order-summary-box text-start my-4">
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-3" style="border-bottom: 1px solid #E6DCD0;">
+                        <h5 class="serif-title fw-bold mb-0" style="font-size: 17px; color: #2A1B14;">Chi Tiết Đơn Hàng</h5>
+                        <span class="text-muted" style="font-size: 12px;">HAUTE Flowers Cao Lãnh</span>
+                    </div>
                     
-                    <div class="row g-2 mb-3" style="font-size: 13.5px;">
-                        <div class="col-sm-6">Người nhận: <strong><%= CurrentOrder.HoTenNguoiNhan %></strong> (<%= CurrentOrder.SoDienThoaiNguoiNhan %>)</div>
-                        <div class="col-sm-6">Thời gian giao: <strong><%= CurrentOrder.NgayGiaoHang.ToString("dd/MM/yyyy") %> (<%= CurrentOrder.GioGiaoHang %>)</strong></div>
-                        <div class="col-12">Địa chỉ giao: <strong><%= CurrentOrder.DiaChiGiaoHang %></strong></div>
+                    <%
+                        string cleanAddress = (CurrentOrder.DiaChiGiaoHang ?? "").Replace("))", ")").Replace(" (", " - ").TrimEnd(')');
+                    %>
+                    <div class="row g-2 mb-3" style="font-size: 13.5px; color: #4A3B35; line-height: 1.65;">
+                        <div class="col-sm-6">
+                            Người nhận: <strong><%= CurrentOrder.HoTenNguoiNhan %></strong> <span class="text-muted mx-1">-</span> <strong><%= CurrentOrder.SoDienThoaiNguoiNhan %></strong>
+                        </div>
+                        <div class="col-sm-6">
+                            Thời gian giao: <strong><%= CurrentOrder.NgayGiaoHang.ToString("dd/MM/yyyy") %></strong> <span class="text-muted mx-1">|</span> <strong><%= CurrentOrder.GioGiaoHang %></strong>
+                        </div>
+                        <div class="col-12">
+                            Địa chỉ giao: <strong><%= cleanAddress %></strong>
+                        </div>
                         <% if (!string.IsNullOrEmpty(CurrentOrder.LoiNhanThiep)) { %>
-                            <div class="col-12">Lời nhắn thiệp: <em>"<%= CurrentOrder.LoiNhanThiep %>"</em></div>
+                            <div class="col-12">
+                                <div class="gift-note-card">
+                                    <span class="text-muted small d-block mb-1" style="letter-spacing: 0.5px;">LỜI NHẮN THIỆP VIẾT TAY</span>
+                                    <em>"<%= CurrentOrder.LoiNhanThiep %>"</em>
+                                </div>
+                            </div>
                         <% } %>
                     </div>
 
-                    <table class="table table-sm" style="font-size: 13px;">
-                        <thead>
-                            <tr class="text-muted">
-                                <th>Bó hoa</th>
-                                <th class="text-center">Số lượng</th>
-                                <th class="text-end">Đơn giá</th>
-                                <th class="text-end">Thành tiền</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <asp:Repeater ID="rptItems" runat="server">
-                                <ItemTemplate>
-                                    <tr>
-                                        <td><%# Eval("TenBoHoa") %></td>
-                                        <td class="text-center"><%# Eval("SoLuong") %></td>
-                                        <td class="text-end"><%# string.Format("{0:#,##0} đ", Eval("DonGia")) %></td>
-                                        <td class="text-end fw-bold"><%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %></td>
-                                    </tr>
-                                </ItemTemplate>
-                            </asp:Repeater>
-                            <tr>
-                                <td colspan="3" class="text-end text-muted">Phí giao hoa:</td>
-                                <td class="text-end"><%= string.Format("{0:#,##0} đ", CurrentOrder.PhiGiaoHang) %></td>
-                            </tr>
-                            <% if (CurrentOrder.SoTienGiam > 0) { %>
-                                <tr>
-                                    <td colspan="3" class="text-end text-success">Giảm giá voucher:</td>
-                                    <td class="text-end text-success">-<%= string.Format("{0:#,##0} đ", CurrentOrder.SoTienGiam) %></td>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm mb-0" style="font-size: 13.5px;">
+                            <thead>
+                                <tr class="text-muted" style="border-bottom: 1px solid #E2D7C9;">
+                                    <th class="fw-semibold pb-2">Tác phẩm hoa</th>
+                                    <th class="text-center fw-semibold pb-2">Số lượng</th>
+                                    <th class="text-end fw-semibold pb-2">Đơn giá</th>
+                                    <th class="text-end fw-semibold pb-2">Thành tiền</th>
                                 </tr>
-                            <% } %>
-                            <tr class="fs-6">
-                                <td colspan="3" class="text-end fw-bold">Tổng thanh toán:</td>
-                                <td class="text-end fw-bold text-danger"><%= string.Format("{0:#,##0} đ", CurrentOrder.TongThanhToan) %></td>
-                            </tr>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <asp:Repeater ID="rptItems" runat="server">
+                                    <ItemTemplate>
+                                        <tr style="border-bottom: 1px dashed #EAE0D5;">
+                                            <td class="py-2.5 fw-semibold" style="color: #2A1B14;"><%# Eval("TenBoHoa") %></td>
+                                            <td class="text-center py-2.5"><%# Eval("SoLuong") %></td>
+                                            <td class="text-end py-2.5 text-muted"><%# string.Format("{0:#,##0} đ", Eval("DonGia")) %></td>
+                                            <td class="text-end py-2.5 fw-bold" style="color: #2A1B14;"><%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %></td>
+                                        </tr>
+                                    </ItemTemplate>
+                                </asp:Repeater>
+                                <tr>
+                                    <td colspan="3" class="text-end text-muted pt-3 border-0">Phí giao hoa:</td>
+                                    <td class="text-end pt-3 border-0"><%= string.Format("{0:#,##0} đ", CurrentOrder.PhiGiaoHang) %></td>
+                                </tr>
+                                <% if (CurrentOrder.SoTienGiam > 0) { %>
+                                    <tr>
+                                        <td colspan="3" class="text-end text-success border-0">Giảm giá voucher:</td>
+                                        <td class="text-end text-success border-0">-<%= string.Format("{0:#,##0} đ", CurrentOrder.SoTienGiam) %></td>
+                                    </tr>
+                                <% } %>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold pt-2 border-0" style="font-size: 15px; color: #2A1B14;">Tổng thanh toán:</td>
+                                    <td class="text-end fw-bold pt-2 border-0" style="font-size: 17px; color: #872F35;"><%= string.Format("{0:#,##0} đ", CurrentOrder.TongThanhToan) %></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <div class="d-flex justify-content-center gap-3">
-                    <a href="<%= ResolveUrl("~/Default.aspx") %>" class="btn btn-outline-dark px-4 py-2" style="border-radius: 12px; font-size: 13px;">
-                        ← Về trang chủ
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+                    <a href="<%= ResolveUrl("~/Default.aspx") %>" class="btn btn-haute-outline text-decoration-none">
+                        &larr; Về trang chủ
                     </a>
-                    <a href="<%= ResolveUrl("~/Account/Orders.aspx") %>" class="btn btn-dark px-4 py-2" style="background-color: #872F35; border: none; border-radius: 12px; font-size: 13px;">
+                    <a href="<%= ResolveUrl("~/Account/Orders.aspx") %>" class="btn btn-haute-primary text-decoration-none">
                         Xem lịch sử đơn hàng
                     </a>
                 </div>

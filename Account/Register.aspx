@@ -32,11 +32,11 @@
             <div class="auth-card">
                 <div class="text-center mb-4">
                     <span class="text-uppercase d-block mb-1" style="font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #9C7228;">
-                        HUYNHTRAM MEMBERSHIP
+                        HAUTE MEMBERSHIP
                     </span>
                     <h2 class="serif-title" style="font-size: 28px; color: #2A1B14;">Tạo Tài Khoản Mới</h2>
                     <p class="text-muted" style="font-size: 13.5px;">
-                        Gia nhập vườn hoa HuynhTram để nhận voucher 10% và tích điểm thành viên
+                        Gia nhập vườn hoa HAUTE để nhận voucher 10% và tích điểm thành viên
                     </p>
                 </div>
 
@@ -128,6 +128,7 @@
     </div>
 
     <script>
+// @ts-nocheck
         function openOtpModal() {
             function showModal() {
                 var modalEl = document.getElementById('modalOtpSimulation');

@@ -116,6 +116,7 @@
     <asp:Button ID="btnGoogleCallback" runat="server" style="display:none;" OnClick="btnGoogleCallback_Click" />
 
     <script>
+// @ts-nocheck
         function fillAccount(phone, pass) {
             document.getElementById('<%= txtPhone.ClientID %>').value = phone;
             document.getElementById('<%= txtPassword.ClientID %>').value = pass;

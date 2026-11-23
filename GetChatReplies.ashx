@@ -4,13 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Web;
 using System.Web.Script.Serialization;
-using System.Web.SessionState;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
 
 namespace HuynhTramFlowers
 {
-    public class GetChatReplies : IHttpHandler, IRequiresSessionState
+    public class GetChatReplies : IHttpHandler
     {
         public void ProcessRequest(HttpContext context)
         {
@@ -20,25 +19,15 @@ namespace HuynhTramFlowers
             try
             {
                 string sdt = (context.Request.QueryString["sdt"] ?? "").Trim();
-                int? userId = null;
 
-                if (context.Session != null && context.Session["UserId"] != null)
-                {
-                    int parsedId;
-                    if (int.TryParse(context.Session["UserId"].ToString(), out parsedId))
-                    {
-                        userId = parsedId;
-                    }
-                }
-
-                if (string.IsNullOrEmpty(sdt) && userId == null)
+                if (string.IsNullOrEmpty(sdt))
                 {
                     context.Response.Write(js.Serialize(new { success = false, message = "Vui lòng nhập số điện thoại để xem phản hồi." }));
                     return;
                 }
 
                 TinNhanDAL dal = new TinNhanDAL();
-                List<TinNhan> messages = dal.GetMessagesForCustomer(sdt, userId);
+                List<TinNhan> messages = dal.GetMessagesForCustomer(sdt, null);
 
                 var result = new List<object>();
                 foreach (var m in messages)

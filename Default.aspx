@@ -47,7 +47,7 @@
                     </div>
 
                     <div class="hero-description">
-                        Những tác phẩm hoa tươi nghệ thuật được kết tạo thủ công từ các loài hoa theo mùa quý hiếm, tuyển chọn bền vững từ các nông trại sớm mai và đầm hoa xứ sen Đồng Tháp.
+                       Những bó hoa được chăm chút tỉ mỉ từ nguồn hoa tươi theo mùa, được tuyển chọn kỹ lưỡng để giữ trọn hương thơm và nét đẹp tự nhiên nhất.
                     </div>
 
                     <div class="hero-highlights">
@@ -105,7 +105,7 @@
                         BLOOMS CRAFTED TO SPEAK WHAT WORDS CANNOT.
                     </h2>
                     <p style="font-family: var(--font-mono); font-size: 13px; color: #362C29; margin: 0; line-height: 1.6;">
-                        Những tác phẩm hoa được cắm gửi gắm yêu thương, tỏ lòng tri ân sâu sắc và lưu giữ những kỷ niệm thiêng liêng nhất đời người.
+                        Những tác phẩm hoa được cắm gửi gắm yêu thương, tỏ lòng tri ân sâu sắc và lưu giữ những kỷ niệm đáng nhớ.
                     </p>
                 </div>
 
@@ -179,10 +179,10 @@
                     GARDEN OF POETRY
                 </div>
                 <h2 class="serif-title my-2" style="font-size: 2.8rem;">
-                    Petals Written in Warm Light
+                    Gói Trọn Tâm Tình Trong Từng Nhành Hoa
                 </h2>
                 <div class="mx-auto" style="max-width: 680px; font-family: var(--font-body); color: #6E5A52; font-size: 15px;">
-                    Mỗi cành hoa tại tiệm HAUTE thầm thì một câu chuyện trìu mến. Chúng tôi tự tay tuyển chọn những đóa hoa tinh túy sớm mai, nâng niu bọc từng nếp giấy lụa để gửi trao trọn vẹn những dịu dàng nhất của bạn.
+                    Dù là một dịp kỷ niệm đặc biệt hay chỉ đơn giản là ngày muốn làm ai đó mỉm cười, HAUTE luôn sẵn sàng cùng bạn tạo nên những bó hoa mang đậm dấu ấn riêng.
                 </div>
             </div>
 
@@ -191,15 +191,15 @@
                     <div class="poetry-box-left d-flex flex-column justify-content-between">
                         <div>
                             <div style="font-family: var(--font-body); font-size: 11px; letter-spacing: 1.5px; color: #857273; font-weight: 600;">
-                                NHỮNG CỬ CHỈ TINH TẾ TẠI HAUTE
+                                ĐIỀU LÀM NÊN HAUTE
                             </div>
 
                             <div class="gesture-item">
                                 <span class="gesture-num">01</span>
                                 <div>
-                                    <div class="gesture-title">Thu Hái Sớm Mai (Fresh Morning Harvest)</div>
+                                    <div class="gesture-title">Tuyển Chọn Tươi Mới Mỗi Sáng</div>
                                     <p class="gesture-desc">
-                                        Thu hái khi ánh bình minh vừa rạng và giọt sương mai chưa kịp tan, giữ trọn vẹn nét nguyên sơ rạng rỡ và thuần khiết nhất của đất trời.
+                                        Cắt tại vườn từ lúc tờ mờ sáng khi cánh hoa còn ngậm sương, giữ trọn độ tươi mới và sắc màu rạng rỡ nhất khi đến tay bạn.
                                     </p>
                                 </div>
                             </div>
@@ -207,9 +207,9 @@
                             <div class="gesture-item">
                                 <span class="gesture-num">02</span>
                                 <div>
-                                    <div class="gesture-title">Nghệ Thuật Cắm Hoa Thủ Công (Mindful Artistry)</div>
+                                    <div class="gesture-title">Thiết Kế & Bó Thủ Công</div>
                                     <p class="gesture-desc">
-                                        Tỉ mỉ cắm từng cành hoa không dùng hóa chất bảo quản độc hại, ôm ấp nhẹ nhàng trong giấy lụa sinh học và dải ruy băng cotton mềm mại.
+                                        Chăm chút từng cành hoa hoàn toàn tự nhiên, nói không với hóa chất độc hại. Kết hợp cùng giấy lụa sinh học và ruy băng cotton mềm mại.
                                     </p>
                                 </div>
                             </div>
@@ -217,16 +217,16 @@
                             <div class="gesture-item">
                                 <span class="gesture-num">03</span>
                                 <div>
-                                    <div class="gesture-title">Thiệp Chúc Viết Tay (Handwritten Notes)</div>
+                                    <div class="gesture-title">Thiệp Tay Đính Kèm</div>
                                     <p class="gesture-desc">
-                                        Đính kèm một phong thư giấy nến cổ điển, nơi những lời chúc chân thành từ trái tim bạn được nắn nót viết tay lưu giữ bền lâu qua thời gian.
+                                        Tặng kèm phong thư giấy nến tinh tế, giúp bạn trao đi những lời chúc chân thành bằng nét chữ viết tay ấm áp.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
                         <div style="font-family: var(--font-body); font-size: 11px; color: #857273; letter-spacing: 1.5px; font-weight: 600; padding-top: 25px;">
-                            CRAFTED WITH SOFTNESS IN EVERY PETAL
+                            CHĂM CHÚT TỪNG CÁNH HOA NHỎ
                         </div>
                     </div>
                 </div>
@@ -235,7 +235,7 @@
                     <div class="poetry-box-right d-flex flex-column justify-content-between">
                         <div>
                             <div style="font-family: var(--font-body); font-size: 11px; letter-spacing: 1.5px; color: #857273; font-weight: 600;">
-                                QUY TRÌNH CHĂM HOA TƯƠI SẮC
+                                MẸO CHĂM HOA TƯƠI SẮC
                             </div>
                             <div class="serif-title my-2" style="font-size: 1.6rem; color: #2B1810;">
                                 3 Bước Đơn Giản Cho Hoa Tươi Suốt 7 Ngày
@@ -272,10 +272,10 @@
                                 <img src="<%= ResolveUrl("~/Content/images/pain.png") %>" alt="Water" />
                                 <div>
                                     <div style="font-family: var(--font-mono); font-size: 14px; font-weight: bold; color: #2B1810;">
-                                        Thay Nước Sạch Hằng Ngày
+                                        Tưới Nước Sạch Hằng Ngày
                                     </div>
                                     <div style="font-family: var(--font-mono); font-size: 11.5px; color: #4D1318;">
-                                        Thay nước sạch mỗi sáng và thêm chút dưỡng hoa để từng búp hoa hé nở.
+                                        Tưới nước sạch mỗi sáng và thêm chút dưỡng hoa để từng búp hoa hé nở.
                                     </div>
                                 </div>
                             </div>

@@ -13,6 +13,8 @@ namespace HuynhTramFlowers.Admin
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlNotifyModal.Visible = false;
+
             if (!IsPostBack)
             {
                 if (Request.QueryString["id"] != null)
@@ -27,6 +29,15 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        private void ShowNotifyModal(string title, string message, bool isError = false)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
+        }
+
         private void LoadOrders()
         {
             string status = ddlStatusFilter.SelectedValue;
@@ -37,6 +48,8 @@ namespace HuynhTramFlowers.Admin
 
         protected void ddlStatusFilter_SelectedIndexChanged(object sender, EventArgs e)
         {
+            pnlNotifyModal.Visible = false;
+            pnlOrderDetailModal.Visible = false;
             LoadOrders();
         }
 
@@ -44,6 +57,7 @@ namespace HuynhTramFlowers.Admin
         {
             if (e.CommandName == "ViewOrder")
             {
+                pnlNotifyModal.Visible = false;
                 int orderId = Convert.ToInt32(e.CommandArgument);
                 ShowOrderDetail(orderId);
             }
@@ -66,6 +80,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void btnCloseDetail_Click(object sender, EventArgs e)
         {
+            pnlNotifyModal.Visible = false;
             pnlOrderDetailModal.Visible = false;
         }
 
@@ -79,10 +94,13 @@ namespace HuynhTramFlowers.Admin
 
                 if (donHangDAL.UpdateStatus(orderId, status, payment))
                 {
-                    pnlAlert.Visible = true;
-                    litAlertMsg.Text = "Đã cập nhật đơn hàng #" + orderId + " thành công!";
+                    ShowNotifyModal("Cập Nhật Đơn Hàng", "Đã cập nhật trạng thái đơn hàng #" + orderId + " thành công.");
                     pnlOrderDetailModal.Visible = false;
                     LoadOrders();
+                }
+                else
+                {
+                    ShowNotifyModal("Cập Nhật Thất Bại", "Không thể cập nhật trạng thái đơn hàng #" + orderId + ".", true);
                 }
             }
         }

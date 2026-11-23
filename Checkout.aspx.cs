@@ -9,18 +9,44 @@ namespace HuynhTramFlowers
     public partial class Checkout : Page
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
+        private MaGiamGiaDAL maGiamGiaDAL = new MaGiamGiaDAL();
+
+        private bool IsBuyNowMode
+        {
+            get
+            {
+                if (ViewState["IsBuyNowMode"] != null)
+                    return (bool)ViewState["IsBuyNowMode"];
+                return Session["CheckoutMode"] != null && Session["CheckoutMode"].ToString() == "buynow";
+            }
+            set
+            {
+                ViewState["IsBuyNowMode"] = value;
+            }
+        }
+
+        private List<GioHangItem> GetActiveCheckoutItems()
+        {
+            if (IsBuyNowMode)
+                return Session["BuyNowCart"] as List<GioHangItem>;
+            return Session["Cart"] as List<GioHangItem>;
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Kiểm tra đăng nhập
             if (Session["User"] == null)
             {
                 Response.Redirect("~/Account/Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
                 return;
             }
 
-            var cart = Session["Cart"] as List<GioHangItem>;
-            if (cart == null || cart.Count == 0)
+            if (!IsPostBack)
+            {
+                IsBuyNowMode = (Session["CheckoutMode"] != null && Session["CheckoutMode"].ToString() == "buynow");
+            }
+
+            var items = GetActiveCheckoutItems();
+            if (items == null || items.Count == 0)
             {
                 Response.Redirect("~/Cart.aspx");
                 return;
@@ -28,14 +54,26 @@ namespace HuynhTramFlowers
 
             if (!IsPostBack)
             {
-                // Điền thông tin mặc định của user
                 var user = (NguoiDung)Session["User"];
                 txtName.Text = user.HoTen;
                 txtPhone.Text = user.SoDienThoai;
                 txtAddress.Text = user.DiaChi;
                 txtDeliveryDate.Text = DateTime.Now.ToString("yyyy-MM-dd");
 
-                BindSummary(cart);
+                if (!IsBuyNowMode && Session["VoucherCode"] != null)
+                {
+                    txtCheckoutVoucher.Text = Session["VoucherCode"].ToString();
+                    lblCheckoutVoucherMsg.Text = "Đang áp dụng mã " + Session["VoucherCode"].ToString();
+                    lblCheckoutVoucherMsg.CssClass = "small mt-1 d-block text-success fw-semibold";
+                }
+                else if (IsBuyNowMode)
+                {
+                    Session["DiscountAmount"] = null;
+                    Session["VoucherCode"] = null;
+                    Session["VoucherId"] = null;
+                }
+
+                BindSummary(items);
             }
         }
 
@@ -52,11 +90,12 @@ namespace HuynhTramFlowers
             {
                 discount = (decimal)Session["DiscountAmount"];
             }
+            if (discount > subTotal) discount = subTotal;
 
             decimal shipFee = Convert.ToDecimal(ddlArea.SelectedValue);
             if (subTotal >= 800000 && shipFee <= 20000)
             {
-                shipFee = 0; // Freeship nội ô cho đơn từ 800k
+                shipFee = 0;
             }
 
             decimal total = subTotal - discount + shipFee;
@@ -64,19 +103,69 @@ namespace HuynhTramFlowers
 
             litSubTotal.Text = string.Format("{0:#,##0} đ", subTotal);
             litDiscount.Text = string.Format("{0:#,##0} đ", discount);
-            litShipFee.Text = string.Format("{0:#,##0} đ", shipFee);
+            litShipFee.Text = shipFee == 0 ? "0 đ (Freeship đơn từ 800k)" : string.Format("{0:#,##0} đ", shipFee);
             litFinalTotal.Text = string.Format("{0:#,##0} đ", total);
+        }
+
+        protected void btnApplyCheckoutVoucher_Click(object sender, EventArgs e)
+        {
+            var cart = GetActiveCheckoutItems();
+            if (cart == null || cart.Count == 0)
+            {
+                Response.Redirect("~/Cart.aspx");
+                return;
+            }
+
+            decimal subTotal = 0;
+            foreach (var i in cart) subTotal += i.ThanhTien;
+
+            string code = txtCheckoutVoucher.Text.Trim();
+            if (string.IsNullOrEmpty(code))
+            {
+                Session["DiscountAmount"] = (decimal)0;
+                Session["VoucherCode"] = null;
+                Session["VoucherId"] = null;
+                lblCheckoutVoucherMsg.CssClass = "small mt-1 d-block text-danger";
+                lblCheckoutVoucherMsg.Text = "Vui lòng nhập mã ưu đãi!";
+                BindSummary(cart);
+                return;
+            }
+
+            var result = maGiamGiaDAL.CheckAndApply(code, subTotal);
+            bool valid = result.Item1;
+            decimal discount = result.Item2;
+            string msg = result.Item3;
+            int? voucherId = result.Item4;
+
+            if (valid)
+            {
+                Session["DiscountAmount"] = discount;
+                Session["VoucherCode"] = code.ToUpper();
+                Session["VoucherId"] = voucherId;
+                lblCheckoutVoucherMsg.CssClass = "small mt-1 d-block text-success fw-semibold";
+                lblCheckoutVoucherMsg.Text = msg;
+            }
+            else
+            {
+                Session["DiscountAmount"] = (decimal)0;
+                Session["VoucherCode"] = null;
+                Session["VoucherId"] = null;
+                lblCheckoutVoucherMsg.CssClass = "small mt-1 d-block text-danger";
+                lblCheckoutVoucherMsg.Text = msg;
+            }
+
+            BindSummary(cart);
         }
 
         protected void ddlArea_SelectedIndexChanged(object sender, EventArgs e)
         {
-            var cart = Session["Cart"] as List<GioHangItem>;
+            var cart = GetActiveCheckoutItems();
             if (cart != null) BindSummary(cart);
         }
 
         protected void btnConfirmOrder_Click(object sender, EventArgs e)
         {
-            var cart = Session["Cart"] as List<GioHangItem>;
+            var cart = GetActiveCheckoutItems();
             if (cart == null || cart.Count == 0)
             {
                 Response.Redirect("~/Cart.aspx");
@@ -101,12 +190,28 @@ namespace HuynhTramFlowers
 
             decimal discount = 0;
             if (Session["DiscountAmount"] != null) discount = (decimal)Session["DiscountAmount"];
+            if (discount > subTotal) discount = subTotal;
 
-            decimal shipFee = Convert.ToDecimal(ddlArea.SelectedValue);
-            if (subTotal >= 800000 && shipFee <= 20000) shipFee = 0;
+            decimal rawShipFee = Convert.ToDecimal(ddlArea.SelectedValue);
+            decimal shipFee = rawShipFee;
+            bool isFreeShip = false;
+
+            if (subTotal >= 800000 && rawShipFee <= 20000)
+            {
+                shipFee = 0;
+                isFreeShip = true;
+            }
 
             decimal total = subTotal - discount + shipFee;
             if (total < 0) total = 0;
+
+            string areaLabel = ddlArea.SelectedItem.Text.Replace("(", "- ").Replace(")", "").Trim();
+            if (isFreeShip)
+            {
+                int dashIdx = areaLabel.IndexOf('-');
+                string areaName = dashIdx > 0 ? areaLabel.Substring(0, dashIdx).Trim() : areaLabel;
+                areaLabel = areaName + " - Miễn phí giao nhanh 2h";
+            }
 
             string paymentMethod = rbVietQR.Checked ? "ChuyenKhoanQR" : "COD";
 
@@ -116,7 +221,7 @@ namespace HuynhTramFlowers
                 MaGiamGia = Session["VoucherId"] != null ? (int?)Convert.ToInt32(Session["VoucherId"]) : null,
                 HoTenNguoiNhan = name,
                 SoDienThoaiNguoiNhan = phone,
-                DiaChiGiaoHang = address + " (" + ddlArea.SelectedItem.Text + ")",
+                DiaChiGiaoHang = address + " - " + areaLabel,
                 NgayGiaoHang = DateTime.Parse(dateStr),
                 GioGiaoHang = ddlTimeSlot.SelectedValue,
                 LoiNhanThiep = txtCardMessage.Text.Trim(),
@@ -147,8 +252,16 @@ namespace HuynhTramFlowers
             {
                 int orderId = donHangDAL.CreateOrder(order, items);
 
-                // Xóa giỏ hàng
-                Session["Cart"] = null;
+                if (IsBuyNowMode)
+                {
+                    Session["BuyNowCart"] = null;
+                }
+                else
+                {
+                    Session["Cart"] = null;
+                }
+
+                Session["CheckoutMode"] = null;
                 Session["DiscountAmount"] = null;
                 Session["VoucherCode"] = null;
                 Session["VoucherId"] = null;

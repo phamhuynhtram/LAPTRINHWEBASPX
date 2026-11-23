@@ -147,6 +147,7 @@
     </section>
 
     <script>
+// @ts-nocheck
         var wishlistKey = 'huynhtram_wishlist_<%= Session["UserId"] ?? "guest" %>';
 
         function extractIdsFromStorage() {
@@ -217,5 +218,5 @@
                 }
             }
         });
-</script>
+    </script>
 </asp:Content>
