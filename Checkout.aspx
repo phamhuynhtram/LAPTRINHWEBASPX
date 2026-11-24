@@ -106,6 +106,9 @@
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Ngày giao hoa <span class="text-danger">*</span></label>
                                 <asp:TextBox ID="txtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                                <small id="nextDayNotice" class="d-none mt-1" style="color: #872F35; font-size: 12px;">
+                                    * Mẫu hoa đặt trước (Nextday Available) được giao sớm nhất từ ngày mai.
+                                </small>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Khung giờ giao hoa <span class="text-danger">*</span></label>
@@ -224,20 +227,69 @@
         // @ts-nocheck
         (function () {
             var rbCOD = document.getElementById('<%= rbCOD.ClientID %>');
-    var rbVietQR = document.getElementById('<%= rbVietQR.ClientID %>');
-    var cardCOD = document.getElementById('cardCOD');
-    var cardVietQR = document.getElementById('cardVietQR');
+            var rbVietQR = document.getElementById('<%= rbVietQR.ClientID %>');
+            var cardCOD = document.getElementById('cardCOD');
+            var cardVietQR = document.getElementById('cardVietQR');
 
-    function syncPaymentCards() {
-        if (!rbCOD || !rbVietQR) return;
-        cardCOD.classList.toggle('selected', rbCOD.checked);
-        cardVietQR.classList.toggle('selected', rbVietQR.checked);
+            function syncPaymentCards() {
+                if (!rbCOD || !rbVietQR) return;
+                cardCOD.classList.toggle('selected', rbCOD.checked);
+                cardVietQR.classList.toggle('selected', rbVietQR.checked);
+            }
+
+            function formatLocalDate(d) {
+                var yyyy = d.getFullYear();
+                var mm = String(d.getMonth() + 1).padStart(2, '0');
+                var dd = String(d.getDate()).padStart(2, '0');
+                return yyyy + '-' + mm + '-' + dd;
+            }
+
+            function initDeliveryDate() {
+                var dateInput = document.getElementById('<%= txtDeliveryDate.ClientID %>');
+                if (!dateInput) return;
+
+                var hasNextDayParam = window.location.search.toLowerCase().indexOf('nextday=1') !== -1;
+                var hasNextDaySession = sessionStorage.getItem('haute_nextday_order') === '1';
+                var isNextDay = hasNextDayParam || hasNextDaySession;
+
+                var today = new Date();
+                var tomorrow = new Date(today);
+                tomorrow.setDate(today.getDate() + 1);
+
+                var todayStr = formatLocalDate(today);
+                var tomorrowStr = formatLocalDate(tomorrow);
+
+                if (isNextDay) {
+                    dateInput.min = tomorrowStr;
+                    if (!dateInput.value || dateInput.value <= todayStr) {
+                        dateInput.value = tomorrowStr;
+                    }
+
+                    var notice = document.getElementById('nextDayNotice');
+                    if (notice) notice.classList.remove('d-none');
+
+            var timeSlot = document.getElementById('<%= ddlTimeSlot.ClientID %>');
+            if (timeSlot && timeSlot.value.indexOf('2 giờ') !== -1) {
+                timeSlot.selectedIndex = 0;
+            }
+        } else {
+            dateInput.min = todayStr;
+            if (!dateInput.value) {
+                dateInput.value = todayStr;
+            }
+        }
     }
 
     if (rbCOD) rbCOD.addEventListener('change', syncPaymentCards);
     if (rbVietQR) rbVietQR.addEventListener('change', syncPaymentCards);
-    document.addEventListener('DOMContentLoaded', syncPaymentCards);
+
+    document.addEventListener('DOMContentLoaded', function () {
+        syncPaymentCards();
+        initDeliveryDate();
+    });
+
     syncPaymentCards();
+    initDeliveryDate();
 })();
 </script>
 </asp:Content>

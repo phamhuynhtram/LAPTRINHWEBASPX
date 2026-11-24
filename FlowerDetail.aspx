@@ -232,14 +232,14 @@
                             <button type="button" class="btn btn-sm" onclick="changeQty(1)">+</button>
                         </div>
 
-                        <asp:LinkButton ID="btnAddToCart" runat="server" CssClass="btn btn-outline-dark px-4 py-2 flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none" style="border-radius: 12px; font-weight: 600; border-color: #872F35; color: #872F35;" OnClick="btnAddToCart_Click">
+                        <asp:LinkButton ID="btnAddToCart" runat="server" CssClass="btn btn-outline-dark px-4 py-2 flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none" style="border-radius: 12px; font-weight: 600; border-color: #872F35; color: #872F35;" OnClientClick="markNextDayOrder();" OnClick="btnAddToCart_Click">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
                             </svg>
                             <span>Thêm Vào Giỏ</span>
                         </asp:LinkButton>
 
-                        <asp:Button ID="btnBuyNow" runat="server" Text="ĐẶT HOA NGAY" CssClass="btn btn-dark px-4 py-2 flex-grow-1" style="border-radius: 12px; font-weight: 600; background-color: #872F35; border: none;" OnClick="btnBuyNow_Click" />
+                        <asp:Button ID="btnBuyNow" runat="server" Text="ĐẶT HOA NGAY" CssClass="btn btn-dark px-4 py-2 flex-grow-1" style="border-radius: 12px; font-weight: 600; background-color: #872F35; border: none;" OnClientClick="markNextDayOrder();" OnClick="btnBuyNow_Click" />
                     </div>
 
                     <div class="mt-4 pt-3 border-top" style="font-size: 13px; color: #6E5A52;">
@@ -335,12 +335,22 @@
         }
 
         function changeQty(delta) {
-    var input = document.getElementById('<%= txtQuantity.ClientID %>');
-    var val = parseInt(input.value) || 1;
-    val += delta;
-    if (val < 1) val = 1;
-    if (val > 50) val = 50;
-    input.value = val;
+            var input = document.getElementById('<%= txtQuantity.ClientID %>');
+            var val = parseInt(input.value) || 1;
+            val += delta;
+            if (val < 1) val = 1;
+            if (val > 50) val = 50;
+            input.value = val;
+        }
+
+        function markNextDayOrder() {
+    var nhan = '<%= (CurrentBoHoa != null && CurrentBoHoa.Nhan != null ? CurrentBoHoa.Nhan : "").ToLower() %>';
+    var isNextDay = nhan.indexOf('nextday') !== -1 || nhan.indexOf('next day') !== -1;
+    if (isNextDay) {
+        sessionStorage.setItem('haute_nextday_order', '1');
+    } else {
+        sessionStorage.removeItem('haute_nextday_order');
+    }
 }
 </script>
 </asp:Content>

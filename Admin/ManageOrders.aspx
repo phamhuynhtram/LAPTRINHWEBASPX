@@ -20,9 +20,7 @@
         .haute-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(34, 21, 16, 0.45);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            background: rgba(34, 21, 16, 0.35);
             z-index: 9999;
             display: flex;
             align-items: center;
@@ -39,7 +37,7 @@
             border-radius: 22px;
             padding: 34px 30px 28px;
             text-align: center;
-            box-shadow: 0 24px 60px rgba(34, 21, 16, 0.22), 0 0 0 5px rgba(255, 253, 249, 0.55);
+            box-shadow: 0 20px 50px rgba(34, 21, 16, 0.18);
             animation: hautePopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .haute-modal-close {
@@ -198,7 +196,7 @@
 
     <div class="admin-card">
         <div class="table-responsive">
-            <asp:GridView ID="gvOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle" GridLines="None" OnRowCommand="gvOrders_RowCommand">
+            <asp:GridView ID="gvOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle mb-0" GridLines="None" OnRowCommand="gvOrders_RowCommand">
                 <Columns>
                     <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-danger text-nowrap" />
                     <asp:BoundField DataField="TenNguoiDat" HeaderText="Người đặt" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
@@ -228,6 +226,19 @@
                         </ItemTemplate>
                     </asp:TemplateField>
                 </Columns>
+                <EmptyDataTemplate>
+                    <div class="text-center py-5">
+                        <div class="mb-2" style="color: #C9A961;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                        </div>
+                        <div class="fw-bold" style="color: #2A1B14; font-size: 15px;">Không có đơn hàng nào phù hợp</div>
+                        <small class="text-muted">Hiện tại chưa có đơn hàng nào ở trạng thái đã chọn.</small>
+                    </div>
+                </EmptyDataTemplate>
             </asp:GridView>
         </div>
     </div>
@@ -349,18 +360,18 @@
     </asp:Panel>
 
     <script>
-// @ts-nocheck
-function closeHauteNotifyModal() {
-    var modal = document.getElementById('hauteNotifyBackdrop');
-    if (modal) {
-        modal.style.display = 'none';
+        //@ts-nocheck
+    function closeHauteNotifyModal() {
+        var modal = document.getElementById('hauteNotifyBackdrop');
+        if (modal) {
+            modal.style.display = 'none';
+        }
     }
-}
 
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-        closeHauteNotifyModal();
-    }
-});
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeHauteNotifyModal();
+        }
+    });
 </script>
 </asp:Content>

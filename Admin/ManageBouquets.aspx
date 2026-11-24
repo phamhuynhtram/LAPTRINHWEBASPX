@@ -27,13 +27,10 @@
             object-fit: cover;
         }
 
-        /* Luxury Notification Modal */
         .haute-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(34, 21, 16, 0.45);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            background: rgba(34, 21, 16, 0.35);
             z-index: 9999;
             display: flex;
             align-items: center;
@@ -50,7 +47,7 @@
             border-radius: 22px;
             padding: 34px 30px 28px;
             text-align: center;
-            box-shadow: 0 24px 60px rgba(34, 21, 16, 0.22), 0 0 0 5px rgba(255, 253, 249, 0.55);
+            box-shadow: 0 20px 50px rgba(34, 21, 16, 0.18);
             animation: hautePopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .haute-modal-close {
@@ -347,7 +344,7 @@
     </asp:Panel>
 
     <script>
-        // @ts-nocheck
+// @ts-nocheck
         function previewSelectedImage(input) {
             if (input.files && input.files[0]) {
                 var reader = new FileReader();
@@ -373,5 +370,5 @@ document.addEventListener('keydown', function (e) {
         closeHauteNotifyModal();
     }
 });
-</script>
+    </script>
 </asp:Content>
