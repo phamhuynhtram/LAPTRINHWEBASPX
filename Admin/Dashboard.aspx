@@ -4,11 +4,11 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         .lux-stat-card {
-            background: linear-gradient(145deg, #FFFFFF 0%, #FCF9F4 100%);
+            background-color: #FFFFFF;
             border-radius: 16px;
             padding: 24px 26px;
-            border: 1px solid #D8BE84;
-            box-shadow: 0 6px 20px rgba(42, 27, 20, 0.04);
+            border: 1px solid #EAE0D5;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
             height: 100%;
             display: flex;
             flex-direction: column;
@@ -17,8 +17,8 @@
         }
         .lux-stat-card:hover {
             transform: translateY(-2px);
-            border-color: #C9A961;
-            box-shadow: 0 10px 26px rgba(42, 27, 20, 0.07);
+            border-color: #D8C8B8;
+            box-shadow: 0 8px 22px rgba(42, 27, 20, 0.06);
         }
         .lux-stat-label {
             font-size: 11px;
@@ -217,61 +217,61 @@ document.addEventListener('DOMContentLoaded', function () {
     gradient.addColorStop(1, 'rgba(201, 169, 97, 0.5)');
 
     var chartLabels = JSON.parse('<%= ChartLabelsJson %>');
-            var chartValues = JSON.parse('<%= ChartDataJson %>');
+    var chartValues = JSON.parse('<%= ChartDataJson %>');
 
-            new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: chartLabels,
-                    datasets: [{
-                        label: 'Doanh thu (VNĐ)',
-                        data: chartValues,
-                        backgroundColor: gradient,
-                        borderColor: '#872F35',
-                        borderWidth: 1,
-                        borderRadius: 10,
-                        barPercentage: 0.75,
-                        categoryPercentage: 0.85
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#2A1B14',
-                            titleColor: '#C9A961',
-                            bodyColor: '#FFFFFF',
-                            padding: 12,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: function (context) {
-                                    return 'Doanh thu: ' + Number(context.raw).toLocaleString('vi-VN') + ' đ';
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#6E5D50', font: { size: 12, weight: '600' } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            border: { display: false },
-                            grid: { color: '#F0E9E0', borderDash: [4, 4] },
-                            ticks: {
-                                color: '#6E5D50',
-                                font: { size: 12 },
-                                callback: function (value) {
-                                    return Number(value).toLocaleString('vi-VN') + ' đ';
-                                }
-                            }
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: chartValues,
+                backgroundColor: gradient,
+                borderColor: '#872F35',
+                borderWidth: 1,
+                borderRadius: 10,
+                barPercentage: 0.75,
+                categoryPercentage: 0.85
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#2A1B14',
+                    titleColor: '#C9A961',
+                    bodyColor: '#FFFFFF',
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function (context) {
+                            return 'Doanh thu: ' + Number(context.raw).toLocaleString('vi-VN') + ' đ';
                         }
                     }
                 }
-            });
-        });
-   </script>
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#6E5D50', font: { size: 12, weight: '600' } }
+                },
+                y: {
+                    beginAtZero: true,
+                    border: { display: false },
+                    grid: { color: '#F0E9E0', borderDash: [4, 4] },
+                    ticks: {
+                        color: '#6E5D50',
+                        font: { size: 12 },
+                        callback: function (value) {
+                            return Number(value).toLocaleString('vi-VN') + ' đ';
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
 </asp:Content>
