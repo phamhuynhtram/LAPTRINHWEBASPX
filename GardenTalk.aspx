@@ -21,40 +21,44 @@
                 <asp:Literal ID="litAlert" runat="server" />
             </asp:Panel>
 
-            <div class="row g-4">
-                <asp:Repeater ID="rptStories" runat="server" OnItemCommand="rptStories_ItemCommand">
-                    <ItemTemplate>
-                        <div class="col-12 col-md-6 col-lg-4">
-                            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden" style="background-color: #FFFFFF;">
-                                <%# !string.IsNullOrEmpty(Eval("HinhAnh").ToString()) ? 
-                                    "<div class='story-card-img-wrap' style='height: 240px; overflow: hidden;'>" +
-                                    "<img src='" + ResolveUrl(Eval("HinhAnh").ToString()) + "' class='w-100 h-100' style='object-fit: cover;' alt='" + Eval("TieuDe") + "' />" +
-                                    "</div>" : "" %>
-                                
-                                <div class="card-body p-4 d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 12px; color: #8F7F77;">
-                                        <span><strong><%# Eval("TenNguoiDang") %></strong></span>
-                                        <span><%# string.Format("{0:dd/MM/yyyy}", Eval("NgayTao")) %></span>
-                                    </div>
-                                    <h5 class="serif-title mb-3" style="color: #2A1B14; font-size: 18px; line-height: 1.4;">
-                                        <%# Eval("TieuDe") %>
-                                    </h5>
-                                    <p class="text-muted flex-grow-1" style="font-size: 13.5px; line-height: 1.7; white-space: pre-line;">
-                                        <%# Eval("NoiDung") %>
-                                    </p>
+            <asp:UpdatePanel ID="upStories" runat="server" UpdateMode="Conditional">
+                <ContentTemplate>
+                    <div class="row g-4">
+                        <asp:Repeater ID="rptStories" runat="server" OnItemCommand="rptStories_ItemCommand">
+                            <ItemTemplate>
+                                <div class="col-12 col-md-6 col-lg-4">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden" style="background-color: #FFFFFF;">
+                                        <%# !string.IsNullOrEmpty(Eval("HinhAnh").ToString()) ? 
+                                            "<div class='story-card-img-wrap' style='height: 240px; overflow: hidden;'>" +
+                                            "<img src='" + ResolveUrl(Eval("HinhAnh").ToString()) + "' class='w-100 h-100' style='object-fit: cover;' alt='" + Eval("TieuDe") + "' />" +
+                                            "</div>" : "" %>
+                                        
+                                        <div class="card-body p-4 d-flex flex-column">
+                                            <div class="d-flex justify-content-between align-items-center mb-2" style="font-size: 12px; color: #8F7F77;">
+                                                <span><strong><%# Eval("TenNguoiDang") %></strong></span>
+                                                <span><%# string.Format("{0:dd/MM/yyyy}", Eval("NgayTao")) %></span>
+                                            </div>
+                                            <h5 class="serif-title mb-3" style="color: #2A1B14; font-size: 18px; line-height: 1.4;">
+                                                <%# Eval("TieuDe") %>
+                                            </h5>
+                                            <p class="text-muted flex-grow-1" style="font-size: 13.5px; line-height: 1.7; white-space: pre-line;">
+                                                <%# Eval("NoiDung") %>
+                                            </p>
 
-                                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top" style="border-color: #F5EAE1 !important;">
-                                        <asp:LinkButton ID="btnLike" runat="server" CommandName="Like" CommandArgument='<%# Eval("MaBaiDang") %>' CssClass="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" style="font-size: 12px;">
-                                            ❤️ Yêu thích (<%# Eval("SoLuotThich") %>)
-                                        </asp:LinkButton>
-                                        <small class="text-muted" style="font-size: 11px;">#KỷNiệmHoaTươi</small>
+                                            <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top" style="border-color: #F5EAE1 !important;">
+                                                <asp:LinkButton ID="btnLike" runat="server" CommandName="Like" CommandArgument='<%# Eval("MaBaiDang") %>' CssClass="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" style="font-size: 12px;">
+                                                    ❤️ Yêu thích (<%# Eval("SoLuotThich") %>)
+                                                </asp:LinkButton>
+                                                <small class="text-muted" style="font-size: 11px;">#KỷNiệmHoaTươi</small>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </ItemTemplate>
-                </asp:Repeater>
-            </div>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                    </div>
+                </ContentTemplate>
+            </asp:UpdatePanel>
         </div>
     </section>
 

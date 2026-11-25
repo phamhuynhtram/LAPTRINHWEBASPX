@@ -182,7 +182,7 @@
 </head>
 <body>
     <form id="form1" runat="server">
-
+        <asp:ScriptManager ID="ScriptManager1" runat="server" />
         <header class="main-header">
             <nav class="navbar navbar-expand-lg navbar-light p-0">
                 <div class="container-fluid px-3 px-xl-5" style="max-width: 1380px;">

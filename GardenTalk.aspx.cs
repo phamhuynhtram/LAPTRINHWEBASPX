@@ -77,11 +77,12 @@ namespace HuynhTramFlowers
             {
                 pnlAlert.Visible = true;
                 pnlAlert.CssClass = "alert alert-success rounded-4 text-center mb-4";
-                litAlert.Text = "🌸 Cảm ơn bạn đã sẻ chia câu chuyện tuyệt đẹp cùng khu vườn HuynhTram Flowers!";
+                litAlert.Text = "Cảm ơn bạn đã sẻ chia câu chuyện tuyệt đẹp cùng HAUTE Flowers!";
                 txtStoryTitle.Text = "";
                 txtStoryContent.Text = "";
                 txtStoryImage.Text = "";
                 LoadStories();
+                upStories.Update();
             }
             else
             {
@@ -98,6 +99,7 @@ namespace HuynhTramFlowers
                 int postId = Convert.ToInt32(e.CommandArgument);
                 dal.LikePost(postId);
                 LoadStories();
+                upStories.Update();
             }
         }
     }
