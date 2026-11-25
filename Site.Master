@@ -248,7 +248,7 @@
 
                             <asp:Panel ID="pnlUser" runat="server" Visible="false" CssClass="dropdown">
                                 <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                    <asp:Image ID="imgAvatar" runat="server" CssClass="rounded-circle me-2" Width="32" Height="32"
+                                    <asp:Image ID="imgAvatar" referrerpolicy="no-referrer" runat="server" CssClass="rounded-circle me-2" Width="32" Height="32"
                                         style="object-fit: cover; border: 1.5px solid #C9A961;" Visible="false" />
                                     <asp:Panel ID="pnlAvatarInitials" runat="server" CssClass="rounded-circle me-2 d-inline-flex align-items-center justify-content-center"
                                         style="width: 32px; height: 32px; background-color: #2A1B14; color: #C9A961; border: 1.5px solid #C9A961; font-size: 13px; font-weight: 700; flex-shrink: 0;">

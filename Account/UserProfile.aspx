@@ -48,7 +48,7 @@
                     </div>
 
                     <div class="profile-card text-center">
-                        <asp:Image ID="imgProfileAvatar" runat="server" CssClass="rounded-circle mb-3 mx-auto"
+                        <asp:Image ID="imgProfileAvatar" referrerpolicy="no-referrer" runat="server" CssClass="rounded-circle mb-3 mx-auto"
                             style="width: 80px; height: 80px; object-fit: cover; border: 2px solid #C9A961;" Visible="false" />
                         <asp:Panel ID="pnlProfileInitials" runat="server" CssClass="rounded-circle mb-3 mx-auto d-flex align-items-center justify-content-center"
                             style="width: 80px; height: 80px; background-color: #2A1B14; color: #C9A961; border: 2px solid #C9A961; font-size: 30px; font-weight: 700;">

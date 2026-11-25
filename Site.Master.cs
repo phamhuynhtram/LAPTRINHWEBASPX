@@ -28,16 +28,35 @@ namespace HuynhTramFlowers
                 litUserName.Text = user.HoTen;
 
                 bool hasValidAvatar = false;
-                if (!string.IsNullOrEmpty(user.AnhDaiDien))
+                if (!string.IsNullOrWhiteSpace(user.AnhDaiDien))
                 {
-                    string candidate = user.AnhDaiDien.StartsWith("~") || user.AnhDaiDien.StartsWith("/")
-                        ? user.AnhDaiDien
-                        : "~/" + user.AnhDaiDien.TrimStart('/');
+                    string rawAvatar = user.AnhDaiDien.Trim();
 
-                    if (candidate.StartsWith("http", StringComparison.OrdinalIgnoreCase) || File.Exists(Server.MapPath(candidate)))
+                    if (rawAvatar.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                        rawAvatar.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                     {
-                        imgAvatar.ImageUrl = candidate;
+                        imgAvatar.ImageUrl = rawAvatar;
                         hasValidAvatar = true;
+                    }
+                    else
+                    {
+                        string candidate = rawAvatar.StartsWith("~") || rawAvatar.StartsWith("/")
+                            ? rawAvatar
+                            : "~/" + rawAvatar.TrimStart('/');
+
+                        try
+                        {
+                            string physicalPath = Server.MapPath(candidate);
+                            if (!string.IsNullOrEmpty(physicalPath) && File.Exists(physicalPath))
+                            {
+                                imgAvatar.ImageUrl = candidate;
+                                hasValidAvatar = true;
+                            }
+                        }
+                        catch
+                        {
+                            hasValidAvatar = false;
+                        }
                     }
                 }
 
