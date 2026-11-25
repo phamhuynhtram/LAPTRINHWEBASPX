@@ -138,6 +138,13 @@
             background-color: #6E2328;
             transform: translateY(-1px);
         }
+        .admin-form-gradient-border {
+            background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+                        linear-gradient(135deg, #EADBC8 0%, #C5A059 50%, #EADBC8 100%) border-box;
+            border: 1px solid transparent !important;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(74, 50, 34, 0.05);
+        }
         @keyframes hauteFadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -231,7 +238,7 @@
         </div>
     </div>
 
-    <asp:Panel ID="pnlEditForm" runat="server" Visible="false" CssClass="admin-card mt-4 border-2" style="border-color: #C9A961;">
+    <asp:Panel ID="pnlEditForm" runat="server" Visible="false" CssClass="admin-card mt-4 admin-form-gradient-border">
         <h5 class="fw-bold mb-3" style="color: #7A3B3B;">
             <asp:Literal ID="litFormTitle" runat="server">Thêm Mới Bó Hoa</asp:Literal>
         </h5>
@@ -370,5 +377,5 @@ document.addEventListener('keydown', function (e) {
         closeHauteNotifyModal();
     }
 });
-    </script>
+</script>
 </asp:Content>

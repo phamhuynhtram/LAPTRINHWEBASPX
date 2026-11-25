@@ -113,6 +113,13 @@
             background-color: #6E2328;
             transform: translateY(-1px);
         }
+        .admin-form-gradient-border {
+            background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+                        linear-gradient(135deg, #EADBC8 0%, #C5A059 50%, #EADBC8 100%) border-box;
+            border: 1px solid transparent !important;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(74, 50, 34, 0.05);
+        }
         @keyframes hauteFadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -203,7 +210,7 @@
         </div>
     </div>
 
-    <asp:Panel ID="pnlReplyForm" runat="server" Visible="false" CssClass="admin-card mt-4 border-2" style="border-color: #D1B073;">
+    <asp:Panel ID="pnlReplyForm" runat="server" Visible="false" CssClass="admin-card mt-4 admin-form-gradient-border">
         <h5 class="fw-bold mb-3" style="color: #7A3B3B;">
             Phản Hồi Khách Hàng #<asp:Literal ID="litReplyId" runat="server"></asp:Literal>
         </h5>
@@ -235,18 +242,18 @@
     </asp:Panel>
 
     <script>
-        //@ts-nocheck
-        function closeHauteNotifyModal() {
-            var modal = document.getElementById('hauteNotifyBackdrop');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-        }
+//@ts-nocheck
+function closeHauteNotifyModal() {
+    var modal = document.getElementById('hauteNotifyBackdrop');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
 
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeHauteNotifyModal();
-            }
-        });
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        closeHauteNotifyModal();
+    }
+});
 </script>
 </asp:Content>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
@@ -20,8 +21,9 @@ namespace HuynhTramFlowers
 
         private void LoadFeaturedFlowers()
         {
-            // Lấy 8 bó hoa nổi bật nhất
-            List<BoHoa> flowers = boHoaDAL.GetFeatured(8);
+            List<BoHoa> flowers = boHoaDAL.GetFeatured(8)
+                                          .OrderBy(f => f.MaBoHoa)
+                                          .ToList();
             rptFeaturedFlowers.DataSource = flowers;
             rptFeaturedFlowers.DataBind();
         }
@@ -36,7 +38,7 @@ namespace HuynhTramFlowers
                 return "gold";
             if (lower.Contains("tri ân") || lower.Contains("valentine"))
                 return "red";
-            if (lower.Contains("độc bản") || lower.Contains("để bàn"))
+            if (lower.Contains("độc bản") || lower.Contains("để bàn") || lower.Contains("bespoke"))
                 return "bespoke";
             return "all";
         }

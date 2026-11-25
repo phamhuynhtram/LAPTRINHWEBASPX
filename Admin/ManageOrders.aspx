@@ -128,6 +128,13 @@
             background-color: #6E2328;
             transform: translateY(-1px);
         }
+        .admin-form-gradient-border {
+            background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+                        linear-gradient(135deg, #EADBC8 0%, #C5A059 50%, #EADBC8 100%) border-box;
+            border: 1px solid transparent !important;
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(74, 50, 34, 0.05);
+        }
         @keyframes hauteFadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -243,7 +250,7 @@
         </div>
     </div>
 
-    <asp:Panel ID="pnlOrderDetailModal" runat="server" Visible="false" CssClass="admin-card mt-4 border-2" style="border-color: #872F35;">
+    <asp:Panel ID="pnlOrderDetailModal" runat="server" Visible="false" CssClass="admin-card mt-4 admin-form-gradient-border">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="fw-bold mb-0" style="color: #7A3B3B;">
                 Chi Tiết Đơn Hàng #<%= CurrentSelectedOrder != null ? CurrentSelectedOrder.MaDonHangCode : "" %>
@@ -257,7 +264,7 @@
         </div>
 
         <% if (CurrentSelectedOrder != null) { %>
-        <div id="printableInvoice" class="p-4 bg-white border rounded-3 mb-4" style="border-color: #D1B073 !important;">
+        <div id="printableInvoice" class="p-4 bg-white border rounded-3 mb-4" style="border-color: #2A1B14 !important;">
             <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
                 <div>
                     <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif; color: #7A3B3B;">HAUTE Flowers</h4>
@@ -285,7 +292,7 @@
                 <div class="col-6">
                     <strong>Hình thức thanh toán:</strong> <%= CurrentSelectedOrder.PhuongThucThanhToan == "COD" ? "Tiền mặt khi nhận (COD)" : "Chuyển khoản VietQR" %> (<%= CurrentSelectedOrder.TrangThaiThanhToan %>)
                 </div>
-                <div class="col-12 p-2 rounded" style="background-color: #FFFDF9; border: 1px dashed #C9A961;">
+                <div class="col-12 p-2 rounded" style="background-color: #FFFDF9; border: 1px dashed #2A1B14;">
                     <strong>Thiệp chúc viết tay:</strong> <em>"<%= CurrentSelectedOrder.LoiNhanThiep %>"</em>
                 </div>
             </div>
@@ -360,18 +367,18 @@
     </asp:Panel>
 
     <script>
-        //@ts-nocheck
-    function closeHauteNotifyModal() {
-        var modal = document.getElementById('hauteNotifyBackdrop');
-        if (modal) {
-            modal.style.display = 'none';
-        }
+//@ts-nocheck
+function closeHauteNotifyModal() {
+    var modal = document.getElementById('hauteNotifyBackdrop');
+    if (modal) {
+        modal.style.display = 'none';
     }
+}
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            closeHauteNotifyModal();
-        }
-    });
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        closeHauteNotifyModal();
+    }
+});
 </script>
 </asp:Content>

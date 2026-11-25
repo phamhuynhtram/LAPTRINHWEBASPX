@@ -1,6 +1,15 @@
 <%@ Page Title="Ưu Đãi & Tri Ân | HAUTE Flowers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Promotions.aspx.cs" Inherits="HuynhTramFlowers.Promotions" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <style>
+        .voucher-gradient-border {
+            background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
+                        linear-gradient(135deg, #E5CEA8 0%, #B88E65 100%) border-box;
+            border: 1.5px solid transparent;
+            border-radius: 10px;
+        }
+    </style>
+
     <section class="py-5" style="background: linear-gradient(135deg, #FFFBF7 0%, #F5EAE1 100%); border-bottom: 1px solid #EFE8E1;">
         <div class="container text-center py-4">
             <span class="badge-botanical mb-3 d-inline-block">HAUTE PRIVILEGE</span>
@@ -60,14 +69,14 @@
                 <asp:Repeater ID="rptVouchers" runat="server">
                     <ItemTemplate>
                         <div class="col-12 col-md-6 col-lg-4">
-                            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative" style="background-color: #FFFFFF; border-left: 5px solid #872F35 !important;">
+                            <div class="card h-100 shadow-sm overflow-hidden position-relative voucher-gradient-border">
                                 <div class="card-body p-4">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <span class="badge px-3 py-2 rounded-pill fw-bold" style="background-color: #FBEEE3; color: #7A3B3B; font-size: 14px; letter-spacing: 1px;">
                                             <%# Eval("Code") %>
                                         </span>
-                                        <span class="text-success fw-bold" style="font-size: 13px;">
-                                            ● Còn <%# Eval("SoLuongConLai") %> lượt
+                                        <span style="color: #872F35; font-weight:bold; font-size: 13px;">
+                                            Còn <%# Eval("SoLuongConLai") %> lượt
                                         </span>
                                     </div>
                                     <h5 class="fw-bold mb-2" style="color: #2A1B14; font-size: 18px;">
@@ -165,32 +174,32 @@
 
     <script>
 // @ts-nocheck
-function updateFlashCountdown() {
-    var now = new Date();
-    var endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-    var diff = Math.floor((endOfDay - now) / 1000);
-    if (diff < 0) diff = 0;
+    function updateFlashCountdown() {
+        var now = new Date();
+        var endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+        var diff = Math.floor((endOfDay - now) / 1000);
+        if (diff < 0) diff = 0;
 
-    var hours = Math.floor(diff / 3600);
-    var minutes = Math.floor((diff % 3600) / 60);
-    var seconds = diff % 60;
+        var hours = Math.floor(diff / 3600);
+        var minutes = Math.floor((diff % 3600) / 60);
+        var seconds = diff % 60;
 
-    var elH = document.getElementById('flashHours');
-    var elM = document.getElementById('flashMinutes');
-    var elS = document.getElementById('flashSeconds');
-    if (elH) elH.innerText = (hours < 10 ? '0' : '') + hours;
-    if (elM) elM.innerText = (minutes < 10 ? '0' : '') + minutes;
-    if (elS) elS.innerText = (seconds < 10 ? '0' : '') + seconds;
-}
-setInterval(updateFlashCountdown, 1000);
-updateFlashCountdown();
+        var elH = document.getElementById('flashHours');
+        var elM = document.getElementById('flashMinutes');
+        var elS = document.getElementById('flashSeconds');
+        if (elH) elH.innerText = (hours < 10 ? '0' : '') + hours;
+        if (elM) elM.innerText = (minutes < 10 ? '0' : '') + minutes;
+        if (elS) elS.innerText = (seconds < 10 ? '0' : '') + seconds;
+    }
+    setInterval(updateFlashCountdown, 1000);
+    updateFlashCountdown();
 
-function copyVoucher(code) {
-    navigator.clipboard.writeText(code).then(function () {
-        alert('Đã sao chép mã giảm giá: ' + code + '. Bạn có thể dán vào ô Mã Giảm Giá tại trang Giỏ Hàng!');
-    }, function () {
-        alert('Mã giảm giá của bạn là: ' + code);
-    });
-}
+    function copyVoucher(code) {
+        navigator.clipboard.writeText(code).then(function () {
+            alert('Đã sao chép mã giảm giá: ' + code + '. Bạn có thể dán vào ô Mã Giảm Giá tại trang Giỏ Hàng!');
+        }, function () {
+            alert('Mã giảm giá của bạn là: ' + code);
+        });
+    }
 </script>
 </asp:Content>

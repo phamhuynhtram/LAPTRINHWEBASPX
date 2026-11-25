@@ -123,10 +123,10 @@ namespace HuynhTramFlowers.Data
         {
             var list = new List<BoHoa>();
             string sql = @"
-                SELECT TOP (8) b.*, dm.TenDanhMuc 
+                SELECT b.*, dm.TenDanhMuc 
                 FROM BoHoa b
                 INNER JOIN DanhMuc dm ON b.MaDanhMuc = dm.MaDanhMuc
-                WHERE b.DaXoa = 0 AND (b.Nhan = N'Bestseller' OR b.Nhan = N'Flash Sale')
+                WHERE b.DaXoa = 0 AND (b.Nhan = N'Bestseller' OR b.Nhan = N'Flash Sale' OR dm.TenDanhMuc LIKE N'%Bespoke%')
                 ORDER BY b.MaBoHoa ASC";
 
             DataTable dt = DatabaseHelper.ExecuteQuery(sql);
