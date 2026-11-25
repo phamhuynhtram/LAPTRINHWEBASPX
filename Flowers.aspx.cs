@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
@@ -90,6 +91,11 @@ namespace HuynhTramFlowers
             string sortBy = ddlSort.SelectedValue;
 
             List<BoHoa> list = boHoaDAL.GetAll(cat, minPrice, maxPrice, keyword, sortBy, flowerId);
+
+            if (string.IsNullOrEmpty(sortBy) || sortBy == "moi_nhat")
+            {
+                list = list.OrderBy(b => b.MaBoHoa).ToList();
+            }
 
             litResultCount.Text = list.Count.ToString();
 

@@ -127,7 +127,7 @@ namespace HuynhTramFlowers.Data
                 FROM BoHoa b
                 INNER JOIN DanhMuc dm ON b.MaDanhMuc = dm.MaDanhMuc
                 WHERE b.DaXoa = 0 AND (b.Nhan = N'Bestseller' OR b.Nhan = N'Flash Sale')
-                ORDER BY b.SoLuotBan DESC";
+                ORDER BY b.MaBoHoa ASC";
 
             DataTable dt = DatabaseHelper.ExecuteQuery(sql);
             foreach (DataRow r in dt.Rows)
