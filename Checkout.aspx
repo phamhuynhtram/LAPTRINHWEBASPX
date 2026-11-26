@@ -85,6 +85,18 @@
             border-color: #872F35;
             color: #FFFFFF;
         }
+        .luxury-alert {
+        background-color: #FDF4F3;
+        border: 1px solid #EBCAC7;
+        border-radius: 12px;
+        padding: 13px 18px;
+        color: #6E2328;
+        font-size: 13.5px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 4px 14px rgba(135, 47, 53, 0.05);
+    }
     </style>
 </asp:Content>
 
@@ -94,8 +106,11 @@
             <h2 class="serif-title mb-1" style="color: #2A1B14;">Thông Tin Giao Hoa &amp; Thanh Toán</h2>
             <p class="text-muted mb-4" style="font-size: 13.5px;">Vui lòng điền thông tin người nhận và chọn thời gian giao hoa tại Đồng Tháp</p>
 
-            <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-danger py-2 mb-3">
-                <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
+            <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="luxury-alert mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#872F35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+                </svg>
+                <div class="fw-medium"><asp:Literal ID="litAlertMsg" runat="server"></asp:Literal></div>
             </asp:Panel>
 
             <div class="row g-4">
@@ -114,7 +129,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại người nhận <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="0901234567"></asp:TextBox>
+                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="Ví dụ: 0379226372"></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Khu vực giao hàng <span class="text-danger">*</span></label>
@@ -141,19 +156,14 @@
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Ngày giao hoa <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
+                                <asp:TextBox ID="txtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control" AutoPostBack="true" OnTextChanged="txtDeliveryDate_TextChanged"></asp:TextBox>
                                 <small id="nextDayNotice" class="d-none mt-1" style="color: #872F35; font-size: 12px;">
-- Mẫu hoa đặt trước (Nextday Available) được giao sớm nhất từ ngày mai.
+                                    - Mẫu hoa đặt trước (Nextday Available) được giao sớm nhất từ ngày mai.
                                 </small>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Khung giờ giao hoa <span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddlTimeSlot" runat="server" CssClass="form-select">
-                                    <asp:ListItem Text="Sáng: 08:00 - 11:00" Value="Sáng (08:00 - 11:00)" Selected="True"></asp:ListItem>
-                                    <asp:ListItem Text="Chiều: 13:00 - 17:00" Value="Chiều (13:00 - 17:00)"></asp:ListItem>
-                                    <asp:ListItem Text="Tối: 17:00 - 20:00" Value="Tối (17:00 - 20:00)"></asp:ListItem>
-                                    <asp:ListItem Text="Giao hỏa tốc 2 giờ (Ngay khi cắm xong)" Value="Giao hỏa tốc 2 giờ"></asp:ListItem>
-                                </asp:DropDownList>
+                                <asp:DropDownList ID="ddlTimeSlot" runat="server" CssClass="form-select"></asp:DropDownList>
                             </div>
                             <div class="col-12">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Nội dung viết thiệp (Miễn phí)</label>
@@ -260,7 +270,7 @@
     </section>
 
     <script>
-        // @ts-nocheck
+        //@ts-nocheck
         (function () {
             var rbCOD = document.getElementById('<%= rbCOD.ClientID %>');
             var rbVietQR = document.getElementById('<%= rbVietQR.ClientID %>');
@@ -288,25 +298,28 @@
                 var hasNextDaySession = sessionStorage.getItem('haute_nextday_order') === '1';
                 var isNextDay = hasNextDayParam || hasNextDaySession;
 
-                var today = new Date();
+                var now = new Date();
+                var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
                 var tomorrow = new Date(today);
                 tomorrow.setDate(today.getDate() + 1);
 
                 var todayStr = formatLocalDate(today);
                 var tomorrowStr = formatLocalDate(tomorrow);
 
-                if (isNextDay) {
+                if (isNextDay || now.getHours() >= 22) {
                     dateInput.min = tomorrowStr;
                     if (!dateInput.value || dateInput.value <= todayStr) {
                         dateInput.value = tomorrowStr;
                     }
 
-                    var notice = document.getElementById('nextDayNotice');
-                    if (notice) notice.classList.remove('d-none');
+                    if (isNextDay) {
+                        var notice = document.getElementById('nextDayNotice');
+                        if (notice) notice.classList.remove('d-none');
 
-            var timeSlot = document.getElementById('<%= ddlTimeSlot.ClientID %>');
-            if (timeSlot && timeSlot.value.indexOf('2 giờ') !== -1) {
-                timeSlot.selectedIndex = 0;
+                var timeSlot = document.getElementById('<%= ddlTimeSlot.ClientID %>');
+                if (timeSlot && timeSlot.value.indexOf('2 giờ') !== -1) {
+                    timeSlot.selectedIndex = 0;
+                }
             }
         } else {
             dateInput.min = todayStr;

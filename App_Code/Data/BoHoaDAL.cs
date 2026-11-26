@@ -201,8 +201,8 @@ namespace HuynhTramFlowers.Data
         public int Insert(BoHoa b, Dictionary<int, int> flowerStems = null)
         {
             string sql = @"
-                INSERT INTO BoHoa (MaDanhMuc, TenBoHoa, Slug, MoTaNgan, MoTaChiTiet, YNghiaTongThe, GiaGoc, GiaKhuyenMai, HinhAnhChinh, Nhan, KichThuoc, DipPhuHop, HuongDanBaoQuan, SoLuongTon)
-                VALUES (@MaDanhMuc, @TenBoHoa, @Slug, @MoTaNgan, @MoTaChiTiet, @YNghiaTongThe, @GiaGoc, @GiaKhuyenMai, @HinhAnhChinh, @Nhan, @KichThuoc, @DipPhuHop, @HuongDanBaoQuan, @SoLuongTon);
+                INSERT INTO BoHoa (MaDanhMuc, TenBoHoa, Slug, MoTaNgan, MoTaChiTiet, YNghiaTongThe, GiaGoc, GiaKhuyenMai, HinhAnhChinh, Nhan, KichThuoc, DipPhuHop, HuongDanBaoQuan, SoLuongTon, NgayTao)
+                VALUES (@MaDanhMuc, @TenBoHoa, @Slug, @MoTaNgan, @MoTaChiTiet, @YNghiaTongThe, @GiaGoc, @GiaKhuyenMai, @HinhAnhChinh, @Nhan, @KichThuoc, @DipPhuHop, @HuongDanBaoQuan, @SoLuongTon, DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(sql,

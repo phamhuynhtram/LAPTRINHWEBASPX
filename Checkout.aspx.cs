@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
 
@@ -10,6 +11,16 @@ namespace HuynhTramFlowers
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
         private MaGiamGiaDAL maGiamGiaDAL = new MaGiamGiaDAL();
+
+        private DateTime GetVietnamTime()
+        {
+            return DateTime.UtcNow.AddHours(7);
+        }
+
+        private bool IsNextDayOrder()
+        {
+            return Request.QueryString["nextday"] == "1";
+        }
 
         private bool IsBuyNowMode
         {
@@ -51,6 +62,58 @@ namespace HuynhTramFlowers
             return rawShipFee;
         }
 
+        private void BindTimeSlots()
+        {
+            DateTime vnNow = GetVietnamTime();
+            bool forceTomorrow = (vnNow.Hour >= 22) || IsNextDayOrder();
+            DateTime minValidDate = forceTomorrow ? vnNow.Date.AddDays(1) : vnNow.Date;
+
+            txtDeliveryDate.Attributes["min"] = minValidDate.ToString("yyyy-MM-dd");
+
+            DateTime selectedDate;
+            if (!DateTime.TryParse(txtDeliveryDate.Text, out selectedDate) || selectedDate.Date < minValidDate)
+            {
+                selectedDate = minValidDate;
+                txtDeliveryDate.Text = selectedDate.ToString("yyyy-MM-dd");
+            }
+
+            var allSlots = new List<Tuple<int, string, string>>
+            {
+                Tuple.Create(11, "Sáng (08:00 - 11:00)", "Sáng: 08:00 - 11:00"),
+                Tuple.Create(17, "Chiều (13:00 - 17:00)", "Chiều: 13:00 - 17:00"),
+                Tuple.Create(20, "Tối (17:00 - 20:00)", "Tối: 17:00 - 20:00"),
+                Tuple.Create(22, "Giao hỏa tốc 2 giờ", "Giao hỏa tốc 2 giờ (Ngay khi cắm xong)")
+            };
+
+            string currentSelected = ddlTimeSlot.SelectedValue;
+            ddlTimeSlot.Items.Clear();
+
+            bool isToday = (selectedDate.Date == vnNow.Date);
+
+            foreach (var slot in allSlots)
+            {
+                if (isToday && slot.Item1 <= vnNow.Hour)
+                    continue;
+
+                if (IsNextDayOrder() && slot.Item2.Contains("2 giờ"))
+                    continue;
+
+                ddlTimeSlot.Items.Add(new ListItem(slot.Item3, slot.Item2));
+            }
+
+            if (ddlTimeSlot.Items.Count == 0)
+            {
+                txtDeliveryDate.Text = vnNow.Date.AddDays(1).ToString("yyyy-MM-dd");
+                BindTimeSlots();
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(currentSelected) && ddlTimeSlot.Items.FindByValue(currentSelected) != null)
+            {
+                ddlTimeSlot.SelectedValue = currentSelected;
+            }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["User"] == null)
@@ -75,9 +138,30 @@ namespace HuynhTramFlowers
             {
                 var user = (NguoiDung)Session["User"];
                 txtName.Text = user.HoTen;
-                txtPhone.Text = user.SoDienThoai;
+                txtPhone.Text = (!string.IsNullOrWhiteSpace(user.SoDienThoai) && !user.SoDienThoai.StartsWith("GG_"))
+                    ? user.SoDienThoai
+                    : string.Empty;
                 txtAddress.Text = user.DiaChi;
-                txtDeliveryDate.Text = DateTime.Now.ToString("yyyy-MM-dd");
+
+                DateTime vnNow = GetVietnamTime();
+                bool forceTomorrow = (vnNow.Hour >= 22) || IsNextDayOrder();
+                DateTime defaultDate = forceTomorrow ? vnNow.Date.AddDays(1) : vnNow.Date;
+                txtDeliveryDate.Text = defaultDate.ToString("yyyy-MM-dd");
+
+                BindTimeSlots();
+
+                var messages = new List<string>();
+                foreach (var item in items)
+                {
+                    if (!string.IsNullOrWhiteSpace(item.LoiNhanThiep) && !messages.Contains(item.LoiNhanThiep.Trim()))
+                    {
+                        messages.Add(item.LoiNhanThiep.Trim());
+                    }
+                }
+                if (messages.Count > 0)
+                {
+                    txtCardMessage.Text = string.Join("\n", messages);
+                }
 
                 if (!IsBuyNowMode && Session["VoucherCode"] != null)
                 {
@@ -94,6 +178,11 @@ namespace HuynhTramFlowers
 
                 BindSummary(items);
             }
+        }
+
+        protected void txtDeliveryDate_TextChanged(object sender, EventArgs e)
+        {
+            BindTimeSlots();
         }
 
         private void BindSummary(List<GioHangItem> cart)
@@ -196,10 +285,29 @@ namespace HuynhTramFlowers
             string address = txtAddress.Text.Trim();
             string dateStr = txtDeliveryDate.Text;
 
-            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(address) || string.IsNullOrEmpty(dateStr))
+            var missingFields = new List<string>();
+            if (string.IsNullOrEmpty(name)) missingFields.Add("Họ tên người nhận");
+            if (string.IsNullOrEmpty(phone)) missingFields.Add("Số điện thoại");
+            if (string.IsNullOrEmpty(address)) missingFields.Add("Địa chỉ nhận hoa");
+            if (string.IsNullOrEmpty(dateStr)) missingFields.Add("Ngày giao hoa");
+
+            if (missingFields.Count > 0)
             {
                 pnlAlert.Visible = true;
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Tên, Số điện thoại, Địa chỉ và Ngày giao hoa!";
+                litAlertMsg.Text = "Vui lòng bổ sung <strong>" + string.Join(", ", missingFields) + "</strong> để tiếp tục đặt hoa.";
+                return;
+            }
+
+            DateTime vnNow = GetVietnamTime();
+            bool forceTomorrow = (vnNow.Hour >= 22) || IsNextDayOrder();
+            DateTime minValidDate = forceTomorrow ? vnNow.Date.AddDays(1) : vnNow.Date;
+            DateTime deliveryDate = DateTime.Parse(dateStr);
+
+            if (deliveryDate.Date < minValidDate)
+            {
+                BindTimeSlots();
+                pnlAlert.Visible = true;
+                litAlertMsg.Text = "Đã qua thời gian nhận đơn giao trong ngày hôm nay (sau 22:00). Hệ thống đã tự động chuyển sang ngày giao tiếp theo, vui lòng chọn lại khung giờ!";
                 return;
             }
 
@@ -237,7 +345,7 @@ namespace HuynhTramFlowers
                 HoTenNguoiNhan = name,
                 SoDienThoaiNguoiNhan = phone,
                 DiaChiGiaoHang = address + " - " + areaLabel,
-                NgayGiaoHang = DateTime.Parse(dateStr),
+                NgayGiaoHang = deliveryDate,
                 GioGiaoHang = ddlTimeSlot.SelectedValue,
                 LoiNhanThiep = txtCardMessage.Text.Trim(),
                 PhuongThucThanhToan = paymentMethod,

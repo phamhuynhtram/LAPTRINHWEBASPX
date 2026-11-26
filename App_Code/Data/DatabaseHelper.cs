@@ -18,7 +18,7 @@ namespace HuynhTramFlowers.Data
                 {
                     return connStr.ConnectionString;
                 }
-                // Fallback mặc định kết nối LocalDB
+                
                 return @"Server=(localdb)\MSSQLLocalDB;Database=HuynhTramFlowersDB;Integrated Security=True;MultipleActiveResultSets=True;TrustServerCertificate=True;";
             }
         }

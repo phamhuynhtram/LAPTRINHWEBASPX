@@ -125,7 +125,7 @@
                     </div>
                     <div class="col-lg-6 text-center">
                         <div class="p-2 rounded-4" style="background: rgba(255,255,255,0.05); border: 1px dashed #D1B073;">
-                            <img src='<%= ResolveUrl("~/Content/images/banner2.png") %>' alt="Flash Sale Flower" class="img-fluid rounded-4" style="max-height: 280px; object-fit: cover;" />
+                            <img src='<%= ResolveUrl("~/Content/images/panner2.png") %>' alt="Flash Sale Flower" class="img-fluid rounded-4" style="max-height: 280px; object-fit: cover;" />
                         </div>
                     </div>
                 </div>

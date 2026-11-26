@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using HuynhTramFlowers.Data;
@@ -10,6 +11,15 @@ namespace HuynhTramFlowers.Admin
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
         public DonHang CurrentSelectedOrder { get; set; }
+
+        private static readonly Dictionary<string, int> StatusStepOrder = new Dictionary<string, int>
+        {
+            { "CHO_XAC_NHAN", 1 },
+            { "DANG_CAM_HOA", 2 },
+            { "DANG_GIAO", 3 },
+            { "HOAN_TAT", 4 },
+            { "DA_HUY", 99 }
+        };
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -26,6 +36,10 @@ namespace HuynhTramFlowers.Admin
                     }
                 }
                 LoadOrders();
+            }
+            else if (ViewState["SelectedOrderId"] != null && pnlOrderDetailModal.Visible)
+            {
+                CurrentSelectedOrder = donHangDAL.GetById((int)ViewState["SelectedOrderId"]);
             }
         }
 
@@ -72,9 +86,85 @@ namespace HuynhTramFlowers.Admin
                 rptModalItems.DataSource = CurrentSelectedOrder.ChiTiet;
                 rptModalItems.DataBind();
 
-                ddlUpdateStatus.SelectedValue = CurrentSelectedOrder.TrangThaiDonHang;
-                ddlUpdatePayment.SelectedValue = CurrentSelectedOrder.TrangThaiThanhToan;
                 ViewState["SelectedOrderId"] = orderId;
+                ConfigureSmartStatusControls(CurrentSelectedOrder);
+            }
+        }
+
+        private void ConfigureSmartStatusControls(DonHang order)
+        {
+            string curStatus = order.TrangThaiDonHang;
+            string curPayment = order.TrangThaiThanhToan;
+
+           
+            int currentStep = StatusStepOrder.ContainsKey(curStatus) ? StatusStepOrder[curStatus] : 1;
+            foreach (ListItem item in ddlUpdateStatus.Items)
+            {
+                int itemStep = StatusStepOrder.ContainsKey(item.Value) ? StatusStepOrder[item.Value] : 1;
+               
+                item.Enabled = (item.Value == "DA_HUY") || (itemStep >= currentStep);
+            }
+
+            ddlUpdateStatus.SelectedValue = curStatus;
+            ddlUpdatePayment.SelectedValue = curPayment;
+
+            bool isFinalState = (curStatus == "HOAN_TAT" || curStatus == "DA_HUY");
+            ddlUpdateStatus.Enabled = !isFinalState;
+            ddlUpdatePayment.Enabled = !isFinalState;
+            btnSaveStatus.Visible = !isFinalState;
+
+            if (isFinalState)
+            {
+                btnQuickNextStep.Visible = false;
+                lblStatusHint.Text = curStatus == "HOAN_TAT"
+                    ? "Đơn hàng đã hoàn tất và chốt doanh thu, không thể chỉnh sửa."
+                    : "Đơn hàng đã hủy, không thể chỉnh sửa.";
+                return;
+            }
+
+            lblStatusHint.Text = "Mẹo: Chọn Hoàn tất sẽ tự động đánh dấu Đã thanh toán.";
+            btnQuickNextStep.Visible = true;
+
+            switch (curStatus)
+            {
+                case "CHO_XAC_NHAN":
+                    btnQuickNextStep.Text = "Duyệt & Cắm hoa →";
+                    btnQuickNextStep.CommandArgument = "DANG_CAM_HOA";
+                    break;
+                case "DANG_CAM_HOA":
+                    btnQuickNextStep.Text = "Bắt đầu giao hoa →";
+                    btnQuickNextStep.CommandArgument = "DANG_GIAO";
+                    break;
+                case "DANG_GIAO":
+                    btnQuickNextStep.Text = "Hoàn tất & Đã thu tiền ✓";
+                    btnQuickNextStep.CommandArgument = "HOAN_TAT";
+                    break;
+                default:
+                    btnQuickNextStep.Visible = false;
+                    break;
+            }
+        }
+
+        protected void btnQuickNextStep_Click(object sender, EventArgs e)
+        {
+            if (ViewState["SelectedOrderId"] == null) return;
+
+            int orderId = (int)ViewState["SelectedOrderId"];
+            var order = donHangDAL.GetById(orderId);
+            if (order == null) return;
+
+            string nextStatus = btnQuickNextStep.CommandArgument;
+            string nextPayment = (nextStatus == "HOAN_TAT") ? "DaThanhToan" : order.TrangThaiThanhToan;
+
+            if (donHangDAL.UpdateStatus(orderId, nextStatus, nextPayment))
+            {
+                ShowNotifyModal("Cập Nhật Nhanh", "Đã chuyển đơn hàng " + order.MaDonHangCode + " sang bước tiếp theo thành công.");
+                pnlOrderDetailModal.Visible = false;
+                LoadOrders();
+            }
+            else
+            {
+                ShowNotifyModal("Cập Nhật Thất Bại", "Không thể cập nhật trạng thái đơn hàng.", true);
             }
         }
 
@@ -89,12 +179,27 @@ namespace HuynhTramFlowers.Admin
             if (ViewState["SelectedOrderId"] != null)
             {
                 int orderId = (int)ViewState["SelectedOrderId"];
+                var existingOrder = donHangDAL.GetById(orderId);
+                if (existingOrder == null) return;
+
+                if (existingOrder.TrangThaiDonHang == "HOAN_TAT" || existingOrder.TrangThaiDonHang == "DA_HUY")
+                {
+                    ShowNotifyModal("Không Thể Chỉnh Sửa", "Đơn hàng đã ở trạng thái chốt cuối cùng.", true);
+                    return;
+                }
+
                 string status = ddlUpdateStatus.SelectedValue;
                 string payment = ddlUpdatePayment.SelectedValue;
 
+                
+                if (status == "HOAN_TAT")
+                {
+                    payment = "DaThanhToan";
+                }
+
                 if (donHangDAL.UpdateStatus(orderId, status, payment))
                 {
-                    ShowNotifyModal("Cập Nhật Đơn Hàng", "Đã cập nhật trạng thái đơn hàng #" + orderId + " thành công.");
+                    ShowNotifyModal("Cập Nhật Đơn Hàng", "Đã cập nhật trạng thái đơn hàng " + existingOrder.MaDonHangCode + " thành công.");
                     pnlOrderDetailModal.Visible = false;
                     LoadOrders();
                 }

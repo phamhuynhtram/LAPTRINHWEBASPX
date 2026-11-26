@@ -86,7 +86,7 @@ namespace HuynhTramFlowers.Data
         public void Insert(BaiViet bv)
         {
             string sql = @"INSERT INTO BaiViet_MeoChamSoc (TieuDe, Slug, MaLoaiHoa, TomTat, NoiDung, HinhAnh, LuotXem, NgayTao)
-                           VALUES (@TieuDe, @Slug, @MaLoaiHoa, @TomTat, @NoiDung, @HinhAnh, 0, GETDATE())";
+                           VALUES (@TieuDe, @Slug, @MaLoaiHoa, @TomTat, @NoiDung, @HinhAnh, 0, DATEADD(HOUR, 7, GETUTCDATE()))";
 
             DatabaseHelper.ExecuteNonQuery(sql,
                 new SqlParameter("@TieuDe", bv.TieuDe),

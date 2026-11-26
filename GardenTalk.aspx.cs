@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using HuynhTramFlowers.Data;
@@ -38,24 +40,72 @@ namespace HuynhTramFlowers
             }
         }
 
+        private string GetRandomProjectImage()
+        {
+            try
+            {
+                string folderPath = Server.MapPath("~/Content/images");
+                if (Directory.Exists(folderPath))
+                {
+                    string[] allowedExt = { ".jpg", ".jpeg", ".png", ".webp" };
+                    var files = Directory.GetFiles(folderPath)
+                        .Where(f => allowedExt.Contains(Path.GetExtension(f).ToLower()))
+                        .ToList();
+
+                    if (files.Count > 0)
+                    {
+                        Random rnd = new Random();
+                        string chosenFile = Path.GetFileName(files[rnd.Next(files.Count)]);
+                        return "~/Content/images/" + chosenFile;
+                    }
+                }
+            }
+            catch { }
+
+            return "~/Content/images/hoa3.jpg";
+        }
+
         protected void btnSubmitStory_Click(object sender, EventArgs e)
         {
             string author = txtAuthorName.Text.Trim();
             string title = txtStoryTitle.Text.Trim();
             string content = txtStoryContent.Text.Trim();
-            string image = txtStoryImage.Text.Trim();
 
             if (string.IsNullOrEmpty(author) || string.IsNullOrEmpty(title) || string.IsNullOrEmpty(content))
             {
                 pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger rounded-4 text-center mb-4";
-                litAlert.Text = "Vui lòng nhập đầy đủ họ tên, tiêu đề và nội dung câu chuyện!";
+                pnlAlert.CssClass = "haute-notice haute-notice-error";
+                litAlert.Text = "Vui lòng nhập đầy đủ họ tên, tiêu đề và nội dung câu chuyện.";
                 return;
             }
 
-            if (string.IsNullOrEmpty(image))
+            string image = "";
+            if (fuStoryImage != null && fuStoryImage.HasFile)
             {
-                image = "~/Content/images/hoa3.jpg";
+                string ext = Path.GetExtension(fuStoryImage.FileName).ToLower();
+                string[] allowedExt = { ".jpg", ".jpeg", ".png", ".webp" };
+
+                if (!allowedExt.Contains(ext))
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "haute-notice haute-notice-error";
+                    litAlert.Text = "Chỉ hỗ trợ định dạng ảnh JPG, PNG hoặc WEBP.";
+                    return;
+                }
+
+                string uploadFolder = Server.MapPath("~/Content/images/stories");
+                if (!Directory.Exists(uploadFolder))
+                {
+                    Directory.CreateDirectory(uploadFolder);
+                }
+
+                string fileName = "story_" + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ext;
+                fuStoryImage.SaveAs(Path.Combine(uploadFolder, fileName));
+                image = "~/Content/images/stories/" + fileName;
+            }
+            else
+            {
+                image = GetRandomProjectImage();
             }
 
             int userId = 1;
@@ -76,19 +126,18 @@ namespace HuynhTramFlowers
             if (newId > 0)
             {
                 pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-success rounded-4 text-center mb-4";
-                litAlert.Text = "Cảm ơn bạn đã sẻ chia câu chuyện tuyệt đẹp cùng HAUTE Flowers!";
+                pnlAlert.CssClass = "haute-notice haute-notice-success";
+                litAlert.Text = "Cảm ơn bạn đã sẻ chia câu chuyện tuyệt đẹp cùng HAUTE Flowers.";
                 txtStoryTitle.Text = "";
                 txtStoryContent.Text = "";
-                txtStoryImage.Text = "";
                 LoadStories();
                 upStories.Update();
             }
             else
             {
                 pnlAlert.Visible = true;
-                pnlAlert.CssClass = "alert alert-danger rounded-4 text-center mb-4";
-                litAlert.Text = "Có lỗi xảy ra khi lưu câu chuyện. Vui lòng thử lại!";
+                pnlAlert.CssClass = "haute-notice haute-notice-error";
+                litAlert.Text = "Có lỗi xảy ra khi lưu câu chuyện. Vui lòng thử lại.";
             }
         }
 

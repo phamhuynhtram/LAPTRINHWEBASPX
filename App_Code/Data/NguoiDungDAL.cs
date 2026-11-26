@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using HuynhTramFlowers.Models;
+using System.Configuration;
+using System.Net;
+using System.Net.Mail;
 
 namespace HuynhTramFlowers.Data
 {
@@ -59,8 +62,8 @@ namespace HuynhTramFlowers.Data
             string autoPhone = "GG_" + (googleId.Length > 10 ? googleId.Substring(0, 10) : googleId);
 
             string insertSql = @"
-                INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, GoogleId, AnhDaiDien, MaVaiTro, TrangThai)
-                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @GoogleId, @Avatar, 3, N'HoatDong');
+                INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, GoogleId, AnhDaiDien, MaVaiTro, TrangThai, NgayTao)
+                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @GoogleId, @Avatar, 3, N'HoatDong', DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(insertSql,
@@ -88,8 +91,8 @@ namespace HuynhTramFlowers.Data
             int roleId = u.MaVaiTro > 0 ? u.MaVaiTro : 3;
 
             string sql = @"
-                INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, DiaChi, DiemTichLuy, MaVaiTro, TrangThai)
-                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @DiaChi, @Diem, @Role, N'HoatDong');
+                INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, DiaChi, DiemTichLuy, MaVaiTro, TrangThai, NgayTao)
+                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @DiaChi, @Diem, @Role, N'HoatDong', DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(sql,
@@ -119,6 +122,85 @@ namespace HuynhTramFlowers.Data
             return MapRowToUser(dt.Rows[0]);
         }
 
+        public NguoiDung GetByEmail(string email)
+        {
+            string sql = @"
+                SELECT nd.*, vt.TenVaiTro 
+                FROM NguoiDung nd
+                INNER JOIN VaiTro vt ON nd.MaVaiTro = vt.MaVaiTro
+                WHERE nd.Email = @Email AND nd.TrangThai = N'HoatDong'";
+
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@Email", email.Trim()));
+            if (dt.Rows.Count == 0) return null;
+            return MapRowToUser(dt.Rows[0]);
+        }
+
+        public bool IsEmailExists(string email)
+        {
+            string sql = "SELECT COUNT(*) FROM NguoiDung WHERE Email = @Email";
+            int count = Convert.ToInt32(DatabaseHelper.ExecuteScalar(sql, new SqlParameter("@Email", email.Trim())));
+            return count > 0;
+        }
+
+        public bool ResetPasswordByEmail(string email, string newPassword)
+        {
+            string newSalt = DatabaseHelper.GenerateSalt();
+            string newHash = DatabaseHelper.HashPassword(newPassword, newSalt);
+
+            string sql = "UPDATE NguoiDung SET MatKhauHash = @Hash, Salt = @Salt WHERE Email = @Email";
+            return DatabaseHelper.ExecuteNonQuery(sql,
+                new SqlParameter("@Hash", newHash),
+                new SqlParameter("@Salt", newSalt),
+                new SqlParameter("@Email", email.Trim())
+            ) > 0;
+        }
+
+        public static void SendOtpEmail(string toEmail, string otpCode, string purposeTitle)
+        {
+            string fromEmail = ConfigurationManager.AppSettings["SmtpEmail"];
+            string appPassword = ConfigurationManager.AppSettings["SmtpAppPassword"];
+
+            if (string.IsNullOrWhiteSpace(fromEmail) || string.IsNullOrWhiteSpace(appPassword))
+            {
+                throw new Exception("Chưa cấu hình SmtpEmail hoặc SmtpAppPassword trong Web.config.");
+            }
+
+            string body = string.Format(@"
+            <div style='font-family: Georgia, serif; max-width: 520px; margin: 0 auto; background: #FFFDF9; border: 1px solid #D8C092; border-radius: 18px; padding: 32px; color: #2A1B14;'>
+                <div style='text-align: center; border-bottom: 1px solid #EADBC8; padding-bottom: 18px; margin-bottom: 22px;'>
+                    <div style='font-size: 11px; letter-spacing: 3px; color: #9C7228; font-weight: bold;'>HAUTE ATELIER</div>
+                    <h2 style='margin: 6px 0 0; color: #7A3B3B; font-size: 22px;'>{0}</h2>
+                </div>
+                <p style='font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #4A3B35;'>
+                    Xin chào quý khách,<br/>
+                    Mã xác thực OTP gồm 6 chữ số của bạn tại <strong>HAUTE Flowers</strong> là:
+                </p>
+                <div style='text-align: center; margin: 24px 0; padding: 16px; background: #FAF3E8; border: 1px dashed #C5A059; border-radius: 12px;'>
+                    <span style='font-family: Arial, sans-serif; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #872F35;'>{1}</span>
+                </div>
+                <p style='font-family: Arial, sans-serif; font-size: 12.5px; color: #7A6A63; line-height: 1.5;'>
+                    Mã có hiệu lực trong vòng <strong>5 phút</strong>. Tuyệt đối không chia sẻ mã này cho bất kỳ ai để bảo vệ tài khoản của bạn.
+                </p>
+            </div>", purposeTitle, otpCode);
+
+            using (var msg = new MailMessage())
+            {
+                msg.From = new MailAddress(fromEmail, "HAUTE Flowers");
+                msg.To.Add(toEmail.Trim());
+                msg.Subject = "[HAUTE Flowers] Mã OTP xác thực: " + otpCode;
+                msg.Body = body;
+                msg.IsBodyHtml = true;
+
+                using (var smtp = new SmtpClient("smtp.gmail.com", 587))
+                {
+                    smtp.EnableSsl = true;
+                    smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
+                    smtp.UseDefaultCredentials = false;
+                    smtp.Credentials = new NetworkCredential(fromEmail, appPassword.Replace(" ", ""));
+                    smtp.Send(msg);
+                }
+            }
+        }
         public bool UpdateProfile(NguoiDung u)
         {
             string sql = @"

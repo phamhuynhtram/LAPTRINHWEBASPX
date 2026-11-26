@@ -31,7 +31,7 @@
             box-shadow: 0 10px 28px rgba(42, 27, 20, 0.1);
         }
 
-        /* Thu gọn nhẹ bằng GPU transform khi scroll - không làm thay đổi chiều cao thật của header */
+        
         .main-header > .navbar {
             transform: scale(1);
             transform-origin: center center;
@@ -41,7 +41,7 @@
             transform: scale(0.985);
         }
 
-        /* Thanh tiến trình cuộn trang màu vàng-đỏ ở đáy header */
+       
         .nav-scroll-progress {
             position: absolute;
             left: 0;
@@ -264,9 +264,9 @@
                                     <li><a class="dropdown-item py-2" href="<%= ResolveUrl("~/Account/Orders.aspx") %>">Lịch sử đơn hàng</a></li>
                                     <li><a class="dropdown-item py-2" href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>">Bó hoa yêu thích</a></li>
                         
-                                    <asp:PlaceHolder ID="phAdminLink" runat="server" Visible="false">
+                                   <asp:PlaceHolder ID="phAdminLink" runat="server" Visible="false">
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><a style="color: #c3942c" class="dropdown-item py-2 fw-bold" href="<%= ResolveUrl("~/Admin/Dashboard.aspx") %>">TRANG QUẢN TRỊ ADMIN</a></li>
+                                        <li><a style="color: #8B1E24; letter-spacing: 0.5px;" class="dropdown-item py-2 fw-bold" href="<%= ResolveUrl("~/Admin/Dashboard.aspx") %>">TRANG QUẢN TRỊ ADMIN</a></li>
                                     </asp:PlaceHolder>
                         
                                     <li><hr class="dropdown-divider"></li>

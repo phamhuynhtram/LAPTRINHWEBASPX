@@ -11,8 +11,8 @@ namespace HuynhTramFlowers.Data
         public int SendMessage(TinNhan m)
         {
             string sql = @"
-                INSERT INTO TinNhanHoTro (MaNguoiDung, HoTenKhach, SdtKhach, NoiDung)
-                VALUES (@UserId, @Name, @Phone, @Content);
+                INSERT INTO TinNhanHoTro (MaNguoiDung, HoTenKhach, SdtKhach, NoiDung, NgayGui)
+                VALUES (@UserId, @Name, @Phone, @Content, DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(sql,

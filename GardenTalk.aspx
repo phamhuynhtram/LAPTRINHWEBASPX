@@ -1,5 +1,65 @@
 <%@ Page Title="Góc Trò Chuyện & Nhật Ký Hoa | HAUTE Flowers" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="GardenTalk.aspx.cs" Inherits="HuynhTramFlowers.GardenTalk" %>
 
+<asp:Content ID="ContentHead" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .haute-notice {
+            max-width: 620px;
+            margin: 0 auto 28px;
+            padding: 13px 22px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.5;
+            box-shadow: 0 8px 24px rgba(42, 27, 20, 0.04);
+        }
+        .haute-notice-error {
+            background-color: #FFFDF9;
+            border: 1px solid #DFB5B8;
+            color: #872F35;
+        }
+        .haute-notice-error::before {
+            content: '!';
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #F9ECEE;
+            border: 1px solid #DFB5B8;
+            color: #872F35;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 700;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .haute-notice-success {
+            background-color: #FFFDF9;
+            border: 1px solid #DFC9A1;
+            color: #4A3831;
+        }
+        .haute-notice-success::before {
+            content: '✓';
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: #FAF3E6;
+            border: 1px solid #C9A961;
+            color: #9C7228;
+            font-weight: 700;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</asp:Content>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
     <section class="py-5" style="background: linear-gradient(135deg, #FFFBF7 0%, #FAF0E6 100%); border-bottom: 1px solid #EFE8E1;">
         <div class="container text-center py-4">
@@ -17,8 +77,8 @@
 
     <section class="py-5">
         <div class="container">
-            <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-success rounded-4 text-center mb-4">
-                <asp:Literal ID="litAlert" runat="server" />
+            <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="haute-notice haute-notice-success">
+                <span><asp:Literal ID="litAlert" runat="server" /></span>
             </asp:Panel>
 
             <asp:UpdatePanel ID="upStories" runat="server" UpdateMode="Conditional">
@@ -83,8 +143,9 @@
                         <asp:TextBox ID="txtStoryContent" runat="server" TextMode="MultiLine" Rows="4" CssClass="form-control" placeholder="Kể cho HAUTE và mọi người nghe về nụ cười của người nhận hay cảm xúc của bạn khi nhận được hoa nhé..." />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" style="font-size: 13px; font-weight: 600;">Đường dẫn ảnh hoa thực tế (tùy chọn)</label>
-                        <asp:TextBox ID="txtStoryImage" runat="server" CssClass="form-control" placeholder="Ví dụ: ~/Content/images/hoa2.jpg hoặc link ảnh" />
+                        <label class="form-label" style="font-size: 13px; font-weight: 600;">Ảnh hoa thực tế (tùy chọn)</label>
+                        <asp:FileUpload ID="fuStoryImage" runat="server" CssClass="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                        <small class="text-muted d-block mt-1" style="font-size: 12px;">Nếu không tải ảnh lên, HAUTE sẽ tự chọn một hình ảnh hoa ngẫu nhiên.</small>
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">

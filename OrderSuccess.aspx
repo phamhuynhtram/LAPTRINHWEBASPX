@@ -105,13 +105,49 @@
             padding: 28px;
         }
         .gift-note-card {
-            background-color: #FFFFFF;
-            border-left: 3px solid #C9A961;
-            border-radius: 0 12px 12px 0;
-            padding: 12px 16px;
-            margin-top: 8px;
-            color: #4A3831;
-            font-size: 13.5px;
+            background-color: #FFFDF9;
+            border: 1px solid #DFC9A1;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .gift-note-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: #9C7228;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .gift-note-text {
+            font-style: normal;
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #2A1B14;
+            line-height: 1.6;
+            margin: 0;
+        }
+        .gift-note-wax {
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #A33B42 0%, #7A252B 100%);
+            border: 1px solid #C9A961;
+            box-shadow: 0 4px 10px rgba(135, 47, 53, 0.2);
+            color: #F6E6C4;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.5px;
         }
         .btn-haute-outline {
             border: 1px solid #C9A961;
@@ -150,6 +186,9 @@
         @media (max-width: 576px) {
             .success-card {
                 padding: 32px 20px;
+            }
+            .gift-note-card {
+                padding: 14px 16px;
             }
         }
     </style>
@@ -256,8 +295,11 @@
                         <% if (!string.IsNullOrEmpty(CurrentOrder.LoiNhanThiep)) { %>
                             <div class="col-12">
                                 <div class="gift-note-card">
-                                    <span class="text-muted small d-block mb-1" style="letter-spacing: 0.5px;">LỜI NHẮN THIỆP VIẾT TAY</span>
-                                    <em>"<%= CurrentOrder.LoiNhanThiep %>"</em>
+                                    <div>
+                                        <span class="gift-note-label">Lời Nhắn Thiệp Viết Tay</span>
+                                        <p class="gift-note-text">&ldquo;<%= CurrentOrder.LoiNhanThiep %>&rdquo;</p>
+                                    </div>
+                                    <div class="gift-note-wax" title="Huỳnh Trâm Flowers">HT</div>
                                 </div>
                             </div>
                         <% } %>

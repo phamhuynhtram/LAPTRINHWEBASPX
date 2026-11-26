@@ -134,6 +134,15 @@
             border: 1px solid transparent !important;
             border-radius: 16px;
             box-shadow: 0 12px 32px rgba(74, 50, 34, 0.05);
+            overflow: hidden;
+        }
+        #printableInvoice {
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #printableInvoice table {
+            width: 100%;
+            table-layout: fixed;
         }
         @keyframes hauteFadeIn {
             from { opacity: 0; }
@@ -147,7 +156,14 @@
         @media print {
             body * { visibility: hidden; }
             #printableInvoice, #printableInvoice * { visibility: visible; }
-            #printableInvoice { position: absolute; left: 0; top: 0; width: 100%; }
+            #printableInvoice {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none !important;
+                padding: 12px !important;
+            }
         }
     </style>
 </asp:Content>
@@ -265,45 +281,51 @@
 
         <% if (CurrentSelectedOrder != null) { %>
         <div id="printableInvoice" class="p-4 bg-white border rounded-3 mb-4" style="border-color: #2A1B14 !important;">
-            <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
+            <div class="d-flex justify-content-between align-items-start pb-3 border-bottom mb-3 gap-3">
                 <div>
                     <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif; color: #7A3B3B;">HAUTE Flowers</h4>
                     <small class="text-muted">Tiệm Hoa Tươi Cao Cấp - TP. Cao Lãnh, Đồng Tháp | Hotline: 0379226372</small>
                 </div>
-                <div class="text-end">
+                <div class="text-end text-nowrap">
                     <h5 class="fw-bold mb-0 text-danger"><%= CurrentSelectedOrder.MaDonHangCode %></h5>
                     <small class="text-muted">Ngày đặt: <%= CurrentSelectedOrder.NgayTao.ToString("dd/MM/yyyy HH:mm") %></small>
                 </div>
             </div>
 
-            <div class="row g-3 mb-3" style="font-size: 13.5px;">
-                <div class="col-6">
+            <div class="row g-2 mb-3" style="font-size: 13.5px;">
+                <div class="col-md-6">
                     <strong>Người đặt:</strong> <%= CurrentSelectedOrder.TenNguoiDat %>
                 </div>
-                <div class="col-6">
+                <div class="col-md-6">
                     <strong>Người nhận:</strong> <%= CurrentSelectedOrder.HoTenNguoiNhan %> (<%= CurrentSelectedOrder.SoDienThoaiNguoiNhan %>)
                 </div>
                 <div class="col-12">
                     <strong>Địa chỉ giao:</strong> <%= CurrentSelectedOrder.DiaChiGiaoHang %>
                 </div>
-                <div class="col-6">
+                <div class="col-md-6">
                     <strong>Thời gian giao hẹn:</strong> <%= CurrentSelectedOrder.NgayGiaoHang.ToString("dd/MM/yyyy") %> - <%= CurrentSelectedOrder.GioGiaoHang %>
                 </div>
-                <div class="col-6">
-                    <strong>Hình thức thanh toán:</strong> <%= CurrentSelectedOrder.PhuongThucThanhToan == "COD" ? "Tiền mặt khi nhận (COD)" : "Chuyển khoản VietQR" %> (<%= CurrentSelectedOrder.TrangThaiThanhToan %>)
+                <div class="col-md-6">
+                    <strong>Thanh toán:</strong>
+                    <%= CurrentSelectedOrder.PhuongThucThanhToan == "COD" ? "Tiền mặt khi nhận (COD)" : "Chuyển khoản VietQR" %>
+                    — <span class="fw-bold <%= CurrentSelectedOrder.TrangThaiThanhToan == "DaThanhToan" ? "text-success" : "text-warning" %>">
+                        <%= CurrentSelectedOrder.TrangThaiThanhToan == "DaThanhToan" ? "Đã thanh toán" : "Chưa thanh toán" %>
+                    </span>
                 </div>
-                <div class="col-12 p-2 rounded" style="background-color: #FFFDF9; border: 1px dashed #2A1B14;">
+                <% if (!string.IsNullOrWhiteSpace(CurrentSelectedOrder.LoiNhanThiep)) { %>
+                <div class="col-12 p-2 rounded mt-1" style="background-color: #FFFDF9; border: 1px dashed #2A1B14;">
                     <strong>Thiệp chúc viết tay:</strong> <em>"<%= CurrentSelectedOrder.LoiNhanThiep %>"</em>
                 </div>
+                <% } %>
             </div>
 
-            <table class="table table-bordered table-sm" style="font-size: 13px;">
+            <table class="table table-bordered table-sm align-middle" style="font-size: 13px;">
                 <thead class="table-light">
                     <tr>
-                        <th>Bó hoa</th>
-                        <th class="text-center">Số lượng</th>
-                        <th class="text-end">Đơn giá</th>
-                        <th class="text-end">Thành tiền</th>
+                        <th style="width: 44%;">Bó hoa</th>
+                        <th class="text-center" style="width: 14%;">Số lượng</th>
+                        <th class="text-end" style="width: 20%;">Đơn giá</th>
+                        <th class="text-end" style="width: 22%;">Thành tiền</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -332,37 +354,46 @@
                 </tbody>
             </table>
 
-            <div class="d-flex justify-content-between text-center pt-4 mt-4 border-top" style="font-size: 12.5px;">
-                <div>
-                    <div>Người Nhận Hoa</div>
+            <div class="row text-center pt-4 mt-4 border-top g-2" style="font-size: 12.5px;">
+                <div class="col-4">
+                    <div class="fw-semibold">Người Nhận Hoa</div>
                     <small class="text-muted">(Ký và ghi rõ họ tên)</small>
                 </div>
-                <div>
-                    <div>Nhân Viên Giao Nhận</div>
+                <div class="col-4">
+                    <div class="fw-semibold">Nhân Viên Giao Nhận</div>
                     <small class="text-muted">(Ký xác nhận)</small>
                 </div>
-                <div>
-                    <div>Đại Diện HAUTE Flowers</div>
+                <div class="col-4">
+                    <div class="fw-semibold">Đại Diện HAUTE Flowers</div>
                     <small class="text-muted">(Đã xác nhận)</small>
                 </div>
             </div>
         </div>
         <% } %>
 
-        <div class="p-3 bg-light rounded-3 d-flex flex-wrap align-items-center gap-3">
-            <span class="fw-bold text-dark" style="font-size: 13.5px;">Cập nhật trạng thái:</span>
-            <asp:DropDownList ID="ddlUpdateStatus" runat="server" CssClass="form-select form-select-sm" style="width: 200px;">
-                <asp:ListItem Text="Chờ xác nhận" Value="CHO_XAC_NHAN"></asp:ListItem>
-                <asp:ListItem Text="Đang cắm hoa" Value="DANG_CAM_HOA"></asp:ListItem>
-                <asp:ListItem Text="Đang giao hoa" Value="DANG_GIAO"></asp:ListItem>
-                <asp:ListItem Text="Hoàn tất" Value="HOAN_TAT"></asp:ListItem>
-                <asp:ListItem Text="Đã hủy" Value="DA_HUY"></asp:ListItem>
-            </asp:DropDownList>
-            <asp:DropDownList ID="ddlUpdatePayment" runat="server" CssClass="form-select form-select-sm" style="width: 180px;">
-                <asp:ListItem Text="Chưa thanh toán" Value="ChuaThanhToan"></asp:ListItem>
-                <asp:ListItem Text="Đã thanh toán" Value="DaThanhToan"></asp:ListItem>
-            </asp:DropDownList>
-            <asp:Button ID="btnSaveStatus" runat="server" Text="LƯU TRẠNG THÁI" CssClass="btn btn-sm btn-dark" style="background-color: #872F35; border: none;" OnClick="btnSaveStatus_Click" />
+        <div class="p-3 bg-light rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-bold text-dark me-1" style="font-size: 13.5px;">Cập nhật trạng thái:</span>
+
+                <asp:DropDownList ID="ddlUpdateStatus" runat="server" CssClass="form-select form-select-sm" style="width: 190px;" onchange="syncOrderPaymentState()">
+                    <asp:ListItem Text="Chờ xác nhận" Value="CHO_XAC_NHAN"></asp:ListItem>
+                    <asp:ListItem Text="Đang cắm hoa" Value="DANG_CAM_HOA"></asp:ListItem>
+                    <asp:ListItem Text="Đang giao hoa" Value="DANG_GIAO"></asp:ListItem>
+                    <asp:ListItem Text="Hoàn tất" Value="HOAN_TAT"></asp:ListItem>
+                    <asp:ListItem Text="Đã hủy" Value="DA_HUY"></asp:ListItem>
+                </asp:DropDownList>
+
+                <asp:DropDownList ID="ddlUpdatePayment" runat="server" CssClass="form-select form-select-sm" style="width: 180px;">
+                    <asp:ListItem Text="Chưa thanh toán" Value="ChuaThanhToan"></asp:ListItem>
+                    <asp:ListItem Text="Đã thanh toán" Value="DaThanhToan"></asp:ListItem>
+                </asp:DropDownList>
+
+                <asp:Button ID="btnSaveStatus" runat="server" Text="LƯU TRẠNG THÁI" CssClass="btn btn-sm btn-dark" style="background-color: #872F35; border: none;" OnClick="btnSaveStatus_Click" />
+
+                <asp:Button ID="btnQuickNextStep" runat="server" Visible="false" CssClass="btn btn-sm btn-success" OnClick="btnQuickNextStep_Click" />
+            </div>
+
+            <asp:Label ID="lblStatusHint" runat="server" CssClass="text-muted small fst-italic"></asp:Label>
         </div>
     </asp:Panel>
 
@@ -372,6 +403,18 @@ function closeHauteNotifyModal() {
     var modal = document.getElementById('hauteNotifyBackdrop');
     if (modal) {
         modal.style.display = 'none';
+    }
+}
+
+function syncOrderPaymentState() {
+    var ddlStatus = document.getElementById('<%= ddlUpdateStatus.ClientID %>');
+    var ddlPayment = document.getElementById('<%= ddlUpdatePayment.ClientID %>');
+    if (!ddlStatus || !ddlPayment) return;
+
+    if (ddlStatus.value === 'HOAN_TAT') {
+        ddlPayment.value = 'DaThanhToan';
+    } else if (ddlStatus.value === 'DA_HUY') {
+        ddlPayment.value = 'ChuaThanhToan';
     }
 }
 

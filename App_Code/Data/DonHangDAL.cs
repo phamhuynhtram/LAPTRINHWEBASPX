@@ -15,18 +15,18 @@ namespace HuynhTramFlowers.Data
             {
                 try
                 {
-                    string orderCode = "HT-" + DateTime.Now.ToString("yyyyMMdd") + "-" + new Random().Next(1000, 9999).ToString();
+                    string orderCode = "HT-" + DateTime.UtcNow.AddHours(7).ToString("yyyyMMdd") + "-" + new Random().Next(1000, 9999).ToString();
                     string sqlOrder = @"
                         INSERT INTO DonHang (
                             MaDonHangCode, MaNguoiDung, MaGiamGia, HoTenNguoiNhan, SoDienThoaiNguoiNhan,
                             DiaChiGiaoHang, NgayGiaoHang, GioGiaoHang, LoiNhanThiep, PhuongThucThanhToan,
                             TrangThaiThanhToan, PhiGiaoHang, TongTienHang, SoTienGiam, TongThanhToan,
-                            TrangThaiDonHang, GhiChu
+                            TrangThaiDonHang, GhiChu, NgayTao
                         ) VALUES (
                             @Code, @UserId, @VoucherId, @Name, @Phone,
                             @Address, @DeliverDate, @DeliverTime, @Note, @PaymentMethod,
                             @PaymentStatus, @ShipFee, @SubTotal, @Discount, @Total,
-                            N'CHO_XAC_NHAN', @Remark
+                            N'CHO_XAC_NHAN', @Remark, DATEADD(HOUR, 7, GETUTCDATE())
                         );
                         SELECT SCOPE_IDENTITY();";
 
@@ -277,7 +277,7 @@ namespace HuynhTramFlowers.Data
             CAST(NgayTao AS DATE) AS Ngay,
             SUM(CASE WHEN TrangThaiDonHang = N'HOAN_TAT' THEN TongThanhToan ELSE 0 END) AS DoanhThu
         FROM DonHang
-        WHERE CAST(NgayTao AS DATE) >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+        WHERE CAST(NgayTao AS DATE) >= DATEADD(DAY, -6, CAST(DATEADD(HOUR, 7, GETUTCDATE()) AS DATE))
         GROUP BY CAST(NgayTao AS DATE)
         ORDER BY Ngay ASC";
             return DatabaseHelper.ExecuteQuery(sql);

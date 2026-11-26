@@ -72,10 +72,15 @@ namespace HuynhTramFlowers.Admin
                     litPostTitle.Text = post.TieuDe;
                     litPostContent.Text = post.NoiDung;
 
-                    if (!string.IsNullOrEmpty(post.HinhAnh))
+                    if (!string.IsNullOrWhiteSpace(post.HinhAnh))
                     {
+                        string imgPath = post.HinhAnh.Trim();
+                        if (!imgPath.StartsWith("~") && !imgPath.StartsWith("http", StringComparison.OrdinalIgnoreCase) && !imgPath.StartsWith("/"))
+                        {
+                            imgPath = "~/" + imgPath.TrimStart('/');
+                        }
                         imgPostPhoto.Visible = true;
-                        imgPostPhoto.ImageUrl = ResolveUrl("~" + post.HinhAnh);
+                        imgPostPhoto.ImageUrl = imgPath;
                     }
                     else
                     {

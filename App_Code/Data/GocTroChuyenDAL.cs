@@ -61,8 +61,8 @@ namespace HuynhTramFlowers.Data
         public int InsertPost(BaiDang p)
         {
             string sql = @"
-                INSERT INTO BaiDang_GocTroChuyen (MaNguoiDung, TieuDe, NoiDung, HinhAnh, TrangThaiDuyet)
-                VALUES (@UserId, @Title, @Content, @Img, 1);
+                INSERT INTO BaiDang_GocTroChuyen (MaNguoiDung, TieuDe, NoiDung, HinhAnh, TrangThaiDuyet, NgayTao)
+                VALUES (@UserId, @Title, @Content, @Img, 1, DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(sql,
@@ -124,8 +124,8 @@ namespace HuynhTramFlowers.Data
         public int AddComment(int postId, int userId, string content)
         {
             string sql = @"
-                INSERT INTO BinhLuan (MaBaiDang, MaNguoiDung, NoiDung)
-                VALUES (@PostId, @UserId, @Content);
+                INSERT INTO BinhLuan (MaBaiDang, MaNguoiDung, NoiDung, NgayBinhLuan)
+                VALUES (@PostId, @UserId, @Content, DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(sql,

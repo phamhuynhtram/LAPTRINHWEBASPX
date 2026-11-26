@@ -15,14 +15,28 @@ namespace HuynhTramFlowers.Account
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlNotifyModal.Visible = false;
+
             if (!IsPostBack)
             {
                 if (Request.QueryString["error"] == "unauthorized")
                 {
-                    pnlAlert.Visible = true;
-                    litAlertMsg.Text = "Trang này cần quyền quản trị viên (Admin). Vui lòng đăng nhập bằng tài khoản Admin!";
+                    ShowNotifyModal("Yêu Cầu Quyền Truy Cập", "Khu vực này chỉ dành cho Quản trị viên (Admin). Vui lòng đăng nhập bằng tài khoản quản trị!", true);
+                }
+                else if (Request.QueryString["reset"] == "success")
+                {
+                    ShowNotifyModal("Đặt Lại Mật Khẩu Thành Công", "Mật khẩu mới của bạn đã được cập nhật. Vui lòng đăng nhập lại bằng mật khẩu mới!", false);
                 }
             }
+        }
+
+        private void ShowNotifyModal(string title, string message, bool isError = true)
+        {
+            pnlNotifyModal.Visible = true;
+            litModalTitle.Text = title;
+            litAlertMsg.Text = message;
+            pnlIconSuccess.Visible = !isError;
+            pnlIconError.Visible = isError;
         }
 
         protected void btnLogin_Click(object sender, EventArgs e)
@@ -32,20 +46,17 @@ namespace HuynhTramFlowers.Account
 
             if (string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(pass))
             {
-                pnlAlert.Visible = true;
-                litAlertMsg.Text = "Vui lòng nhập đầy đủ Số điện thoại và Mật khẩu!";
+                ShowNotifyModal("Thiếu Thông Tin", "Vui lòng nhập đầy đủ Số điện thoại và Mật khẩu để tiếp tục!", true);
                 return;
             }
 
             NguoiDung user = nguoiDungDAL.Login(phone, pass);
             if (user != null)
             {
-                // Lưu session
                 Session["User"] = user;
                 Session["UserId"] = user.MaNguoiDung;
                 Session["UserRole"] = user.TenVaiTro;
 
-                // Ghi nhớ 
                 if (chkRememberMe.Checked)
                 {
                     HttpCookie cookie = new HttpCookie("HT_UserToken", user.SoDienThoai);
@@ -57,25 +68,8 @@ namespace HuynhTramFlowers.Account
             }
             else
             {
-                pnlAlert.Visible = true;
-                litAlertMsg.Text = "Số điện thoại hoặc mật khẩu không chính xác. Vui lòng thử lại!";
+                ShowNotifyModal("Đăng Nhập Không Thành Công", "Số điện thoại hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại!", true);
             }
-        }
-
-        protected void btnDemoGoogle_Click(object sender, EventArgs e)
-        {
-            // Giả lập người dùng Google để demo thuận tiện
-            string googleId = "GOOGLE_DEMO_998877";
-            string email = "huynhtram.customer@gmail.com";
-            string name = "Phạm Huỳnh Trâm (Khách Google)";
-            string avatar = "/Content/images/user-default.png";
-
-            NguoiDung user = nguoiDungDAL.LoginOrRegisterGoogle(googleId, email, name, avatar);
-            Session["User"] = user;
-            Session["UserId"] = user.MaNguoiDung;
-            Session["UserRole"] = user.TenVaiTro;
-
-            RedirectAfterLogin(user);
         }
 
         protected void btnGoogleCallback_Click(object sender, EventArgs e)
@@ -88,7 +82,6 @@ namespace HuynhTramFlowers.Account
                     string[] parts = token.Split('.');
                     if (parts.Length > 1)
                     {
-                        // Chuyển Base64Url của JWT sang Base64 chuẩn
                         string payload = parts[1].Replace('-', '+').Replace('_', '/');
                         switch (payload.Length % 4)
                         {
@@ -99,7 +92,6 @@ namespace HuynhTramFlowers.Account
                         byte[] bytes = Convert.FromBase64String(payload);
                         string json = Encoding.UTF8.GetString(bytes);
 
-                        // Đọc dữ liệu thật từ Google Token
                         JavaScriptSerializer serializer = new JavaScriptSerializer();
                         var data = serializer.Deserialize<Dictionary<string, object>>(json);
 
@@ -125,14 +117,12 @@ namespace HuynhTramFlowers.Account
                 }
                 catch (Exception ex)
                 {
-                    pnlAlert.Visible = true;
-                    litAlertMsg.Text = "Lỗi xác thực Google: " + ex.Message;
+                    ShowNotifyModal("Lỗi Xác Thực Google", ex.Message, true);
                     return;
                 }
             }
 
-            pnlAlert.Visible = true;
-            litAlertMsg.Text = "Đăng nhập Google không thành công. Vui lòng thử lại hoặc đăng nhập bằng Số điện thoại.";
+            ShowNotifyModal("Đăng Nhập Google Thất Bại", "Không thể xác thực tài khoản Google. Vui lòng thử lại!", true);
         }
 
         private void RedirectAfterLogin(NguoiDung user)
@@ -142,16 +132,13 @@ namespace HuynhTramFlowers.Account
             {
                 Response.Redirect(returnUrl);
             }
+            else if (user.TenVaiTro == "Admin")
+            {
+                Response.Redirect("~/Admin/Dashboard.aspx");
+            }
             else
             {
-                if (user.TenVaiTro == "Admin")
-                {
-                    Response.Redirect("~/Admin/Dashboard.aspx");
-                }
-                else
-                {
-                    Response.Redirect("~/Default.aspx");
-                }
+                Response.Redirect("~/Default.aspx");
             }
         }
     }

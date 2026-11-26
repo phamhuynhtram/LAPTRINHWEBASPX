@@ -18,20 +18,6 @@
             color: #2A1B14;
             font-weight: 700;
         }
-        .quick-fill-btn {
-            font-size: 11.5px;
-            padding: 4px 10px;
-            border-radius: 12px;
-            background-color: #F8F5F0;
-            border: 1px solid #D1B073;
-            color: #7A3B3B;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .quick-fill-btn:hover {
-            background-color: #7A3B3B;
-            color: #FFFFFF;
-        }
         .custom-asp-checkbox input[type="checkbox"] {
             width: 16px;
             height: 16px;
@@ -40,10 +26,153 @@
             accent-color: #872F35;
             cursor: pointer;
         }
+        /* Haute Notify Modal */
+        .haute-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(34, 21, 16, 0.42);
+            backdrop-filter: blur(2px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: hauteFadeIn 0.25s ease forwards;
+        }
+        .haute-modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%);
+            border: 1px solid #D8C092;
+            border-radius: 22px;
+            padding: 34px 28px 26px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(34, 21, 16, 0.22);
+            animation: hautePopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .haute-modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #E8DDD0;
+            background: #FFFFFF;
+            color: #6E5A52;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .haute-modal-close:hover {
+            background: #872F35;
+            color: #FFFFFF;
+            border-color: #872F35;
+        }
+        .haute-modal-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .haute-modal-icon.success {
+            background: #F9F2E7;
+            border: 1px solid #C9A961;
+            color: #7A3B3B;
+        }
+        .haute-modal-icon.error {
+            background: #FDF1F0;
+            border: 1px solid #D98A8A;
+            color: #9E2A2B;
+        }
+        .haute-modal-eyebrow {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: #9C7228;
+            margin-bottom: 6px;
+        }
+        .haute-modal-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2A1B14;
+            margin-bottom: 10px;
+        }
+        .haute-modal-divider {
+            width: 46px;
+            height: 1px;
+            background: #D1B073;
+            margin: 0 auto 14px;
+        }
+        .haute-modal-msg {
+            font-size: 14px;
+            color: #5E4D48;
+            line-height: 1.65;
+            margin-bottom: 22px;
+        }
+        .haute-modal-ok {
+            min-width: 140px;
+            padding: 10px 28px;
+            border-radius: 12px;
+            border: none;
+            background-color: #872F35;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(135, 47, 53, 0.25);
+        }
+        .haute-modal-ok:hover {
+            background-color: #6E2328;
+        }
+        @keyframes hauteFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes hautePopUp { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:Panel ID="pnlNotifyModal" runat="server" Visible="false">
+        <div id="hauteNotifyBackdrop" class="haute-modal-backdrop" onclick="if(event.target === this) closeHauteNotifyModal();">
+            <div class="haute-modal-card">
+                <button type="button" class="haute-modal-close" aria-label="Đóng" onclick="closeHauteNotifyModal()">&times;</button>
+
+                <asp:Panel ID="pnlIconSuccess" runat="server" Visible="false" CssClass="haute-modal-icon success">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </asp:Panel>
+
+                <asp:Panel ID="pnlIconError" runat="server" CssClass="haute-modal-icon error">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </asp:Panel>
+
+                <div class="haute-modal-eyebrow">HAUTE ATELIER</div>
+                <div class="haute-modal-title">
+                    <asp:Literal ID="litModalTitle" runat="server">Thông Báo</asp:Literal>
+                </div>
+                <div class="haute-modal-divider"></div>
+                <div class="haute-modal-msg">
+                    <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
+                </div>
+
+                <button type="button" class="haute-modal-ok" onclick="closeHauteNotifyModal()">ĐÃ HIỂU</button>
+            </div>
+        </div>
+    </asp:Panel>
+
     <section class="py-5" style="background-color: #FFFBF7;">
         <div class="container">
             <div class="auth-card">
@@ -55,10 +184,6 @@
                     </p>
                 </div>
 
-                <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-danger py-2 mb-3" style="font-size: 13px; border-radius: 10px;">
-                    <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
-                </asp:Panel>
-
                 <div class="mb-3">
                     <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại</label>
                     <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="Ví dụ: 0379226372"></asp:TextBox>
@@ -67,7 +192,7 @@
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <label class="form-label fw-bold" style="font-size: 13px;">Mật khẩu</label>
-                        <a href="javascript:void(0)" onclick="forgotPasswordDemo()" style="font-size: 12px; color: #872F35;">Quên mật khẩu?</a>
+                        <a href="<%= ResolveUrl("~/Account/ForgotPassword.aspx") %>" style="font-size: 12px; color: #872F35; font-weight: 600; text-decoration: none;">Quên mật khẩu?</a>
                     </div>
                     <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" placeholder="••••••••"></asp:TextBox>
                 </div>
@@ -106,7 +231,7 @@
                
                 <div class="text-center mt-4" style="font-size: 13.5px;">
                     Chưa có tài khoản? 
-                    <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" style="color: #872F35; font-weight: 600;">Đăng ký ngay</a>
+                    <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" style="color: #872F35; font-weight: 600; text-decoration: none;">Đăng ký ngay</a>
                 </div>
             </div>
         </div>
@@ -117,20 +242,18 @@
 
     <script>
 // @ts-nocheck
-        function fillAccount(phone, pass) {
-            document.getElementById('<%= txtPhone.ClientID %>').value = phone;
-            document.getElementById('<%= txtPassword.ClientID %>').value = pass;
+        function closeHauteNotifyModal() {
+            var modal = document.getElementById('hauteNotifyBackdrop');
+            if (modal) modal.style.display = 'none';
         }
-
-        function forgotPasswordDemo() {
-            showToast('Mã OTP khôi phục mật khẩu giả lập đã gửi tới số của bạn: 886921');
-        }
-
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeHauteNotifyModal();
+        });
         function handleCredentialResponse(response) {
             if (response && response.credential) {
                 document.getElementById('<%= hfGoogleToken.ClientID %>').value = response.credential;
-                document.getElementById('<%= btnGoogleCallback.ClientID %>').click();
-            }
-        }
-    </script>
+        document.getElementById('<%= btnGoogleCallback.ClientID %>').click();
+    }
+}
+</script>
 </asp:Content>
