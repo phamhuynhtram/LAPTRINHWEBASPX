@@ -32,6 +32,25 @@ namespace HuynhTramFlowers
             return Session["Cart"] as List<GioHangItem>;
         }
 
+        private decimal CalculateShippingFee(decimal subTotal, decimal rawShipFee, decimal totalSpend, out string freeShipReason)
+        {
+            freeShipReason = "";
+            if (rawShipFee <= 20000)
+            {
+                if (totalSpend >= 1000000m)
+                {
+                    freeShipReason = "Freeship hạng thành viên";
+                    return 0;
+                }
+                if (subTotal >= 800000m)
+                {
+                    freeShipReason = "Freeship đơn từ 800k";
+                    return 0;
+                }
+            }
+            return rawShipFee;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["User"] == null)
@@ -92,18 +111,18 @@ namespace HuynhTramFlowers
             }
             if (discount > subTotal) discount = subTotal;
 
-            decimal shipFee = Convert.ToDecimal(ddlArea.SelectedValue);
-            if (subTotal >= 800000 && shipFee <= 20000)
-            {
-                shipFee = 0;
-            }
+            var user = (NguoiDung)Session["User"];
+            decimal totalSpend = donHangDAL.GetTotalSpendByUserId(user.MaNguoiDung);
+            decimal rawShipFee = Convert.ToDecimal(ddlArea.SelectedValue);
+            string freeShipReason;
+            decimal shipFee = CalculateShippingFee(subTotal, rawShipFee, totalSpend, out freeShipReason);
 
             decimal total = subTotal - discount + shipFee;
             if (total < 0) total = 0;
 
             litSubTotal.Text = string.Format("{0:#,##0} đ", subTotal);
             litDiscount.Text = string.Format("{0:#,##0} đ", discount);
-            litShipFee.Text = shipFee == 0 ? "0 đ (Freeship đơn từ 800k)" : string.Format("{0:#,##0} đ", shipFee);
+            litShipFee.Text = shipFee == 0 ? "0 đ (" + freeShipReason + ")" : string.Format("{0:#,##0} đ", shipFee);
             litFinalTotal.Text = string.Format("{0:#,##0} đ", total);
         }
 
@@ -192,15 +211,11 @@ namespace HuynhTramFlowers
             if (Session["DiscountAmount"] != null) discount = (decimal)Session["DiscountAmount"];
             if (discount > subTotal) discount = subTotal;
 
+            decimal totalSpend = donHangDAL.GetTotalSpendByUserId(user.MaNguoiDung);
             decimal rawShipFee = Convert.ToDecimal(ddlArea.SelectedValue);
-            decimal shipFee = rawShipFee;
-            bool isFreeShip = false;
-
-            if (subTotal >= 800000 && rawShipFee <= 20000)
-            {
-                shipFee = 0;
-                isFreeShip = true;
-            }
+            string freeShipReason;
+            decimal shipFee = CalculateShippingFee(subTotal, rawShipFee, totalSpend, out freeShipReason);
+            bool isFreeShip = (shipFee == 0 && rawShipFee > 0);
 
             decimal total = subTotal - discount + shipFee;
             if (total < 0) total = 0;
@@ -210,7 +225,7 @@ namespace HuynhTramFlowers
             {
                 int dashIdx = areaLabel.IndexOf('-');
                 string areaName = dashIdx > 0 ? areaLabel.Substring(0, dashIdx).Trim() : areaLabel;
-                areaLabel = areaName + " - Miễn phí giao nhanh 2h";
+                areaLabel = areaName + " - " + freeShipReason;
             }
 
             string paymentMethod = rbVietQR.Checked ? "ChuyenKhoanQR" : "COD";
@@ -251,6 +266,9 @@ namespace HuynhTramFlowers
             try
             {
                 int orderId = donHangDAL.CreateOrder(order, items);
+
+                user.DiemTichLuy = donHangDAL.GetUserPoints(user.MaNguoiDung);
+                Session["User"] = user;
 
                 if (IsBuyNowMode)
                 {

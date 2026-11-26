@@ -49,6 +49,42 @@
             margin: 0;
             flex-shrink: 0;
         }
+        .voucher-apply-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .voucher-apply-input {
+            background-color: #FAF6F0;
+            border: 1px solid #DFD3C3;
+            border-radius: 10px !important;
+            font-size: 13px;
+            padding: 8px 12px;
+            color: #2A1B14;
+            text-transform: uppercase;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .voucher-apply-input:focus {
+            background-color: #FFFFFF;
+            border-color: #872F35;
+            box-shadow: 0 0 0 3px rgba(135, 47, 53, 0.08);
+        }
+        .voucher-apply-btn {
+            background-color: #F4ECE1;
+            color: #7A3B3B;
+            border: 1px solid #D8C5AE;
+            border-radius: 10px !important;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 0 16px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .voucher-apply-btn:hover {
+            background-color: #872F35;
+            border-color: #872F35;
+            color: #FFFFFF;
+        }
     </style>
 </asp:Content>
 
@@ -107,7 +143,7 @@
                                 <label class="form-label fw-bold" style="font-size: 13px;">Ngày giao hoa <span class="text-danger">*</span></label>
                                 <asp:TextBox ID="txtDeliveryDate" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
                                 <small id="nextDayNotice" class="d-none mt-1" style="color: #872F35; font-size: 12px;">
-                                    * Mẫu hoa đặt trước (Nextday Available) được giao sớm nhất từ ngày mai.
+- Mẫu hoa đặt trước (Nextday Available) được giao sớm nhất từ ngày mai.
                                 </small>
                             </div>
                             <div class="col-12 col-md-6">
@@ -170,24 +206,24 @@
 
                         <asp:Repeater ID="rptOrderItems" runat="server">
                             <ItemTemplate>
-                                <div class="d-flex align-items-center justify-content-between py-2 border-bottom" style="font-size: 13.5px;">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <img src='<%# ResolveUrl(Eval("HinhAnh").ToString()) %>' alt="Hoa" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;" />
-                                        <div>
+                                <div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom" style="font-size: 13.5px;">
+                                    <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+                                        <img src='<%# ResolveUrl(Eval("HinhAnh").ToString()) %>' alt="Hoa" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px; flex-shrink: 0;" />
+                                        <div style="min-width: 0;">
                                             <div class="fw-bold text-dark"><%# Eval("TenBoHoa") %></div>
-                                            <small class="text-muted"><%# Eval("SoLuong") %> x <%# string.Format("{0:#,##0} đ", Eval("DonGia")) %></small>
+                                            <small class="text-muted text-nowrap"><%# Eval("SoLuong") %> x <%# string.Format("{0:#,##0}&nbsp;đ", Eval("DonGia")) %></small>
                                         </div>
                                     </div>
-                                    <span class="fw-bold"><%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %></span>
+                                    <span class="fw-bold text-nowrap flex-shrink-0 text-end"><%# string.Format("{0:#,##0}&nbsp;đ", Eval("ThanhTien")) %></span>
                                 </div>
                             </ItemTemplate>
                         </asp:Repeater>
 
                         <div class="pt-3 pb-2 border-bottom" style="border-color: #EAE0D5 !important;">
                             <label class="form-label fw-bold mb-1" style="font-size: 13px; color: #2A1B14;">Mã ưu đãi / Voucher</label>
-                            <div class="input-group input-group-sm">
-                                <asp:TextBox ID="txtCheckoutVoucher" runat="server" CssClass="form-control" placeholder="Nhập mã (TRIAN, CHAOBAN...)" style="text-transform: uppercase; border-radius: 10px 0 0 10px;"></asp:TextBox>
-                                <asp:Button ID="btnApplyCheckoutVoucher" runat="server" Text="Áp dụng" CssClass="btn btn-dark" style="background-color: #2A1B14; border-radius: 0 10px 10px 0;" OnClick="btnApplyCheckoutVoucher_Click" CausesValidation="false" />
+                            <div class="voucher-apply-wrap">
+                                <asp:TextBox ID="txtCheckoutVoucher" runat="server" CssClass="form-control voucher-apply-input" placeholder="Nhập mã (TRIAN, CHAOBAN...)"></asp:TextBox>
+                                <asp:Button ID="btnApplyCheckoutVoucher" runat="server" Text="Áp dụng" CssClass="btn voucher-apply-btn" OnClick="btnApplyCheckoutVoucher_Click" CausesValidation="false" />
                             </div>
                             <asp:Label ID="lblCheckoutVoucherMsg" runat="server" CssClass="small mt-1 d-block"></asp:Label>
                         </div>
@@ -195,22 +231,22 @@
                         <div class="pt-3">
                             <div class="d-flex justify-content-between mb-2" style="font-size: 13.5px;">
                                 <span class="text-muted">Tiền hàng:</span>
-                                <span class="fw-bold"><asp:Literal ID="litSubTotal" runat="server">0 đ</asp:Literal></span>
+                                <span class="fw-bold text-nowrap"><asp:Literal ID="litSubTotal" runat="server">0 đ</asp:Literal></span>
                             </div>
                             <div class="d-flex justify-content-between mb-2" style="font-size: 13.5px;">
                                 <span class="text-muted">Giảm giá voucher:</span>
-                                <span class="text-success fw-bold">-<asp:Literal ID="litDiscount" runat="server">0 đ</asp:Literal></span>
+                                <span class="text-success fw-bold text-nowrap">-<asp:Literal ID="litDiscount" runat="server">0 đ</asp:Literal></span>
                             </div>
                             <div class="d-flex justify-content-between mb-2" style="font-size: 13.5px;">
                                 <span class="text-muted">Phí giao hoa:</span>
-                                <span class="fw-bold"><asp:Literal ID="litShipFee" runat="server">20,000 đ</asp:Literal></span>
+                                <span class="fw-bold text-nowrap"><asp:Literal ID="litShipFee" runat="server">20,000 đ</asp:Literal></span>
                             </div>
 
                             <hr style="border-color: #EAE0D5;" />
 
                             <div class="d-flex justify-content-between align-items-baseline mb-4">
                                 <span class="fw-bold">TỔNG THANH TOÁN:</span>
-                                <span class="serif-title fw-bold fs-4" style="color: #872F35;">
+                                <span class="serif-title fw-bold fs-4 text-nowrap" style="color: #872F35;">
                                     <asp:Literal ID="litFinalTotal" runat="server">0 đ</asp:Literal>
                                 </span>
                             </div>

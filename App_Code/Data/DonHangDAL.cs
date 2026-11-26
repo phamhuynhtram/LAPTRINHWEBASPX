@@ -50,7 +50,6 @@ namespace HuynhTramFlowers.Data
 
                     int orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
 
-                    // Chèn chi tiết
                     foreach (var item in items)
                     {
                         string sqlItem = @"
@@ -69,7 +68,6 @@ namespace HuynhTramFlowers.Data
                         cmdItem.ExecuteNonQuery();
                     }
 
-                    // Tăng số lần dùng voucher nếu có
                     if (o.MaGiamGia.HasValue)
                     {
                         var cmdVoucher = new SqlCommand("UPDATE MaGiamGia SET DaDung = DaDung + 1 WHERE MaGiamGia = @VoucherId", conn, trans);
@@ -77,8 +75,26 @@ namespace HuynhTramFlowers.Data
                         cmdVoucher.ExecuteNonQuery();
                     }
 
-                    // Tích lũy điểm (10.000đ = 1 điểm)
-                    int points = (int)(o.TongThanhToan / 10000);
+                    var cmdSpend = new SqlCommand(@"
+                        SELECT ISNULL(SUM(TongThanhToan), 0)
+                        FROM DonHang
+                        WHERE MaNguoiDung = @UserId
+                          AND MaDonHang <> @OrderId
+                          AND TrangThaiDonHang <> N'DA_HUY'", conn, trans);
+                    cmdSpend.Parameters.AddWithValue("@UserId", o.MaNguoiDung);
+                    cmdSpend.Parameters.AddWithValue("@OrderId", orderId);
+                    decimal totalSpend = Convert.ToDecimal(cmdSpend.ExecuteScalar());
+
+                    decimal rate = 0.01m;
+                    if (totalSpend > 8000000m)
+                        rate = 0.08m;
+                    else if (totalSpend >= 3000000m)
+                        rate = 0.05m;
+                    else if (totalSpend >= 1000000m)
+                        rate = 0.03m;
+
+                    decimal rewardValue = o.TongThanhToan * rate;
+                    int points = (int)Math.Floor(rewardValue / 1000m);
                     if (points > 0)
                     {
                         var cmdPoints = new SqlCommand("UPDATE NguoiDung SET DiemTichLuy = DiemTichLuy + @Points WHERE MaNguoiDung = @UserId", conn, trans);
@@ -98,6 +114,27 @@ namespace HuynhTramFlowers.Data
                     throw;
                 }
             }
+        }
+
+        public decimal GetTotalSpendByUserId(int userId)
+        {
+            string sql = @"
+                SELECT ISNULL(SUM(TongThanhToan), 0)
+                FROM DonHang
+                WHERE MaNguoiDung = @UserId
+                  AND TrangThaiDonHang <> N'DA_HUY'";
+
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@UserId", userId));
+            if (dt.Rows.Count == 0) return 0;
+            return Convert.ToDecimal(dt.Rows[0][0]);
+        }
+
+        public int GetUserPoints(int userId)
+        {
+            string sql = "SELECT ISNULL(DiemTichLuy, 0) FROM NguoiDung WHERE MaNguoiDung = @UserId";
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@UserId", userId));
+            if (dt.Rows.Count == 0) return 0;
+            return Convert.ToInt32(dt.Rows[0][0]);
         }
 
         public DonHang GetById(int id)

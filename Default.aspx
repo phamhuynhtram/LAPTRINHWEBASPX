@@ -79,7 +79,7 @@
                                 <img src="<%= ResolveUrl("~/Content/images/banner.png") %>" alt="HAUTE Workshop 1" />
                             </div>
                             <div class="carousel-item h-100">
-                                <img src="<%= ResolveUrl("~/Content/images/banner2.png") %>" alt="HAUTE Workshop 2" />
+                                <img src="<%= ResolveUrl("~/Content/images/panner2.png") %>" alt="HAUTE Workshop 2" />
                             </div>
                         </div>
                         <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
