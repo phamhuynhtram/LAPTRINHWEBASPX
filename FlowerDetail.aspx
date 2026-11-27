@@ -87,6 +87,50 @@
             color: #3D312C;
             line-height: 1.75;
         }
+        .purchase-actions-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .purchase-qty-box {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #DEE2E6;
+            border-radius: 12px;
+            padding: 4px;
+            background-color: #FFFFFF;
+            flex-shrink: 0;
+        }
+        .purchase-btn-cart,
+        .purchase-btn-buy {
+            border-radius: 12px !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+            padding: 10px 18px !important;
+        }
+        @media (max-width: 575.98px) {
+            .gallery-main-img {
+                height: 340px;
+                border-radius: 18px;
+            }
+            .gallery-thumb {
+                width: 64px;
+                height: 64px;
+            }
+            .purchase-actions-wrap {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .purchase-btn-cart {
+                flex: 1 1 auto;
+            }
+            .purchase-btn-buy {
+                flex: 0 0 100%;
+                width: 100%;
+                padding: 12px 18px !important;
+            }
+        }
     </style>
 </asp:Content>
 
@@ -143,14 +187,14 @@
                         <%= CurrentBoHoa.TenBoHoa %>
                     </h1>
 
-                    <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 mb-3">
                         <div style="color: #C9A961; font-size: 16px;">★★★★★</div>
                         <span style="font-size: 13px; color: #6E5A52;">5.0 (48 đánh giá hài lòng)</span>
                         <span style="color: #D1B073;">•</span>
                         <span style="font-size: 13px; color: #6E5A52;">Đã bán: <strong><%= CurrentBoHoa.SoLuotBan %></strong> bó</span>
                     </div>
 
-                    <div class="p-3 rounded-3 mb-4 d-flex align-items-baseline gap-3" style="background-color: #F8F5F0; border: 1px solid #EDE5DD;">
+                    <div class="p-3 rounded-3 mb-4 d-flex flex-wrap align-items-baseline gap-2 gap-sm-3" style="background-color: #F8F5F0; border: 1px solid #EDE5DD;">
                         <span class="serif-title" style="font-size: 2.2rem; color: #872F35; font-weight: 700;">
                             <%= string.Format("{0:#,##0} đ", CurrentBoHoa.GiaHienTai) %>
                         </span>
@@ -225,29 +269,29 @@
                         <asp:TextBox ID="txtCardMessage" runat="server" TextMode="MultiLine" Rows="2" CssClass="form-control" placeholder="Nhập lời chúc yêu thương của bạn tại đây..."></asp:TextBox>
                     </div>
 
-                    <div class="d-flex align-items-center gap-3 mt-4">
-                        <div class="d-flex align-items-center border rounded-3 p-1" style="background-color: #FFFFFF;">
+                    <div class="purchase-actions-wrap">
+                        <div class="purchase-qty-box">
                             <button type="button" class="btn btn-sm" onclick="changeQty(-1)">-</button>
-                            <asp:TextBox ID="txtQuantity" runat="server" Text="1" CssClass="form-control form-control-sm text-center border-0 fw-bold" style="width: 45px;"></asp:TextBox>
+                            <asp:TextBox ID="txtQuantity" runat="server" Text="1" CssClass="form-control form-control-sm text-center border-0 fw-bold" style="width: 42px;"></asp:TextBox>
                             <button type="button" class="btn btn-sm" onclick="changeQty(1)">+</button>
                         </div>
 
-                        <asp:LinkButton ID="btnAddToCart" runat="server" CssClass="btn btn-outline-dark px-4 py-2 flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none" style="border-radius: 12px; font-weight: 600; border-color: #872F35; color: #872F35;" OnClientClick="markNextDayOrder();" OnClick="btnAddToCart_Click">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <asp:LinkButton ID="btnAddToCart" runat="server" CssClass="btn btn-outline-dark flex-grow-1 d-inline-flex align-items-center justify-content-center gap-2 text-decoration-none purchase-btn-cart" style="border-color: #872F35; color: #872F35;" OnClientClick="markNextDayOrder();" OnClick="btnAddToCart_Click">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" style="flex-shrink: 0;">
                                 <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
                             </svg>
                             <span>Thêm Vào Giỏ</span>
                         </asp:LinkButton>
 
-                        <asp:Button ID="btnBuyNow" runat="server" Text="ĐẶT HOA NGAY" CssClass="btn btn-dark px-4 py-2 flex-grow-1" style="border-radius: 12px; font-weight: 600; background-color: #872F35; border: none;" OnClientClick="markNextDayOrder();" OnClick="btnBuyNow_Click" />
+                        <asp:Button ID="btnBuyNow" runat="server" Text="ĐẶT HOA NGAY" CssClass="btn btn-dark flex-grow-1 purchase-btn-buy" style="background-color: #872F35; border: none;" OnClientClick="markNextDayOrder();" OnClick="btnBuyNow_Click" />
                     </div>
 
                     <div class="mt-4 pt-3 border-top" style="font-size: 13px; color: #6E5A52;">
                         <div class="row gy-2">
-                            <div class="col-6">✓ Hoa tươi tuyển chọn cắt cành mỗi sáng</div>
-                            <div class="col-6">✓ Chụp ảnh hoa thực tế trước khi giao</div>
-                            <div class="col-6">✓ Tặng kèm thiệp nến &amp; gói dưỡng hoa</div>
-                            <div class="col-6">✓ Giao hỏa tốc 2 giờ nội ô Cao Lãnh</div>
+                            <div class="col-12 col-sm-6">✓ Hoa tươi tuyển chọn cắt cành mỗi sáng</div>
+                            <div class="col-12 col-sm-6">✓ Chụp ảnh hoa thực tế trước khi giao</div>
+                            <div class="col-12 col-sm-6">✓ Tặng kèm thiệp nến &amp; gói dưỡng hoa</div>
+                            <div class="col-12 col-sm-6">✓ Giao hỏa tốc 2 giờ nội ô Cao Lãnh</div>
                         </div>
                     </div>
                 </div>

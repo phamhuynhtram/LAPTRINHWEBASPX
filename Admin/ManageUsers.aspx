@@ -220,7 +220,8 @@
                 <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control"></asp:TextBox>
             </div>
             <div class="col-12 col-md-4">
-                <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại (Tên đăng nhập) *</label>
+                <%-- Đã bỏ chữ (Tên đăng nhập) --%>
+                <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại *</label>
                 <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control"></asp:TextBox>
             </div>
             <div class="col-12 col-md-4">

@@ -25,7 +25,69 @@
             border-bottom: none;
         }
 
-        /* Thanh tiến trình 4 bước Luxury */
+        .haute-order-alert {
+            background: linear-gradient(180deg, #FFFDF9 0%, #FAF3E8 100%);
+            border: 1px solid #C9A961;
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 24px rgba(42, 27, 20, 0.06);
+            color: #2A1B14;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .haute-order-alert-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .haute-order-alert-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #F9F2E7;
+            border: 1px solid #C9A961;
+            color: #872F35;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .haute-order-alert-icon .icon-error {
+            display: none;
+        }
+        .haute-msg-error .haute-order-alert {
+            background: linear-gradient(180deg, #FFFDFB 0%, #FDF1F0 100%);
+            border-color: #D98A8A;
+            color: #7A1F20;
+        }
+        .haute-msg-error .haute-order-alert-icon {
+            background-color: #FDF1F0;
+            border-color: #D98A8A;
+            color: #9E2A2B;
+        }
+        .haute-msg-error .haute-order-alert-icon .icon-success {
+            display: none;
+        }
+        .haute-msg-error .haute-order-alert-icon .icon-error {
+            display: block;
+        }
+        .haute-order-alert-close {
+            border: none;
+            background: transparent;
+            color: #7A6A63;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .haute-order-alert-close:hover {
+            color: #872F35;
+        }
+
         .order-tracker-box {
             background-color: #FAF6F0;
             border: 1px solid #EAE0D5;
@@ -75,7 +137,6 @@
             font-weight: 500;
             color: #9A8D84;
         }
-        /* Bước đã hoàn thành */
         .tracker-step.completed .tracker-circle {
             background-color: #872F35;
             color: #FFFFFF;
@@ -84,7 +145,6 @@
             color: #5E4D48;
             font-weight: 600;
         }
-        /* Bước đang ở hiện tại */
         .tracker-step.current .tracker-circle {
             background-color: #872F35;
             color: #FFFFFF;
@@ -110,14 +170,26 @@
                 </a>
             </div>
 
-            <asp:Panel ID="pnlOrderAlert" runat="server" Visible="false" CssClass="alert alert-success py-2 mb-4" style="border-radius: 12px;">
-                <asp:Literal ID="litOrderAlert" runat="server"></asp:Literal>
+            <asp:Panel ID="pnlOrderAlert" runat="server" Visible="false">
+                <div id="hauteOrderAlert" class="haute-order-alert">
+                    <div class="haute-order-alert-left">
+                        <span class="haute-order-alert-icon">
+                            <svg class="icon-success" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                        </span>
+                        <span><asp:Literal ID="litOrderAlert" runat="server"></asp:Literal></span>
+                    </div>
+                    <button type="button" class="haute-order-alert-close" aria-label="Đóng" onclick="document.getElementById('hauteOrderAlert').style.display='none';">&times;</button>
+                </div>
             </asp:Panel>
 
             <asp:Repeater ID="rptOrders" runat="server" OnItemCommand="rptOrders_ItemCommand">
                 <ItemTemplate>
                     <div class="order-card">
-                        <!-- Header đơn hàng (Bấm vào để xem tiến trình) -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 border-bottom mb-3 order-card-clickable"
                             style="border-color: #EFE7DE !important;"
                             onclick="toggleOrderTracker('tracker_<%# Eval("MaDonHang") %>')">
@@ -142,12 +214,10 @@
                             </div>
                         </div>
 
-                        <!-- Khung theo dõi 4 bước (Mở sẵn cho đơn đầu tiên, bấm vào đơn khác sẽ mở ra) -->
                         <div id='tracker_<%# Eval("MaDonHang") %>' class="order-tracker-box" style='<%# Container.ItemIndex == 0 ? "display: block;" : "display: none;" %>'>
                             <%# RenderOrderTrackerHtml(Eval("TenTrangThaiTiengViet")) %>
                         </div>
 
-                        <!-- Danh sách hoa trong đơn -->
                         <div class="mb-3 order-card-clickable" onclick="toggleOrderTracker('tracker_<%# Eval("MaDonHang") %>')">
                             <asp:Repeater ID="rptItems" runat="server" DataSource='<%# Eval("ChiTiet") %>'>
                                 <ItemTemplate>

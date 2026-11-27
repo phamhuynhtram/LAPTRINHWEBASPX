@@ -12,6 +12,10 @@
     <link rel="icon" type="image/png" href="~/Content/images/logo.png?v=2" runat="server" />
 
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
         .main-header {
             position: sticky;
             top: 0;
@@ -157,10 +161,48 @@
         }
 
         @media (max-width: 991.98px) {
-            .main-header.scrolled > .navbar {
-                transform: none;
-            }
+        .main-header.scrolled > .navbar {
+            transform: none;
         }
+        .main-header .navbar-collapse {
+            padding: 12px 4px 16px;
+        }
+        .main-header .nav-link-custom::after {
+            left: 8px;
+            transform: none;
+        }
+        .main-header .nav-link-custom:hover::after,
+        .main-header .nav-link-custom.active::after {
+            width: 36px;
+        }
+        .main-header .header-actions-wrap {
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            margin-top: 10px;
+            padding-top: 12px;
+            border-top: 1px dashed #E8DDD0;
+        }
+        .main-header .header-search,
+        .main-header .header-search:focus-within {
+            width: 100% !important;
+            min-width: 0 !important;
+            flex: 0 0 100%;
+            margin-bottom: 4px;
+        }
+        .top-ticker .container {
+            white-space: normal !important;
+            justify-content: center !important;
+            text-align: center;
+            line-height: 1.4;
+            padding-top: 2px;
+            padding-bottom: 2px;
+        }
+        .top-ticker .ticker-item {
+            font-size: 10.5px;
+            justify-content: center;
+        }
+    }
 
         @media (max-width: 1399.98px) {
             .main-header .nav-link-custom {
@@ -254,7 +296,7 @@
                                         style="width: 32px; height: 32px; background-color: #2A1B14; color: #C9A961; border: 1.5px solid #C9A961; font-size: 13px; font-weight: 700; flex-shrink: 0;">
                                         <asp:Literal ID="litAvatarInitial" runat="server">U</asp:Literal>
                                     </asp:Panel>
-                                    <span class="d-none d-md-inline text-nowrap" style="font-size: 12.5px; font-weight: 600; color: #2A1B14; max-width: 155px; overflow: hidden; text-overflow: ellipsis;">
+                                    <span class="d-inline text-nowrap" style="font-size: 12.5px; font-weight: 600; color: #2A1B14; max-width: 155px; overflow: hidden; text-overflow: ellipsis;">
                                         <asp:Literal ID="litUserName" runat="server"></asp:Literal>
                                     </span>
                                 </a>

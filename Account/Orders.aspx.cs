@@ -52,7 +52,7 @@ namespace HuynhTramFlowers.Account
                 donHangDAL.UpdateStatus(orderId, "DA_HUY");
 
                 pnlOrderAlert.Visible = true;
-                pnlOrderAlert.CssClass = "alert alert-success py-2 mb-4";
+                pnlOrderAlert.CssClass = "";
                 litOrderAlert.Text = "Đã hủy đơn hàng thành công.";
                 LoadOrders();
             }

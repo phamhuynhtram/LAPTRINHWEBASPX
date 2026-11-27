@@ -102,7 +102,7 @@ namespace HuynhTramFlowers.Admin
                     hfUserId.Value = u.MaNguoiDung.ToString();
                     txtFullName.Text = u.HoTen;
                     txtPhone.Text = u.SoDienThoai;
-                    txtPhone.Enabled = false;
+                    txtPhone.Enabled = true; // Mở khóa cho phép chỉnh sửa / thêm số điện thoại
                     txtEmail.Text = u.Email;
                     txtAddress.Text = u.DiaChi;
                     txtPoints.Text = u.DiemTichLuy.ToString();
@@ -191,6 +191,7 @@ namespace HuynhTramFlowers.Admin
                 {
                     MaNguoiDung = id,
                     HoTen = fullName,
+                    SoDienThoai = phone, 
                     Email = txtEmail.Text.Trim(),
                     DiaChi = txtAddress.Text.Trim(),
                     DiemTichLuy = points,
@@ -198,7 +199,14 @@ namespace HuynhTramFlowers.Admin
                     TrangThai = ddlStatus.SelectedValue
                 };
 
-                nguoiDungDAL.AdminUpdateUser(editUser, password);
+               
+                bool isUpdated = nguoiDungDAL.AdminUpdateUser(editUser, password);
+                if (!isUpdated)
+                {
+                    ShowNotifyModal("Số Điện Thoại Đã Tồn Tại", "Số điện thoại này đã được sử dụng cho một tài khoản khác.", true);
+                    return;
+                }
+
                 ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật thông tin và phân quyền người dùng #" + id + " thành công.");
             }
 

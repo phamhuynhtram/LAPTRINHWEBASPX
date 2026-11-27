@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
@@ -22,6 +23,13 @@ namespace HuynhTramFlowers.Account
             {
                 LoadUserInfo();
             }
+        }
+
+        private void ShowMessage(string message, bool isError = false)
+        {
+            pnlMsg.Visible = true;
+            pnlMsg.CssClass = isError ? "haute-msg-error" : "";
+            litMsg.Text = message;
         }
 
         private void LoadUserInfo()
@@ -100,17 +108,65 @@ namespace HuynhTramFlowers.Account
         protected void btnSaveProfile_Click(object sender, EventArgs e)
         {
             var user = (NguoiDung)Session["User"];
-            user.HoTen = txtName.Text.Trim();
-            user.Email = txtEmail.Text.Trim();
-            user.DiaChi = txtAddress.Text.Trim();
+            string newName = txtName.Text.Trim();
+            string newPhone = txtPhone.Text.Trim();
+            string newEmail = txtEmail.Text.Trim();
+            string newAddress = txtAddress.Text.Trim();
 
-            if (nguoiDungDAL.UpdateProfile(user))
+            if (string.IsNullOrEmpty(newName))
             {
-                Session["User"] = user;
-                pnlMsg.Visible = true;
-                pnlMsg.CssClass = "alert alert-success py-2 mb-3";
-                litMsg.Text = "Cập nhật thông tin cá nhân thành công!";
-                LoadUserInfo();
+                ShowMessage("Vui lòng nhập họ và tên!", true);
+                return;
+            }
+
+            bool isGoogleTempPhone = !string.IsNullOrEmpty(user.SoDienThoai) && user.SoDienThoai.StartsWith("GG_");
+
+            if (!string.IsNullOrEmpty(newPhone))
+            {
+                if (!Regex.IsMatch(newPhone, @"^0\d{9,10}$"))
+                {
+                    ShowMessage("Số điện thoại không hợp lệ (phải bắt đầu bằng số 0 và gồm 10–11 chữ số)!", true);
+                    return;
+                }
+                user.SoDienThoai = newPhone;
+            }
+            else
+            {
+                if (!isGoogleTempPhone)
+                {
+                    ShowMessage("Số điện thoại không được để trống!", true);
+                    return;
+                }
+            }
+
+            user.HoTen = newName;
+            user.Email = newEmail;
+            user.DiaChi = newAddress;
+
+            try
+            {
+                if (nguoiDungDAL.UpdateProfile(user))
+                {
+                    Session["User"] = user;
+                    ShowMessage("Cập nhật thông tin cá nhân thành công!", false);
+                    LoadUserInfo();
+                }
+                else
+                {
+                    ShowMessage("Không thể cập nhật thông tin. Vui lòng thử lại!", true);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ex.Message.IndexOf("UNIQUE", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    ex.Message.IndexOf("duplicate", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    ShowMessage("Số điện thoại hoặc Email này đã được sử dụng cho tài khoản khác!", true);
+                }
+                else
+                {
+                    ShowMessage("Lỗi cập nhật: " + ex.Message, true);
+                }
             }
         }
 
@@ -123,31 +179,23 @@ namespace HuynhTramFlowers.Account
 
             if (string.IsNullOrEmpty(oldPass) || string.IsNullOrEmpty(newPass))
             {
-                pnlMsg.Visible = true;
-                pnlMsg.CssClass = "alert alert-danger py-2 mb-3";
-                litMsg.Text = "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới!";
+                ShowMessage("Vui lòng nhập mật khẩu hiện tại và mật khẩu mới!", true);
                 return;
             }
 
             if (newPass != confirm)
             {
-                pnlMsg.Visible = true;
-                pnlMsg.CssClass = "alert alert-danger py-2 mb-3";
-                litMsg.Text = "Mật khẩu xác nhận không trùng khớp!";
+                ShowMessage("Mật khẩu xác nhận không trùng khớp!", true);
                 return;
             }
 
             if (nguoiDungDAL.ChangePassword(user.MaNguoiDung, oldPass, newPass))
             {
-                pnlMsg.Visible = true;
-                pnlMsg.CssClass = "alert alert-success py-2 mb-3";
-                litMsg.Text = "Đổi mật khẩu thành công!";
+                ShowMessage("Đổi mật khẩu thành công!", false);
             }
             else
             {
-                pnlMsg.Visible = true;
-                pnlMsg.CssClass = "alert alert-danger py-2 mb-3";
-                litMsg.Text = "Mật khẩu hiện tại không chính xác!";
+                ShowMessage("Mật khẩu hiện tại không chính xác!", true);
             }
         }
     }

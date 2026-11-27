@@ -41,16 +41,16 @@ namespace HuynhTramFlowers.Account
 
         protected void btnLogin_Click(object sender, EventArgs e)
         {
-            string phone = txtPhone.Text.Trim();
+            string loginInput = txtPhone.Text.Trim();
             string pass = txtPassword.Text;
 
-            if (string.IsNullOrEmpty(phone) || string.IsNullOrEmpty(pass))
+            if (string.IsNullOrEmpty(loginInput) || string.IsNullOrEmpty(pass))
             {
-                ShowNotifyModal("Thiếu Thông Tin", "Vui lòng nhập đầy đủ Số điện thoại và Mật khẩu để tiếp tục!", true);
+                ShowNotifyModal("Thiếu Thông Tin", "Vui lòng nhập đầy đủ Số điện thoại (hoặc Email) và Mật khẩu để tiếp tục!", true);
                 return;
             }
 
-            NguoiDung user = nguoiDungDAL.Login(phone, pass);
+            NguoiDung user = nguoiDungDAL.Login(loginInput, pass);
             if (user != null)
             {
                 Session["User"] = user;
@@ -59,7 +59,8 @@ namespace HuynhTramFlowers.Account
 
                 if (chkRememberMe.Checked)
                 {
-                    HttpCookie cookie = new HttpCookie("HT_UserToken", user.SoDienThoai);
+                    string tokenValue = !string.IsNullOrEmpty(user.SoDienThoai) ? user.SoDienThoai : user.Email;
+                    HttpCookie cookie = new HttpCookie("HT_UserToken", tokenValue);
                     cookie.Expires = DateTime.Now.AddDays(30);
                     Response.Cookies.Add(cookie);
                 }
@@ -68,7 +69,7 @@ namespace HuynhTramFlowers.Account
             }
             else
             {
-                ShowNotifyModal("Đăng Nhập Không Thành Công", "Số điện thoại hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại!", true);
+                ShowNotifyModal("Đăng Nhập Không Thành Công", "Số điện thoại, email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại!", true);
             }
         }
 

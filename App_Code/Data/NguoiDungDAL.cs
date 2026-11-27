@@ -11,24 +11,25 @@ namespace HuynhTramFlowers.Data
 {
     public class NguoiDungDAL
     {
-        public NguoiDung Login(string soDienThoai, string matKhau)
+        public NguoiDung Login(string loginInput, string matKhau)
         {
             string sql = @"
                 SELECT nd.*, vt.TenVaiTro 
                 FROM NguoiDung nd
                 INNER JOIN VaiTro vt ON nd.MaVaiTro = vt.MaVaiTro
-                WHERE nd.SoDienThoai = @SoDienThoai AND nd.TrangThai = N'HoatDong'";
+                WHERE (nd.SoDienThoai = @Input OR nd.Email = @Input) 
+                  AND nd.TrangThai = N'HoatDong'";
 
-            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@SoDienThoai", soDienThoai.Trim()));
-            if (dt.Rows.Count == 0) return null;
-
-            DataRow r = dt.Rows[0];
-            string salt = r["Salt"].ToString();
-            string storedHash = r["MatKhauHash"].ToString();
-
-            if (DatabaseHelper.VerifyPassword(matKhau, salt, storedHash))
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@Input", loginInput.Trim()));
+            foreach (DataRow r in dt.Rows)
             {
-                return MapRowToUser(r);
+                string salt = r["Salt"].ToString();
+                string storedHash = r["MatKhauHash"].ToString();
+
+                if (DatabaseHelper.VerifyPassword(matKhau, salt, storedHash))
+                {
+                    return MapRowToUser(r);
+                }
             }
             return null;
         }
@@ -58,18 +59,16 @@ namespace HuynhTramFlowers.Data
             }
 
             string salt = DatabaseHelper.GenerateSalt();
-            string dummyHash = DatabaseHelper.HashPassword(Guid.NewGuid().ToString(), salt);
-            string autoPhone = "GG_" + (googleId.Length > 10 ? googleId.Substring(0, 10) : googleId);
+            string defaultHash = DatabaseHelper.HashPassword("Khach@123", salt);
 
             string insertSql = @"
                 INSERT INTO NguoiDung (HoTen, SoDienThoai, MatKhauHash, Salt, Email, GoogleId, AnhDaiDien, MaVaiTro, TrangThai, NgayTao)
-                VALUES (@HoTen, @Phone, @Hash, @Salt, @Email, @GoogleId, @Avatar, 3, N'HoatDong', DATEADD(HOUR, 7, GETUTCDATE()));
+                VALUES (@HoTen, NULL, @Hash, @Salt, @Email, @GoogleId, @Avatar, 3, N'HoatDong', DATEADD(HOUR, 7, GETUTCDATE()));
                 SELECT SCOPE_IDENTITY();";
 
             object newId = DatabaseHelper.ExecuteScalar(insertSql,
                 new SqlParameter("@HoTen", hoTen ?? "Khách hàng Google"),
-                new SqlParameter("@Phone", autoPhone),
-                new SqlParameter("@Hash", dummyHash),
+                new SqlParameter("@Hash", defaultHash),
                 new SqlParameter("@Salt", salt),
                 new SqlParameter("@Email", (object)email ?? DBNull.Value),
                 new SqlParameter("@GoogleId", googleId),
@@ -201,11 +200,28 @@ namespace HuynhTramFlowers.Data
                 }
             }
         }
+
         public bool UpdateProfile(NguoiDung u)
         {
+            string cleanPhone = (u.SoDienThoai ?? "").Trim();
+
+            if (!string.IsNullOrEmpty(cleanPhone))
+            {
+                string checkSql = "SELECT COUNT(*) FROM NguoiDung WHERE SoDienThoai = @Phone AND MaNguoiDung <> @Id";
+                int exists = Convert.ToInt32(DatabaseHelper.ExecuteScalar(checkSql,
+                    new SqlParameter("@Phone", cleanPhone),
+                    new SqlParameter("@Id", u.MaNguoiDung)));
+
+                if (exists > 0)
+                {
+                    throw new Exception("Số điện thoại này đã được sử dụng cho tài khoản khác!");
+                }
+            }
+
             string sql = @"
                 UPDATE NguoiDung SET
                     HoTen = @HoTen,
+                    SoDienThoai = @Phone,
                     Email = @Email,
                     DiaChi = @DiaChi
                 WHERE MaNguoiDung = @Id";
@@ -213,16 +229,25 @@ namespace HuynhTramFlowers.Data
             return DatabaseHelper.ExecuteNonQuery(sql,
                 new SqlParameter("@Id", u.MaNguoiDung),
                 new SqlParameter("@HoTen", u.HoTen),
-                new SqlParameter("@Email", (object)u.Email ?? DBNull.Value),
-                new SqlParameter("@DiaChi", (object)u.DiaChi ?? DBNull.Value)
+                new SqlParameter("@Phone", string.IsNullOrEmpty(cleanPhone) ? (object)DBNull.Value : cleanPhone),
+                new SqlParameter("@Email", string.IsNullOrWhiteSpace(u.Email) ? (object)DBNull.Value : u.Email.Trim()),
+                new SqlParameter("@DiaChi", string.IsNullOrWhiteSpace(u.DiaChi) ? (object)DBNull.Value : u.DiaChi.Trim())
             ) > 0;
         }
 
         public bool AdminUpdateUser(NguoiDung u, string newPassword)
         {
+            string checkSql = "SELECT COUNT(*) FROM NguoiDung WHERE SoDienThoai = @Phone AND MaNguoiDung <> @Id";
+            int exists = Convert.ToInt32(DatabaseHelper.ExecuteScalar(checkSql,
+                new SqlParameter("@Phone", u.SoDienThoai.Trim()),
+                new SqlParameter("@Id", u.MaNguoiDung)));
+
+            if (exists > 0) return false;
+
             string sql = @"
                 UPDATE NguoiDung SET
                     HoTen = @HoTen,
+                    SoDienThoai = @Phone,
                     Email = @Email,
                     DiaChi = @DiaChi,
                     MaVaiTro = @MaVaiTro,
@@ -233,6 +258,7 @@ namespace HuynhTramFlowers.Data
             bool updated = DatabaseHelper.ExecuteNonQuery(sql,
                 new SqlParameter("@Id", u.MaNguoiDung),
                 new SqlParameter("@HoTen", u.HoTen),
+                new SqlParameter("@Phone", u.SoDienThoai.Trim()),
                 new SqlParameter("@Email", (object)u.Email ?? DBNull.Value),
                 new SqlParameter("@DiaChi", (object)u.DiaChi ?? DBNull.Value),
                 new SqlParameter("@MaVaiTro", u.MaVaiTro),
@@ -310,11 +336,17 @@ namespace HuynhTramFlowers.Data
 
         private NguoiDung MapRowToUser(DataRow r)
         {
+            string phone = r["SoDienThoai"] != DBNull.Value ? r["SoDienThoai"].ToString() : "";
+            if (phone.StartsWith("GG_"))
+            {
+                phone = "";
+            }
+
             return new NguoiDung
             {
                 MaNguoiDung = Convert.ToInt32(r["MaNguoiDung"]),
                 HoTen = r["HoTen"].ToString(),
-                SoDienThoai = r["SoDienThoai"].ToString(),
+                SoDienThoai = phone,
                 MatKhauHash = r["MatKhauHash"].ToString(),
                 Salt = r["Salt"].ToString(),
                 Email = r["Email"] != DBNull.Value ? r["Email"].ToString() : "",

@@ -17,6 +17,81 @@
             overflow: hidden;
             border: 1px solid #C9A961;
         }
+        .haute-profile-alert {
+            background: linear-gradient(180deg, #FFFDF9 0%, #FAF3E8 100%);
+            border: 1px solid #C9A961;
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 24px rgba(42, 27, 20, 0.06);
+            color: #2A1B14;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .haute-profile-alert-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .haute-profile-alert-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #F9F2E7;
+            border: 1px solid #C9A961;
+            color: #872F35;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .haute-profile-alert-icon .icon-error {
+            display: none;
+        }
+        .haute-msg-error .haute-profile-alert {
+            background: linear-gradient(180deg, #FFFDFB 0%, #FDF1F0 100%);
+            border-color: #D98A8A;
+            color: #7A1F20;
+        }
+        .haute-msg-error .haute-profile-alert-icon {
+            background-color: #FDF1F0;
+            border-color: #D98A8A;
+            color: #9E2A2B;
+        }
+        .haute-msg-error .haute-profile-alert-icon .icon-success {
+            display: none;
+        }
+        .haute-msg-error .haute-profile-alert-icon .icon-error {
+            display: block;
+        }
+        .haute-profile-alert-close {
+            border: none;
+            background: transparent;
+            color: #7A6A63;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .haute-profile-alert-close:hover {
+            color: #872F35;
+        }
+        .btn-profile-nav {
+            border: 1px solid #2A1B14;
+            color: #2A1B14;
+            background-color: #FFFFFF;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-profile-nav:hover {
+            background-color: #872F35;
+            border-color: #872F35;
+            color: #FFFFFF;
+        }
     </style>
 </asp:Content>
 
@@ -25,8 +100,21 @@
         <div class="container">
             <h2 class="serif-title mb-4" style="color: #2A1B14;">Hồ Sơ & Tài Khoản Cá Nhân</h2>
 
-            <asp:Panel ID="pnlMsg" runat="server" Visible="false" CssClass="alert alert-success py-2 mb-3">
-                <asp:Literal ID="litMsg" runat="server"></asp:Literal>
+            <asp:Panel ID="pnlMsg" runat="server" Visible="false">
+                <div id="hauteProfileAlert" class="haute-profile-alert">
+                    <div class="haute-profile-alert-left">
+                        <span class="haute-profile-alert-icon">
+                            <svg class="icon-success" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <svg class="icon-error" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                            </svg>
+                        </span>
+                        <span><asp:Literal ID="litMsg" runat="server"></asp:Literal></span>
+                    </div>
+                    <button type="button" class="haute-profile-alert-close" aria-label="Đóng" onclick="document.getElementById('hauteProfileAlert').style.display='none';">&times;</button>
+                </div>
             </asp:Panel>
 
             <div class="row g-4">
@@ -58,10 +146,10 @@
                         <h5 class="fw-bold mb-1"><asp:Literal ID="litSidebarName" runat="server"></asp:Literal></h5>
                         <p class="text-muted small mb-3">Thành viên thân thiết</p>
                         <div class="d-grid gap-2">
-                            <a href="<%= ResolveUrl("~/Account/Orders.aspx") %>" class="btn btn-outline-dark btn-sm py-2" style="border-radius: 10px; font-weight: 500;">
+                            <a href="<%= ResolveUrl("~/Account/Orders.aspx") %>" class="btn btn-profile-nav btn-sm py-2">
                                 Lịch sử đơn hàng
                             </a>
-                            <a href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>" class="btn btn-outline-secondary btn-sm py-2" style="border-radius: 10px; font-weight: 500;">
+                            <a href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>" class="btn btn-profile-nav btn-sm py-2">
                                 Bó hoa yêu thích
                             </a>
                         </div>
@@ -78,7 +166,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại</label>
-                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" ReadOnly="true" style="background-color: #F8F5F0;"></asp:TextBox>
+                                <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="Nhập số điện thoại"></asp:TextBox>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Địa chỉ Email</label>

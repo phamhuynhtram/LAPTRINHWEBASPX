@@ -26,7 +26,29 @@
             accent-color: #872F35;
             cursor: pointer;
         }
-        /* Haute Notify Modal */
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper .form-control {
+            padding-right: 42px;
+        }
+        .btn-toggle-pass {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #7A6A63;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn-toggle-pass:hover {
+            color: #872F35;
+        }
         .haute-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -185,8 +207,8 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại</label>
-                    <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="Ví dụ: 0379226372"></asp:TextBox>
+                    <label class="form-label fw-bold" style="font-size: 13px;">Số điện thoại hoặc Email</label>
+                    <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" placeholder="Nhập số điện thoại hoặc email"></asp:TextBox>
                 </div>
 
                 <div class="mb-3">
@@ -194,7 +216,17 @@
                         <label class="form-label fw-bold" style="font-size: 13px;">Mật khẩu</label>
                         <a href="<%= ResolveUrl("~/Account/ForgotPassword.aspx") %>" style="font-size: 12px; color: #872F35; font-weight: 600; text-decoration: none;">Quên mật khẩu?</a>
                     </div>
-                    <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" placeholder="••••••••"></asp:TextBox>
+                    <div class="password-wrapper">
+                        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" placeholder="••••••••"></asp:TextBox>
+                        <button type="button" class="btn-toggle-pass" onclick="toggleLoginPassword()" aria-label="Hiện hoặc ẩn mật khẩu">
+                            <svg id="iconEyeShow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg id="iconEyeHide" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="mb-4 d-flex align-items-center">
@@ -216,6 +248,7 @@
                      data-callback="handleCredentialResponse"
                      data-auto_select="false"
                      data-auto_prompt="false"
+                     data-use_fedcm_for_prompt="false"
                      data-itp_support="true">
                 </div>
                 <div class="d-flex justify-content-center mb-3">
@@ -241,10 +274,24 @@
     <asp:Button ID="btnGoogleCallback" runat="server" style="display:none;" OnClick="btnGoogleCallback_Click" />
 
     <script>
-// @ts-nocheck
         function closeHauteNotifyModal() {
             var modal = document.getElementById('hauteNotifyBackdrop');
             if (modal) modal.style.display = 'none';
+        }
+        function toggleLoginPassword() {
+            var input = document.getElementById('<%= txtPassword.ClientID %>');
+            var eyeShow = document.getElementById('iconEyeShow');
+            var eyeHide = document.getElementById('iconEyeHide');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeShow.style.display = 'none';
+                eyeHide.style.display = 'inline';
+            } else {
+                input.type = 'password';
+                eyeShow.style.display = 'inline';
+                eyeHide.style.display = 'none';
+            }
         }
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeHauteNotifyModal();
@@ -252,7 +299,7 @@
         function handleCredentialResponse(response) {
             if (response && response.credential) {
                 document.getElementById('<%= hfGoogleToken.ClientID %>').value = response.credential;
-        document.getElementById('<%= btnGoogleCallback.ClientID %>').click();
+        __doPostBack('<%= btnGoogleCallback.UniqueID %>', '');
     }
 }
 </script>
