@@ -2,165 +2,180 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <style>
-        .auth-card {
-            background-color: #FFFFFF;
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 10px 40px rgba(42, 27, 20, 0.08);
-            border: 1px solid #ECE5DE;
-            max-width: 480px;
-            margin: 0 auto;
-        }
-        .auth-title {
-            font-family: var(--font-heading);
-            font-size: 28px;
-            color: #2A1B14;
-            font-weight: 700;
-        }
-        .custom-asp-checkbox input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            margin-right: 8px;
-            vertical-align: middle;
-            accent-color: #872F35;
-            cursor: pointer;
-        }
-        .password-wrapper {
-            position: relative;
-        }
-        .password-wrapper .form-control {
-            padding-right: 42px;
-        }
-        .btn-toggle-pass {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: transparent;
-            color: #7A6A63;
-            padding: 4px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .btn-toggle-pass:hover {
-            color: #872F35;
-        }
-        .haute-modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(34, 21, 16, 0.42);
-            backdrop-filter: blur(2px);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            animation: hauteFadeIn 0.25s ease forwards;
-        }
-        .haute-modal-card {
-            position: relative;
-            width: 100%;
-            max-width: 410px;
-            background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%);
-            border: 1px solid #D8C092;
-            border-radius: 22px;
-            padding: 34px 28px 26px;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(34, 21, 16, 0.22);
-            animation: hautePopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .haute-modal-close {
-            position: absolute;
-            top: 14px;
-            right: 16px;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 1px solid #E8DDD0;
-            background: #FFFFFF;
-            color: #6E5A52;
-            font-size: 18px;
-            line-height: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .haute-modal-close:hover {
-            background: #872F35;
-            color: #FFFFFF;
-            border-color: #872F35;
-        }
-        .haute-modal-icon {
-            width: 56px;
-            height: 56px;
-            margin: 0 auto 14px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .haute-modal-icon.success {
-            background: #F9F2E7;
-            border: 1px solid #C9A961;
-            color: #7A3B3B;
-        }
-        .haute-modal-icon.error {
-            background: #FDF1F0;
-            border: 1px solid #D98A8A;
-            color: #9E2A2B;
-        }
-        .haute-modal-eyebrow {
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 2.2px;
-            text-transform: uppercase;
-            color: #9C7228;
-            margin-bottom: 6px;
-        }
-        .haute-modal-title {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #2A1B14;
-            margin-bottom: 10px;
-        }
-        .haute-modal-divider {
-            width: 46px;
-            height: 1px;
-            background: #D1B073;
-            margin: 0 auto 14px;
-        }
-        .haute-modal-msg {
-            font-size: 14px;
-            color: #5E4D48;
-            line-height: 1.65;
-            margin-bottom: 22px;
-        }
-        .haute-modal-ok {
-            min-width: 140px;
-            padding: 10px 28px;
-            border-radius: 12px;
-            border: none;
-            background-color: #872F35;
-            color: #FFFFFF;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            cursor: pointer;
-            box-shadow: 0 6px 16px rgba(135, 47, 53, 0.25);
-        }
-        .haute-modal-ok:hover {
-            background-color: #6E2328;
-        }
-        @keyframes hauteFadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes hautePopUp { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    </style>
+   <style>
+    .auth-card {
+        background-color: #FFFFFF;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(42, 27, 20, 0.08);
+        border: 1px solid #ECE5DE;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+    .auth-title {
+        font-family: var(--font-heading);
+        font-size: 28px;
+        color: #2A1B14;
+        font-weight: 700;
+    }
+    .auth-card .form-control {
+        border: 1.5px solid #DCD5CE;
+        transition: border-color 0.2s ease;
+    }
+    .auth-card .form-control:hover,
+    .auth-card .form-control:focus {
+        border-color: #4A4441 !important;
+        border-width: 1.5px !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+    .custom-asp-checkbox input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin-right: 8px;
+        vertical-align: middle;
+        accent-color: #872F35;
+        cursor: pointer;
+    }
+    .password-wrapper {
+        position: relative;
+    }
+       input[type="password"]::-ms-reveal,
+       input[type="password"]::-ms-clear {
+       display: none !important;
+       }
+    .password-wrapper .form-control {
+        padding-right: 42px;
+    }
+    .btn-toggle-pass {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #7A6A63;
+        padding: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .btn-toggle-pass:hover {
+        color: #872F35;
+    }
+    .haute-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(34, 21, 16, 0.42);
+        backdrop-filter: blur(2px);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: hauteFadeIn 0.25s ease forwards;
+    }
+    .haute-modal-card {
+        position: relative;
+        width: 100%;
+        max-width: 410px;
+        background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%);
+        border: 1px solid #D8C092;
+        border-radius: 22px;
+        padding: 34px 28px 26px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(34, 21, 16, 0.22);
+        animation: hautePopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .haute-modal-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid #E8DDD0;
+        background: #FFFFFF;
+        color: #6E5A52;
+        font-size: 18px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .haute-modal-close:hover {
+        background: #872F35;
+        color: #FFFFFF;
+        border-color: #872F35;
+    }
+    .haute-modal-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .haute-modal-icon.success {
+        background: #F9F2E7;
+        border: 1px solid #C9A961;
+        color: #7A3B3B;
+    }
+    .haute-modal-icon.error {
+        background: #FDF1F0;
+        border: 1px solid #D98A8A;
+        color: #9E2A2B;
+    }
+    .haute-modal-eyebrow {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+        color: #9C7228;
+        margin-bottom: 6px;
+    }
+    .haute-modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #2A1B14;
+        margin-bottom: 10px;
+    }
+    .haute-modal-divider {
+        width: 46px;
+        height: 1px;
+        background: #D1B073;
+        margin: 0 auto 14px;
+    }
+    .haute-modal-msg {
+        font-size: 14px;
+        color: #5E4D48;
+        line-height: 1.65;
+        margin-bottom: 22px;
+    }
+    .haute-modal-ok {
+        min-width: 140px;
+        padding: 10px 28px;
+        border-radius: 12px;
+        border: none;
+        background-color: #872F35;
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(135, 47, 53, 0.25);
+    }
+    .haute-modal-ok:hover {
+        background-color: #6E2328;
+    }
+    @keyframes hauteFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes hautePopUp { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+</style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
@@ -227,6 +242,7 @@
                             </svg>
                         </button>
                     </div>
+
                 </div>
 
                 <div class="mb-4 d-flex align-items-center">

@@ -333,18 +333,54 @@
     </section>
 
     <script>
-        // @ts-nocheck
+        //@ts-nocheck
         function onCardOrderClick(flowerId, detailUrl) {
             var isLoggedIn = '<%= Session["User"] != null %>' === 'True';
             if (!isLoggedIn) {
                 if (typeof promptLogin === 'function') {
                     promptLogin(detailUrl);
                 } else {
-            window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(detailUrl);
+                    window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(detailUrl);
+                }
+            } else {
+                window.location.href = detailUrl;
+            }
         }
-    } else {
-        window.location.href = detailUrl;
+
+        (function () {
+            var isLoggedIn = '<%= Session["User"] != null %>' === 'True';
+            if (!isLoggedIn) {
+                Object.keys(localStorage).forEach(function (key) {
+                    if (key.toLowerCase().indexOf('wishlist') !== -1 || key.toLowerCase().indexOf('favorite') !== -1) {
+                        localStorage.removeItem(key);
+                    }
+                });
+
+                function resetUnauthHearts() {
+                    document.querySelectorAll('.wishlist-heart-btn').forEach(function (btn) {
+                        btn.classList.remove('active', 'liked', 'favorited', 'is-favorite');
+                        btn.innerHTML = '♡';
+                    });
+                }
+
+                resetUnauthHearts();
+                document.addEventListener('DOMContentLoaded', resetUnauthHearts);
+                window.addEventListener('load', resetUnauthHearts);
+
+                document.addEventListener('click', function (e) {
+                    var btn = e.target.closest('.wishlist-heart-btn');
+                    if (btn) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        resetUnauthHearts();
+                        if (typeof promptLogin === 'function') {
+                            promptLogin(window.location.href);
+                        } else {
+                            window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(window.location.href);
+                        }
+                    }
+                }, true);
     }
-}
+})();
 </script>
 </asp:Content>

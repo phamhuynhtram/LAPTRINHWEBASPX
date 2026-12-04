@@ -217,6 +217,23 @@
                 width: 175px !important;
             }
         }
+        .form-control:focus,
+        .form-select:focus,
+        textarea.form-control:focus {
+            border-color: #4A4441 !important; 
+            border-width: 1.5px !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+        .nav-tabs .nav-link:focus,
+        .nav-pills .nav-link:focus,
+        button:focus,
+        .btn:focus,
+        .btn:active:focus,
+        .btn-check:focus + .btn {
+            outline: none !important;
+            box-shadow: none !important;
+        }
     </style>
 
     <asp:ContentPlaceHolder ID="HeadContent" runat="server">
