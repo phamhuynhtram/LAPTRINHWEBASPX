@@ -153,6 +153,21 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+        @media screen and (max-width: 767.98px) {
+            #printableInvoice table {
+                table-layout: auto;
+                min-width: 520px;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .order-status-controls {
+                width: 100%;
+            }
+            .order-status-controls .form-select,
+            .order-status-controls .btn {
+                width: 100% !important;
+            }
+        }
         @media print {
             body * { visibility: hidden; }
             #printableInvoice, #printableInvoice * { visibility: visible; }
@@ -164,17 +179,21 @@
                 border: none !important;
                 padding: 12px !important;
             }
+            #printableInvoice .invoice-sign-col {
+                width: 33.333333%;
+                flex: 0 0 auto;
+            }
         }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Quản Lý Đơn Hàng</h4>
             <small class="text-muted">Xem chi tiết, cập nhật trạng thái đơn và in phiếu giao hoa</small>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 order-filter-wrap">
             <asp:DropDownList ID="ddlStatusFilter" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlStatusFilter_SelectedIndexChanged" style="width: 200px; border-radius: 10px;">
                 <asp:ListItem Text="-- Tất cả trạng thái --" Value="ALL" Selected="True"></asp:ListItem>
                 <asp:ListItem Text="Chờ xác nhận" Value="CHO_XAC_NHAN"></asp:ListItem>
@@ -267,11 +286,11 @@
     </div>
 
     <asp:Panel ID="pnlOrderDetailModal" runat="server" Visible="false" CssClass="admin-card mt-4 admin-form-gradient-border">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <h5 class="fw-bold mb-0" style="color: #7A3B3B;">
                 Chi Tiết Đơn Hàng #<%= CurrentSelectedOrder != null ? CurrentSelectedOrder.MaDonHangCode : "" %>
             </h5>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-sm btn-dark" onclick="window.print()">
                     IN PHIẾU GIAO HOA
                 </button>
@@ -280,13 +299,13 @@
         </div>
 
         <% if (CurrentSelectedOrder != null) { %>
-        <div id="printableInvoice" class="p-4 bg-white border rounded-3 mb-4" style="border-color: #2A1B14 !important;">
-            <div class="d-flex justify-content-between align-items-start pb-3 border-bottom mb-3 gap-3">
+        <div id="printableInvoice" class="p-3 p-md-4 bg-white border rounded-3 mb-4" style="border-color: #2A1B14 !important;">
+            <div class="d-flex flex-wrap justify-content-between align-items-start pb-3 border-bottom mb-3 gap-3">
                 <div>
                     <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif; color: #7A3B3B;">HAUTE Flowers</h4>
                     <small class="text-muted">Tiệm Hoa Tươi Cao Cấp - TP. Cao Lãnh, Đồng Tháp | Hotline: 0379226372</small>
                 </div>
-                <div class="text-end text-nowrap">
+                <div class="text-sm-end">
                     <h5 class="fw-bold mb-0 text-danger"><%= CurrentSelectedOrder.MaDonHangCode %></h5>
                     <small class="text-muted">Ngày đặt: <%= CurrentSelectedOrder.NgayTao.ToString("dd/MM/yyyy HH:mm") %></small>
                 </div>
@@ -319,51 +338,53 @@
                 <% } %>
             </div>
 
-            <table class="table table-bordered table-sm align-middle" style="font-size: 13px;">
-                <thead class="table-light">
-                    <tr>
-                        <th style="width: 44%;">Bó hoa</th>
-                        <th class="text-center" style="width: 14%;">Số lượng</th>
-                        <th class="text-end" style="width: 20%;">Đơn giá</th>
-                        <th class="text-end" style="width: 22%;">Thành tiền</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <asp:Repeater ID="rptModalItems" runat="server">
-                        <ItemTemplate>
-                            <tr>
-                                <td><%# Eval("TenBoHoa") %></td>
-                                <td class="text-center"><%# Eval("SoLuong") %></td>
-                                <td class="text-end"><%# string.Format("{0:#,##0} đ", Eval("DonGia")) %></td>
-                                <td class="text-end fw-bold"><%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %></td>
-                            </tr>
-                        </ItemTemplate>
-                    </asp:Repeater>
-                    <tr>
-                        <td colspan="3" class="text-end">Phí giao hoa:</td>
-                        <td class="text-end"><%= string.Format("{0:#,##0} đ", CurrentSelectedOrder.PhiGiaoHang) %></td>
-                    </tr>
-                    <tr>
-                        <td colspan="3" class="text-end text-success">Giảm giá:</td>
-                        <td class="text-end text-success">-<%= string.Format("{0:#,##0} đ", CurrentSelectedOrder.SoTienGiam) %></td>
-                    </tr>
-                    <tr class="fw-bold fs-6">
-                        <td colspan="3" class="text-end">TỔNG THANH TOÁN:</td>
-                        <td class="text-end text-danger"><%= string.Format("{0:#,##0} đ", CurrentSelectedOrder.TongThanhToan) %></td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle" style="font-size: 13px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 44%;">Bó hoa</th>
+                            <th class="text-center" style="width: 14%;">Số lượng</th>
+                            <th class="text-end" style="width: 20%;">Đơn giá</th>
+                            <th class="text-end" style="width: 22%;">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <asp:Repeater ID="rptModalItems" runat="server">
+                            <ItemTemplate>
+                                <tr>
+                                    <td><%# Eval("TenBoHoa") %></td>
+                                    <td class="text-center"><%# Eval("SoLuong") %></td>
+                                    <td class="text-end"><%# string.Format("{0:#,##0} đ", Eval("DonGia")) %></td>
+                                    <td class="text-end fw-bold"><%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %></td>
+                                </tr>
+                            </ItemTemplate>
+                        </asp:Repeater>
+                        <tr>
+                            <td colspan="3" class="text-end">Phí giao hoa:</td>
+                            <td class="text-end"><%= string.Format("{0:#,##0} đ", CurrentSelectedOrder.PhiGiaoHang) %></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end text-success">Giảm giá:</td>
+                            <td class="text-end text-success">-<%= string.Format("{0:#,##0} đ", CurrentSelectedOrder.SoTienGiam) %></td>
+                        </tr>
+                        <tr class="fw-bold fs-6">
+                            <td colspan="3" class="text-end">TỔNG THANH TOÁN:</td>
+                            <td class="text-end text-danger"><%= string.Format("{0:#,##0} đ", CurrentSelectedOrder.TongThanhToan) %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-            <div class="row text-center pt-4 mt-4 border-top g-2" style="font-size: 12.5px;">
-                <div class="col-4">
+            <div class="row text-center pt-4 mt-4 border-top g-3" style="font-size: 12.5px;">
+                <div class="col-12 col-sm-4 invoice-sign-col">
                     <div class="fw-semibold">Người Nhận Hoa</div>
                     <small class="text-muted">(Ký và ghi rõ họ tên)</small>
                 </div>
-                <div class="col-4">
+                <div class="col-12 col-sm-4 invoice-sign-col">
                     <div class="fw-semibold">Nhân Viên Giao Nhận</div>
                     <small class="text-muted">(Ký xác nhận)</small>
                 </div>
-                <div class="col-4">
+                <div class="col-12 col-sm-4 invoice-sign-col">
                     <div class="fw-semibold">Đại Diện HAUTE Flowers</div>
                     <small class="text-muted">(Đã xác nhận)</small>
                 </div>
@@ -372,7 +393,7 @@
         <% } %>
 
         <div class="p-3 bg-light rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 order-status-controls">
                 <span class="fw-bold text-dark me-1" style="font-size: 13.5px;">Cập nhật trạng thái:</span>
 
                 <asp:DropDownList ID="ddlUpdateStatus" runat="server" CssClass="form-select form-select-sm" style="width: 190px;" onchange="syncOrderPaymentState()">

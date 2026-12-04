@@ -157,7 +157,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Danh Sách Bó Hoa Tươi</h4>
             <small class="text-muted">Quản lý giá, mô tả, hình ảnh và danh sách loài hoa cấu thành</small>
@@ -280,11 +280,11 @@
 
             <div class="col-12">
                 <label class="form-label fw-bold" style="font-size: 13px;">Hình ảnh bó hoa (Chọn từ máy tính) *</label>
-                <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background-color: #FAF6F0; border: 1px solid #E5DCCF;">
+                <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-3 p-3 rounded-3" style="background-color: #FAF6F0; border: 1px solid #E5DCCF;">
                     <div class="img-preview-box">
                         <asp:Image ID="imgPreview" runat="server" ImageUrl="~/Content/images/rose.jpg" />
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="flex-grow-1 w-100">
                         <asp:FileUpload ID="fuImage" runat="server" CssClass="form-control mb-1" accept=".jpg,.jpeg,.png,.webp,.gif" onchange="previewSelectedImage(this)" />
                         <small class="text-muted d-block">Hỗ trợ định dạng JPG, PNG, WEBP. Nếu đang sửa bó hoa, bỏ trống ô này nếu muốn giữ nguyên ảnh hiện tại.</small>
                     </div>
@@ -328,7 +328,7 @@
                                 <div class="col-12 col-md-4">
                                     <div class="flower-item-row bg-white rounded border">
                                         <input type="checkbox" name="chkFlower" value='<%# Eval("MaLoaiHoa") %>' class="form-check-input" <%# Convert.ToBoolean(Eval("IsSelected")) ? "checked=\"checked\"" : "" %> />
-                                        <div class="flex-grow-1" style="font-size: 13px;">
+                                        <div class="flex-grow-1" style="font-size: 13px; min-width: 0;">
                                             <strong><%# Eval("TenLoaiHoa") %></strong>
                                         </div>
                                         <div style="width: 70px;">
@@ -344,7 +344,7 @@
             </div>
         </div>
 
-        <div class="text-end mt-4">
+        <div class="text-end mt-4 admin-form-actions">
             <asp:Button ID="btnCancelEdit" runat="server" Text="Hủy bỏ" CssClass="btn btn-outline-secondary px-3 me-2" style="border-radius: 10px;" OnClick="btnCancelEdit_Click" />
             <asp:Button ID="btnSaveBouquet" runat="server" Text="LƯU BÓ HOA" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none; border-radius: 10px; font-weight: 600;" OnClick="btnSaveBouquet_Click" />
         </div>

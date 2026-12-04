@@ -132,7 +132,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Danh Mục Hoa Tươi</h4>
             <small class="text-muted">Phân loại hoa theo dịp tặng, sự kiện và kiểu cắm</small>
@@ -222,7 +222,7 @@
             </div>
         </div>
 
-        <div class="text-end mt-4">
+        <div class="text-end mt-4 admin-form-actions">
             <asp:Button ID="btnCancelCat" runat="server" Text="Hủy bỏ" CssClass="btn btn-outline-secondary px-3 me-2" OnClick="btnCancelCat_Click" />
             <asp:Button ID="btnSaveCat" runat="server" Text="LƯU DANH MỤC" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none;" OnClick="btnSaveCat_Click" />
         </div>

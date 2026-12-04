@@ -70,6 +70,25 @@
             justify-content: center;
             flex-shrink: 0;
         }
+        .dashboard-chart-wrap {
+            height: 310px;
+        }
+        @media (max-width: 575.98px) {
+            .lux-stat-card {
+                padding: 18px 18px;
+            }
+            .lux-stat-val {
+                font-size: 22px;
+                white-space: normal;
+                flex-wrap: wrap;
+            }
+            .lux-stat-sub {
+                min-height: 0;
+            }
+            .dashboard-chart-wrap {
+                height: 240px;
+            }
+        }
     </style>
 </asp:Content>
 
@@ -119,14 +138,14 @@
     <div class="row g-4 mb-4">
         <div class="col-12 col-lg-7">
             <div class="admin-card h-100" style="border-color: #EAE0D5;">
-                <div class="d-flex justify-content-between align-items-center mb-4 pb-2" style="border-bottom: 1px solid #F2ECE4;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2" style="border-bottom: 1px solid #F2ECE4;">
                     <div>
                         <div class="lux-section-title">Biểu Đồ Doanh Thu Gần Đây</div>
                         <small class="text-muted" style="font-size: 12px;">Thống kê dòng tiền theo ngày</small>
                     </div>
                     <span class="text-uppercase fw-semibold" style="font-size: 11px; letter-spacing: 1px; color: #8C7A6B;">Đơn vị: VNĐ</span>
                 </div>
-                <div style="height: 310px;">
+                <div class="dashboard-chart-wrap">
                     <canvas id="revenueChart"></canvas>
                 </div>
             </div>
@@ -163,7 +182,7 @@
     </div>
 
     <div class="admin-card" style="border-color: #EAE0D5;">
-        <div class="d-flex justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid #F2ECE4;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2" style="border-bottom: 1px solid #F2ECE4;">
             <div>
                 <div class="lux-section-title">Đơn Hàng Mới Cần Xử Lý</div>
                 <small class="text-muted" style="font-size: 12px;">Danh sách đơn đặt hoa gần nhất trên hệ thống</small>

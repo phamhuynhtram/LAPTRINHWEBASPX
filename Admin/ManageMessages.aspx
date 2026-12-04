@@ -120,6 +120,22 @@
             border-radius: 16px;
             box-shadow: 0 12px 32px rgba(74, 50, 34, 0.05);
         }
+        .messages-admin-table th:nth-child(4),
+        .messages-admin-table td:nth-child(4) {
+            min-width: 190px;
+            max-width: 280px;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+        .messages-admin-table th:nth-child(5),
+        .messages-admin-table td:nth-child(5) {
+            min-width: 240px;
+            max-width: 340px;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.5;
+        }
         @keyframes hauteFadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
@@ -132,7 +148,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Tin Nhắn Tư Vấn Trực Tuyến</h4>
             <small class="text-muted">Tiếp nhận và phản hồi yêu cầu tư vấn hoa tươi từ khách hàng qua website</small>
@@ -172,7 +188,7 @@
 
     <div class="admin-card">
         <div class="table-responsive">
-            <asp:GridView ID="gvMessages" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle" GridLines="None" OnRowCommand="gvMessages_RowCommand">
+            <asp:GridView ID="gvMessages" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle messages-admin-table" GridLines="None" OnRowCommand="gvMessages_RowCommand">
                 <Columns>
                     <asp:BoundField DataField="MaTinNhan" HeaderText="ID" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-nowrap" />
                     <asp:BoundField DataField="HoTenKhach" HeaderText="Họ tên khách" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-nowrap" />
@@ -235,7 +251,7 @@
             </div>
         </div>
 
-        <div class="text-end mt-4">
+        <div class="text-end mt-4 admin-form-actions">
             <asp:Button ID="btnCancelReply" runat="server" Text="Đóng" CssClass="btn btn-outline-secondary px-3 me-2" OnClick="btnCancelReply_Click" />
             <asp:Button ID="btnSendReply" runat="server" Text="LƯU PHẢN HỒI" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none;" OnClick="btnSendReply_Click" />
         </div>

@@ -84,7 +84,7 @@
             background: linear-gradient(135deg, #FFFFFF 0%, #FCF9F4 100%);
             border-radius: 16px;
             padding: 18px 28px;
-            border: 1px solid #8e4d51;
+            
             box-shadow: 0 6px 20px rgba(42, 27, 20, 0.035);
             display: flex;
             flex-wrap: wrap;
@@ -157,13 +157,142 @@
             border: 1px solid #ECE5DE;
             margin-bottom: 25px;
         }
+        .admin-menu-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #D9C6B0;
+            background-color: #FFFFFF;
+            color: #2A1B14;
+            flex-shrink: 0;
+            cursor: pointer;
+            padding: 0;
+        }
+        .admin-menu-toggle:hover {
+            border-color: #872F35;
+            color: #872F35;
+        }
+        .admin-sidebar-close {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 169, 97, 0.35);
+            background: transparent;
+            color: #D5C8BF;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .admin-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(42, 27, 20, 0.45);
+            z-index: 1040;
+        }
+        .admin-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .admin-topbar-titles {
+            min-width: 0;
+        }
+        .admin-topbar-right {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
         @media (max-width: 991.98px) {
             .admin-sidebar {
-                width: 210px;
+                width: 260px;
+                max-width: 82vw;
+                height: 100vh;
+                overflow-y: auto;
+                z-index: 1050;
+                transform: translateX(-100%);
+                transition: transform 0.28s ease;
+            }
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+            .admin-sidebar-backdrop.open {
+                display: block;
             }
             .admin-main {
-                margin-left: 210px;
-                padding: 18px 20px;
+                margin-left: 0;
+                padding: 16px 14px;
+                width: 100%;
+                max-width: 100vw;
+                overflow-x: hidden;
+            }
+            .admin-menu-toggle {
+                display: inline-flex;
+            }
+            .admin-sidebar-close {
+                display: inline-flex;
+            }
+        }
+        @media (max-width: 767.98px) {
+            .admin-main {
+                padding: 12px 10px;
+            }
+            .admin-topbar {
+                padding: 14px 16px;
+                border-radius: 14px;
+                margin-bottom: 18px;
+                gap: 10px;
+            }
+            .topbar-title {
+                font-size: 16px;
+            }
+            .admin-card {
+                padding: 16px;
+                border-radius: 14px;
+                margin-bottom: 18px;
+            }
+            .admin-card .table-responsive {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+        @media (max-width: 575.98px) {
+            .admin-topbar-right {
+                width: 100%;
+                justify-content: space-between;
+                padding-top: 10px;
+                border-top: 1px dashed #E5DACB;
+            }
+            .editorial-admin-meta {
+                text-align: left;
+            }
+            .lux-divider {
+                display: none;
+            }
+            .admin-page-header .order-filter-wrap,
+            .admin-page-header .btn,
+            .admin-page-header .form-select {
+                width: 100% !important;
+            }
+            .admin-form-actions {
+                display: flex;
+                flex-direction: column-reverse;
+                gap: 8px;
+            }
+            .admin-form-actions .btn {
+                width: 100%;
+                margin: 0 !important;
+            }
+            .haute-modal-card {
+                padding: 26px 20px 22px !important;
             }
         }
     </style>
@@ -173,13 +302,16 @@
 </head>
 <body>
     <form id="formAdmin" runat="server">
-        <div class="admin-sidebar">
+        <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop" onclick="toggleAdminSidebar(false)"></div>
+
+        <div id="adminSidebar" class="admin-sidebar">
             <div class="admin-brand">
                 <img src="<%= ResolveUrl("~/Content/images/logo.png") %>" alt="Logo" />
                 <div>
                     <div style="font-family: 'Playfair Display', serif; font-weight: 600; font-size: 18px; letter-spacing: 1px; color: #FFFFFF;">HAUTE</div>
                     <small style="color: var(--admin-gold); font-size: 11px;">Quản trị hoa tươi</small>
                 </div>
+                <button type="button" class="admin-sidebar-close" aria-label="Đóng menu" onclick="toggleAdminSidebar(false)">&times;</button>
             </div>
 
             <ul class="admin-nav">
@@ -201,11 +333,20 @@
 
         <div class="admin-main">
             <div class="admin-topbar">
-                <div>
-                    <div class="topbar-kicker">HAUTE Flowers Administration</div>
-                    <h5 class="topbar-title"><%: Page.Title %></h5>
+                <div class="admin-topbar-left">
+                    <button type="button" class="admin-menu-toggle" aria-label="Mở menu quản trị" onclick="toggleAdminSidebar(true)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <line x1="3" y1="12" x2="21" y2="12" />
+                            <line x1="3" y1="18" x2="21" y2="18" />
+                        </svg>
+                    </button>
+                    <div class="admin-topbar-titles">
+                        <div class="topbar-kicker">HAUTE Flowers Administration</div>
+                        <h5 class="topbar-title"><%: Page.Title %></h5>
+                    </div>
                 </div>
-                <div class="d-flex align-items-center flex-nowrap">
+                <div class="admin-topbar-right">
                     <div class="editorial-admin-meta text-nowrap">
                         <span class="editorial-admin-name">
                             <asp:Literal ID="litAdminName" runat="server"></asp:Literal>
@@ -225,5 +366,27 @@
     </form>
 
     <script src="<%= ResolveUrl("~/Content/bootstrap/js/bootstrap.bundle.min.js") %>"></script>
+    <script>
+        //@ts-nocheck 
+        function toggleAdminSidebar(open) {
+            var sidebar = document.getElementById('adminSidebar');
+            var backdrop = document.getElementById('adminSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            if (open) {
+                sidebar.classList.add('open');
+                backdrop.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            } else {
+                sidebar.classList.remove('open');
+                backdrop.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                toggleAdminSidebar(false);
+            }
+        });
+    </script>
 </body>
 </html>

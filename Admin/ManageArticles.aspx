@@ -132,7 +132,7 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Cẩm Nang Chăm Sóc Hoa Tươi</h4>
             <small class="text-muted">Danh sách các bài viết hướng dẫn bí quyết giữ hoa tươi lâu</small>
@@ -239,7 +239,7 @@
             </div>
         </div>
 
-        <div class="text-end mt-4">
+        <div class="text-end mt-4 admin-form-actions">
             <asp:Button ID="btnCancelArticle" runat="server" Text="Hủy bỏ" CssClass="btn btn-outline-secondary px-3 me-2" OnClick="btnCancelArticle_Click" />
             <asp:Button ID="btnSaveArticle" runat="server" Text="LƯU BÀI VIẾT" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none;" OnClick="btnSaveArticle_Click" />
         </div>
