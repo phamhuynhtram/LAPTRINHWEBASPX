@@ -35,7 +35,6 @@
             box-shadow: 0 10px 28px rgba(42, 27, 20, 0.1);
         }
 
-        
         .main-header > .navbar {
             transform: scale(1);
             transform-origin: center center;
@@ -45,7 +44,6 @@
             transform: scale(0.985);
         }
 
-       
         .nav-scroll-progress {
             position: absolute;
             left: 0;
@@ -115,12 +113,18 @@
             font-weight: 700;
         }
 
-        .main-header .header-search {
-            width: 195px !important;
-            min-width: 170px;
+       .main-header .header-search {
+            position: relative !important;
+            width: 168px !important;
+            min-width: 150px;
+            height: 32px !important;
+            padding: 0 11px !important;
             border-radius: 999px !important;
             border: 1px solid #d3c095 !important;
-            background-color: rgba(255, 255, 255, 0.75);
+            background-color: rgba(255, 255, 255, 0.8);
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 7px !important;
             transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
         }
         .main-header.scrolled .header-search {
@@ -128,20 +132,34 @@
             border-radius: 999px !important;
         }
         .main-header .header-search:focus-within {
-            width: 225px !important;
-            border-color: #872F35;
-            box-shadow: 0 4px 14px rgba(135, 47, 53, 0.1);
+            width: 192px !important;
+            border-color: #872F35 !important;
+            box-shadow: 0 4px 12px rgba(135, 47, 53, 0.1);
+        }
+        .main-header .header-search .search-icon {
+            position: static !important;
+            transform: none !important;
+            left: auto !important;
+            top: auto !important;
+            width: 13px !important;
+            height: 13px !important;
+            opacity: 0.75;
+            flex-shrink: 0;
         }
         .main-header .header-search input {
             width: 100%;
-            font-size: 12.5px;
+            font-size: 11.5px !important;
+            line-height: 1.2;
+            color: #2A1B14;
             background: transparent !important;
             border: none !important;
             outline: none !important;
+            padding: 0 !important;
+            padding-left: 0 !important;
         }
 
         .main-header .header-actions-wrap {
-            gap: 10px !important;
+            gap: 9px !important;
         }
         .main-header .header-icon-btn {
             transition: transform 0.22s ease, background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
@@ -152,57 +170,87 @@
             border-color: #C9A961;
             color: #872F35;
         }
-        .main-header .header-actions-wrap .btn {
-            transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+
+        .btn-haute-login {
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #D1B073;
+            background-color: #FFFFFF;
+            color: #7A3B3B !important;
+            transition: all 0.22s ease;
         }
-        .main-header .header-actions-wrap .btn:hover {
+        .btn-haute-login:hover,
+        .btn-haute-login:focus {
+            background-color: #FAF3EA !important;
+            border-color: #872F35 !important;
+            color: #872F35 !important;
             transform: translateY(-1.5px);
-            box-shadow: 0 5px 14px rgba(42, 27, 20, 0.12);
+            box-shadow: 0 5px 14px rgba(135, 47, 53, 0.12);
+        }
+
+        .btn-haute-register {
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: #2A1B14;
+            border: 1px solid #2A1B14;
+            color: #FFFFFF !important;
+            transition: all 0.22s ease;
+        }
+        .btn-haute-register:hover,
+        .btn-haute-register:focus {
+            background-color: #872F35 !important;
+            border-color: #872F35 !important;
+            color: #FFFFFF !important;
+            transform: translateY(-1.5px);
+            box-shadow: 0 5px 14px rgba(135, 47, 53, 0.22);
         }
 
         @media (max-width: 991.98px) {
-        .main-header.scrolled > .navbar {
-            transform: none;
+            .main-header.scrolled > .navbar {
+                transform: none;
+            }
+            .main-header .navbar-collapse {
+                padding: 12px 4px 16px;
+            }
+            .main-header .nav-link-custom::after {
+                left: 8px;
+                transform: none;
+            }
+            .main-header .nav-link-custom:hover::after,
+            .main-header .nav-link-custom.active::after {
+                width: 36px;
+            }
+            .main-header .header-actions-wrap {
+                flex-wrap: wrap !important;
+                justify-content: flex-start !important;
+                gap: 10px !important;
+                margin-top: 10px;
+                padding-top: 12px;
+                border-top: 1px dashed #E8DDD0;
+            }
+            .main-header .header-search,
+            .main-header .header-search:focus-within {
+                width: 100% !important;
+                min-width: 0 !important;
+                height: 36px !important;
+                flex: 0 0 100%;
+                margin-bottom: 4px;
+            }
+            .top-ticker .container {
+                white-space: normal !important;
+                justify-content: center !important;
+                text-align: center;
+                line-height: 1.4;
+                padding-top: 2px;
+                padding-bottom: 2px;
+            }
+            .top-ticker .ticker-item {
+                font-size: 10.5px;
+                justify-content: center;
+            }
         }
-        .main-header .navbar-collapse {
-            padding: 12px 4px 16px;
-        }
-        .main-header .nav-link-custom::after {
-            left: 8px;
-            transform: none;
-        }
-        .main-header .nav-link-custom:hover::after,
-        .main-header .nav-link-custom.active::after {
-            width: 36px;
-        }
-        .main-header .header-actions-wrap {
-            flex-wrap: wrap !important;
-            justify-content: flex-start !important;
-            gap: 10px !important;
-            margin-top: 10px;
-            padding-top: 12px;
-            border-top: 1px dashed #E8DDD0;
-        }
-        .main-header .header-search,
-        .main-header .header-search:focus-within {
-            width: 100% !important;
-            min-width: 0 !important;
-            flex: 0 0 100%;
-            margin-bottom: 4px;
-        }
-        .top-ticker .container {
-            white-space: normal !important;
-            justify-content: center !important;
-            text-align: center;
-            line-height: 1.4;
-            padding-top: 2px;
-            padding-bottom: 2px;
-        }
-        .top-ticker .ticker-item {
-            font-size: 10.5px;
-            justify-content: center;
-        }
-    }
 
         @media (max-width: 1399.98px) {
             .main-header .nav-link-custom {
@@ -211,10 +259,11 @@
                 padding-right: 5px !important;
             }
             .main-header .header-search {
-                width: 150px !important;
+                width: 140px !important;
+                min-width: 130px;
             }
             .main-header .header-search:focus-within {
-                width: 175px !important;
+                width: 162px !important;
             }
         }
         .form-control:focus,
@@ -279,7 +328,7 @@
                         <div class="d-flex align-items-center header-actions-wrap">
                             <div class="header-search">
                                 <img src="<%= ResolveUrl("~/Content/images/find.png") %>" class="search-icon" alt="Search" />
-                                <input type="text" id="txtHeaderSearch" placeholder="Tìm tên hoa, ý nghĩa..." onkeydown="if(event.key==='Enter'){ searchFlowers(); return false; }" />
+                                <input type="text" id="txtHeaderSearch" placeholder="Tìm bó hoa, ý nghĩa..." onkeydown="if(event.key==='Enter'){ searchFlowers(); return false; }" />
                             </div>
 
                             <a href="<%= ResolveUrl("~/Account/Wishlist.aspx") %>" class="header-icon-btn text-decoration-none" title="Hoa yêu thích">
@@ -297,10 +346,10 @@
                             </a>
 
                             <asp:Panel ID="pnlGuest" runat="server" CssClass="d-flex align-items-center gap-2">
-                                <a href="<%= ResolveUrl("~/Account/Login.aspx") %>" class="btn btn-sm btn-outline-secondary px-3 py-1 text-nowrap" style="border-radius: 20px; font-size: 12px; font-weight: 600; border-color: #D1B073; color: #7A3B3B;">
+                                <a href="<%= ResolveUrl("~/Account/Login.aspx") %>" class="btn btn-sm btn-haute-login px-3 py-1 text-nowrap">
                                     Đăng nhập
                                 </a>
-                                <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" class="btn btn-sm btn-dark px-3 py-1 text-nowrap" style="border-radius: 20px; font-size: 12px; font-weight: 600; background-color: #2A1B14;">
+                                <a href="<%= ResolveUrl("~/Account/Register.aspx") %>" class="btn btn-sm btn-haute-register px-3 py-1 text-nowrap">
                                     Đăng ký
                                 </a>
                             </asp:Panel>
@@ -785,7 +834,7 @@
             showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
         });
 }
-    </script>
+</script>
     <asp:ContentPlaceHolder ID="ScriptsContent" runat="server">
     </asp:ContentPlaceHolder>
 </body>

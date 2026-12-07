@@ -73,6 +73,84 @@
         .dashboard-chart-wrap {
             height: 310px;
         }
+        .dashboard-orders-table {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 12.5px;
+        }
+        .dashboard-orders-table th {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 10px 6px !important;
+            white-space: nowrap;
+        }
+        .dashboard-orders-table td {
+            padding: 9px 6px !important;
+            line-height: 1.35;
+        }
+        .dashboard-orders-table .act-btn {
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+        }
+        .dashboard-orders-table .act-btn svg {
+            width: 13px !important;
+            height: 13px !important;
+        }
+        .act-btn {
+            background-color: transparent !important;
+        }
+        .act-btn.act-view {
+            color: #8A6A2F !important;
+            border-color: #DFCCA4 !important;
+        }
+        .act-btn.act-view:hover {
+            background-color: #C9A961 !important;
+            border-color: #C9A961 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 14px rgba(201, 169, 97, 0.30);
+        }
+        .lux-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 96px !important;
+            height: 20px !important;
+            padding: 0 8px !important;
+            border-radius: 4px !important;
+            font-size: 9px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px !important;
+            text-transform: uppercase !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+        }
+        .lux-status::before {
+            display: none !important;
+            content: none !important;
+        }
+        .lux-status.badge-success {
+            background-color: #FAF6EE !important;
+            color: #8A6824 !important;
+            border: 1px solid #DFCCA4 !important;
+        }
+        .lux-status.badge-danger {
+            background-color: #FAF1F1 !important;
+            color: #872F35 !important;
+            border: 1px solid #DFB8BB !important;
+        }
+        .lux-status.badge-warning {
+            background-color: #FDF6EA !important;
+            color: #9A6A12 !important;
+            border: 1px solid #E5CFA0 !important;
+        }
+        .lux-status.badge-info,
+        .lux-status.badge-primary,
+        .lux-status.badge-secondary {
+            background-color: #F7F3EC !important;
+            color: #5E4D48 !important;
+            border: 1px solid #D8CBB8 !important;
+        }
         @media (max-width: 575.98px) {
             .lux-stat-card {
                 padding: 18px 18px;
@@ -193,7 +271,7 @@
         </div>
 
         <div class="table-responsive">
-            <asp:GridView ID="gvRecentOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle" GridLines="None">
+            <asp:GridView ID="gvRecentOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle dashboard-orders-table" GridLines="None">
                 <Columns>
                     <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-nowrap" ItemStyle-ForeColor="#872F35" />
                     <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-semibold text-nowrap" />
@@ -208,15 +286,15 @@
                             <%# string.Format("{0:#,##0} đ", Eval("TongThanhToan")) %>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
+                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted text-center text-nowrap" ItemStyle-CssClass="text-center text-nowrap">
                         <ItemTemplate>
-                            <span class="fw-bold" style="color: #872F35;"><%# Eval("TenTrangThaiTiengViet") %></span>
+                            <span class='lux-status <%# Eval("BadgeClass") %>'><%# Eval("TenTrangThaiTiengViet") %></span>
                         </ItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end text-nowrap" ItemStyle-CssClass="text-end text-nowrap">
                         <ItemTemplate>
-                            <a href='<%# ResolveUrl("~/Admin/ManageOrders.aspx?id=" + Eval("MaDonHang")) %>' class="btn btn-sm btn-outline-dark" style="border-radius: 6px; font-size: 11px;">
-                                Chi tiết
+                            <a href='<%# ResolveUrl("~/Admin/ManageOrders.aspx?id=" + Eval("MaDonHang")) %>' class="act-btn act-view" title="Chi tiết đơn hàng">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
                             </a>
                         </ItemTemplate>
                     </asp:TemplateField>

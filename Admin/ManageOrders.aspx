@@ -2,21 +2,6 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
     <style>
-        .badge {
-            background-color: transparent !important;
-            border: none !important;
-            padding: 0 !important;
-            border-radius: 0 !important;
-            font-weight: 700;
-            font-size: 13px;
-        }
-        .badge-warning, .bg-warning     { color: #D97706 !important; }
-        .badge-info, .bg-info           { color: #0891B2 !important; }
-        .badge-primary, .bg-primary     { color: #2563EB !important; }
-        .badge-success, .bg-success     { color: #16A34A !important; }
-        .badge-danger, .bg-danger       { color: #DC2626 !important; }
-        .badge-secondary, .bg-secondary { color: #6B7280 !important; }
-
         .haute-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -129,12 +114,226 @@
             transform: translateY(-1px);
         }
         .admin-form-gradient-border {
+            position: relative;
             background: linear-gradient(#FFFFFF, #FFFFFF) padding-box,
                         linear-gradient(135deg, #EADBC8 0%, #C5A059 50%, #EADBC8 100%) border-box;
             border: 1px solid transparent !important;
             border-radius: 16px;
             box-shadow: 0 12px 32px rgba(74, 50, 34, 0.05);
             overflow: hidden;
+        }
+        .admin-form-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 18px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #DFD2C2;
+            background-color: #FAF6F0;
+            color: #6B442A !important;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .admin-form-close-btn:hover {
+            background-color: #6B442A;
+            border-color: #6B442A;
+            color: #FFFFFF !important;
+        }
+        .admin-filter-input,
+        .admin-filter-select {
+            height: 35px;
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+            border-color: #E5DCCF;
+            border-radius: 9px;
+            font-size: 13px;
+            background-color: #FFFFFF;
+            color: #2A1B14;
+        }
+        .admin-filter-input:focus,
+        .admin-filter-select:focus {
+            border-color: #C9A961;
+            box-shadow: 0 0 0 0.2rem rgba(201, 169, 97, 0.18);
+        }
+        .orders-table {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 12.5px;
+        }
+        .orders-table th {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 10px 6px !important;
+            white-space: nowrap;
+        }
+        .orders-table td {
+            padding: 9px 6px !important;
+            line-height: 1.35;
+        }
+        .orders-table tr.haute-last-visible td {
+            border-bottom: none !important;
+        }
+        .orders-table .col-customer,
+        .orders-table .col-receiver {
+            min-width: 100px;
+            max-width: 155px;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .orders-table .col-deliver {
+            min-width: 120px;
+            max-width: 185px;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .orders-table .act-btn {
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+        }
+        .orders-table .act-btn svg {
+            width: 13px !important;
+            height: 13px !important;
+        }
+        .act-btn {
+            background-color: transparent !important;
+        }
+        .act-btn.act-view {
+            color: #8A6A2F !important;
+            border-color: #DFCCA4 !important;
+        }
+        .act-btn.act-view:hover {
+            background-color: #C9A961 !important;
+            border-color: #C9A961 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 6px 14px rgba(201, 169, 97, 0.30);
+        }
+        .lux-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 96px !important;
+            height: 20px !important;
+            padding: 0 8px !important;
+            border-radius: 4px !important;
+            font-size: 9px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.35px !important;
+            text-transform: uppercase !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+        }
+        .lux-status::before {
+            display: none !important;
+            content: none !important;
+        }
+        .lux-status.badge-success {
+            background-color: #FAF6EE !important;
+            color: #8A6824 !important;
+            border: 1px solid #DFCCA4 !important;
+        }
+        .lux-status.badge-danger {
+            background-color: #FAF1F1 !important;
+            color: #872F35 !important;
+            border: 1px solid #DFB8BB !important;
+        }
+        .lux-status.badge-warning {
+            background-color: #FDF6EA !important;
+            color: #9A6A12 !important;
+            border: 1px solid #E5CFA0 !important;
+        }
+        .lux-status.badge-info,
+        .lux-status.badge-primary,
+        .lux-status.badge-secondary {
+            background-color: #F7F3EC !important;
+            color: #5E4D48 !important;
+            border: 1px solid #D8CBB8 !important;
+        }
+        .haute-pager-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 14px;
+            margin-top: 6px;
+            border-top: 1px solid #F0E8DC;
+        }
+        .haute-pager-info {
+            font-size: 12px;
+            color: #7D6B62;
+        }
+        .haute-pager-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .haute-page-btn {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 7px;
+            border: 1px solid #E5DCCF;
+            background-color: #FFFFFF;
+            color: #5E4D48;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .haute-page-btn:hover:not(:disabled) {
+            border-color: #C9A961;
+            color: #8A6824;
+            background-color: #FAF6EE;
+        }
+        .haute-page-btn.active {
+            background-color: #872F35;
+            border-color: #872F35;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(135, 47, 53, 0.22);
+        }
+        .haute-page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .haute-empty-state {
+            display: none;
+            padding: 58px 20px 44px;
+            text-align: center;
+        }
+        .haute-empty-icon {
+            color: #C9A961;
+            margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .haute-empty-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2A1B14;
+            margin-bottom: 4px;
+        }
+        .haute-empty-desc {
+            font-size: 13px;
+            color: #8C7A70;
+            margin-bottom: 0;
+        }
+        .haute-empty-divider {
+            height: 1px;
+            background-color: #EDE6DC;
+            margin-top: 44px;
         }
         #printableInvoice {
             width: 100%;
@@ -190,14 +389,25 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
     <asp:UpdatePanel ID="upOrders" runat="server" UpdateMode="Conditional">
         <ContentTemplate>
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
-        <div>
-            <h4 class="fw-bold mb-1" style="color: #2A1B14;">Quản Lý Đơn Hàng</h4>
-            <small class="text-muted">Xem chi tiết, cập nhật trạng thái đơn và in phiếu giao hoa</small>
-        </div>
-        <div class="d-flex gap-2 order-filter-wrap">
-            <asp:DropDownList ID="ddlStatusFilter" runat="server" CssClass="form-select form-select-sm" AutoPostBack="true" OnSelectedIndexChanged="ddlStatusFilter_SelectedIndexChanged" style="width: 200px; border-radius: 10px;">
-                <asp:ListItem Text="-- Tất cả trạng thái --" Value="ALL" Selected="True"></asp:ListItem>
+    <div class="d-flex flex-wrap flex-xl-nowrap justify-content-start align-items-center gap-2 mb-3 admin-page-header">
+        <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
+            <div class="position-relative" style="width: 280px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8C7A70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                    <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input type="text" id="txtSearchOrder" class="form-control admin-filter-input ps-5" placeholder="Tìm mã đơn, người đặt, người nhận, SĐT..." oninput="filterOrderTable(true)" />
+            </div>
+
+            <select id="ddlFilterTimeSlot" class="form-select admin-filter-select" style="width: auto; min-width: 185px;" onchange="filterOrderTable(true)">
+                <option value="">Tất cả khung giờ giao</option>
+                <option value="sang">Buổi sáng</option>
+                <option value="chieu">Buổi chiều</option>
+                <option value="toi">Buổi tối</option>
+                <option value="hoa toc">Giao hỏa tốc</option>
+            </select>
+
+            <asp:DropDownList ID="ddlStatusFilter" runat="server" CssClass="form-select admin-filter-select" AutoPostBack="true" OnSelectedIndexChanged="ddlStatusFilter_SelectedIndexChanged" style="width: auto; min-width: 210px;">
+                <asp:ListItem Text="Tất cả trạng thái" Value="ALL" Selected="True"></asp:ListItem>
                 <asp:ListItem Text="Chờ xác nhận" Value="CHO_XAC_NHAN"></asp:ListItem>
                 <asp:ListItem Text="Đang cắm hoa" Value="DANG_CAM_HOA"></asp:ListItem>
                 <asp:ListItem Text="Đang giao hoa" Value="DANG_GIAO"></asp:ListItem>
@@ -239,33 +449,33 @@
     </asp:Panel>
 
     <div class="admin-card">
-        <div class="table-responsive">
-            <asp:GridView ID="gvOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle mb-0" GridLines="None" OnRowCommand="gvOrders_RowCommand">
+        <div id="orderTableWrapper" class="table-responsive">
+            <asp:GridView ID="gvOrders" runat="server" AutoGenerateColumns="false" CssClass="table table-hover align-middle orders-table" GridLines="None" OnRowCommand="gvOrders_RowCommand">
                 <Columns>
-                    <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-danger text-nowrap" />
-                    <asp:BoundField DataField="TenNguoiDat" HeaderText="Người đặt" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
-                    <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
-                    <asp:BoundField DataField="SoDienThoaiNguoiNhan" HeaderText="SĐT nhận" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap" />
-                    <asp:TemplateField HeaderText="Ngày &amp; Giờ giao" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
+                    <asp:BoundField DataField="MaDonHangCode" HeaderText="Mã đơn" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="fw-bold text-danger text-nowrap" />
+                    <asp:BoundField DataField="TenNguoiDat" HeaderText="Người đặt" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="col-customer" />
+                    <asp:BoundField DataField="HoTenNguoiNhan" HeaderText="Người nhận" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="col-receiver" />
+                    <asp:BoundField DataField="SoDienThoaiNguoiNhan" HeaderText="SĐT nhận" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="text-nowrap" />
+                    <asp:TemplateField HeaderText="Ngày &amp; Giờ giao" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="col-deliver">
                         <ItemTemplate>
                             <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> (<%# Eval("GioGiaoHang") %>)
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Tổng tiền" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-dark text-nowrap">
+                    <asp:TemplateField HeaderText="Tổng tiền" HeaderStyle-CssClass="text-muted" ItemStyle-CssClass="fw-bold text-dark text-nowrap">
                         <ItemTemplate>
                             <%# string.Format("{0:#,##0} đ", Eval("TongThanhToan")) %>
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="text-nowrap">
+                    <asp:TemplateField HeaderText="Trạng thái" HeaderStyle-CssClass="text-muted text-center" ItemStyle-CssClass="text-center text-nowrap">
                         <ItemTemplate>
-                            <span class='badge <%# Eval("BadgeClass") %>'><%# Eval("TenTrangThaiTiengViet") %></span>
+                            <span class='lux-status <%# Eval("BadgeClass") %>'><%# Eval("TenTrangThaiTiengViet") %></span>
                         </ItemTemplate>
                     </asp:TemplateField>
                     
-                    <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end text-nowrap" ItemStyle-CssClass="text-end text-nowrap">
+                    <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end" ItemStyle-CssClass="text-end text-nowrap">
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnView" runat="server" CommandName="ViewOrder" CommandArgument='<%# Eval("MaDonHang") %>' CssClass="btn btn-sm btn-outline-dark" style="border-radius: 6px; font-size: 11px;">
-                                Chi tiết &amp; In
+                            <asp:LinkButton ID="btnView" runat="server" CommandName="ViewOrder" CommandArgument='<%# Eval("MaDonHang") %>' CssClass="act-btn act-view" ToolTip="Chi tiết &amp; In phiếu">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
                             </asp:LinkButton>
                         </ItemTemplate>
                     </asp:TemplateField>
@@ -273,10 +483,13 @@
                 <EmptyDataTemplate>
                     <div class="text-center py-5">
                         <div class="mb-2" style="color: #C9A961;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="2.3" />
+                                <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(0 12 12)" />
+                                <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(72 12 12)" />
+                                <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(144 12 12)" />
+                                <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(216 12 12)" />
+                                <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(288 12 12)" />
                             </svg>
                         </div>
                         <div class="fw-bold" style="color: #2A1B14; font-size: 15px;">Không có đơn hàng nào phù hợp</div>
@@ -285,10 +498,32 @@
                 </EmptyDataTemplate>
             </asp:GridView>
         </div>
+
+        <div id="orderEmptyState" class="haute-empty-state">
+            <div class="haute-empty-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="2.3" />
+                    <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(0 12 12)" />
+                    <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(72 12 12)" />
+                    <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(144 12 12)" />
+                    <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(216 12 12)" />
+                    <ellipse cx="12" cy="6.2" rx="2.3" ry="3.5" transform="rotate(288 12 12)" />
+                </svg>
+            </div>
+            <div class="haute-empty-title">Không tìm thấy đơn hàng nào phù hợp</div>
+            <p class="haute-empty-desc">Hiện tại chưa có đơn hàng nào khớp với từ khóa hoặc bộ lọc đã chọn.</p>
+            <div class="haute-empty-divider"></div>
+        </div>
+
+        <div id="orderPagerBar" class="haute-pager-bar">
+            <div id="orderPagerInfo" class="haute-pager-info"></div>
+            <div id="orderPagerBtns" class="haute-pager-btns"></div>
+        </div>
     </div>
 
     <asp:Panel ID="pnlOrderDetailModal" runat="server" Visible="false" CssClass="admin-card mt-4 admin-form-gradient-border">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pe-5">
             <h5 class="fw-bold mb-0" style="color: #7A3B3B;">
                 Chi Tiết Đơn Hàng #<%= CurrentSelectedOrder != null ? CurrentSelectedOrder.MaDonHangCode : "" %>
             </h5>
@@ -423,24 +658,172 @@
     </asp:UpdatePanel>
 
     <script>
-//@ts-nocheck
-function closeHauteNotifyModal() {
-    var modal = document.getElementById('hauteNotifyBackdrop');
-    if (modal) {
-        modal.style.display = 'none';
+// @ts-nocheck
+        var orderPageSize = 10;
+        var orderCurrentPage = 1;
+
+        function closeHauteNotifyModal() {
+            var modal = document.getElementById('hauteNotifyBackdrop');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function syncOrderPaymentState() {
+            var ddlStatus = document.getElementById('<%= ddlUpdateStatus.ClientID %>');
+            var ddlPayment = document.getElementById('<%= ddlUpdatePayment.ClientID %>');
+            if (!ddlStatus || !ddlPayment) return;
+
+            if (ddlStatus.value === 'HOAN_TAT') {
+                ddlPayment.value = 'DaThanhToan';
+            } else if (ddlStatus.value === 'DA_HUY') {
+                ddlPayment.value = 'ChuaThanhToan';
+            }
+        }
+
+        function normalizeText(str) {
+            return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+        }
+
+        function goToOrderPage(page) {
+            orderCurrentPage = page;
+            filterOrderTable(false);
+        }
+
+        function renderOrderPagination(totalItems, totalPages) {
+            var pagerBar = document.getElementById('orderPagerBar');
+            var infoEl = document.getElementById('orderPagerInfo');
+            var btnsEl = document.getElementById('orderPagerBtns');
+            var emptyEl = document.getElementById('orderEmptyState');
+            var tableWrap = document.getElementById('orderTableWrapper');
+            if (!pagerBar || !infoEl || !btnsEl) return;
+
+            if (totalItems === 0) {
+                pagerBar.style.display = 'none';
+                if (tableWrap) tableWrap.style.display = 'none';
+                if (emptyEl) emptyEl.style.display = 'block';
+                return;
+            }
+
+            if (emptyEl) emptyEl.style.display = 'none';
+            if (tableWrap) tableWrap.style.display = 'block';
+            pagerBar.style.display = 'flex';
+            var startIdx = (orderCurrentPage - 1) * orderPageSize + 1;
+            var endIdx = Math.min(orderCurrentPage * orderPageSize, totalItems);
+            infoEl.textContent = 'Hiển thị ' + startIdx + '–' + endIdx + ' trên tổng ' + totalItems + ' đơn hàng';
+
+            btnsEl.innerHTML = '';
+
+            var prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'haute-page-btn';
+            prevBtn.innerHTML = '&lsaquo;';
+            prevBtn.disabled = orderCurrentPage <= 1;
+            prevBtn.onclick = function () { goToOrderPage(orderCurrentPage - 1); };
+            btnsEl.appendChild(prevBtn);
+
+            for (var p = 1; p <= totalPages; p++) {
+                var pageBtn = document.createElement('button');
+                pageBtn.type = 'button';
+                pageBtn.className = 'haute-page-btn' + (p === orderCurrentPage ? ' active' : '');
+                pageBtn.textContent = p;
+                pageBtn.onclick = (function (pageNum) {
+                    return function () { goToOrderPage(pageNum); };
+                })(p);
+                btnsEl.appendChild(pageBtn);
+            }
+
+            var nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'haute-page-btn';
+            nextBtn.innerHTML = '&rsaquo;';
+            nextBtn.disabled = orderCurrentPage >= totalPages;
+            nextBtn.onclick = function () { goToOrderPage(orderCurrentPage + 1); };
+            btnsEl.appendChild(nextBtn);
+        }
+
+        function filterOrderTable(resetPage) {
+    var grid = document.getElementById('<%= gvOrders.ClientID %>');
+    if (!grid) return;
+
+    if (resetPage) {
+        orderCurrentPage = 1;
     }
+
+    var searchInput = document.getElementById('txtSearchOrder');
+    var ddlSlot = document.getElementById('ddlFilterTimeSlot');
+
+    var keyword = normalizeText(searchInput ? searchInput.value : '');
+    var selectedSlot = ddlSlot ? ddlSlot.value : '';
+
+    var rows = grid.querySelectorAll('tr');
+    var matchedRows = [];
+
+    for (var i = 1; i < rows.length; i++) {
+        rows[i].classList.remove('haute-last-visible');
+        var cells = rows[i].cells;
+        if (!cells || cells.length < 6) continue;
+
+        var codeText = normalizeText(cells[0].innerText);
+        var customerText = normalizeText(cells[1].innerText);
+        var receiverText = normalizeText(cells[2].innerText);
+        var phoneText = normalizeText(cells[3].innerText);
+        var deliverText = normalizeText(cells[4].innerText);
+
+        var matchKeyword = !keyword ||
+            codeText.indexOf(keyword) !== -1 ||
+            customerText.indexOf(keyword) !== -1 ||
+            receiverText.indexOf(keyword) !== -1 ||
+            phoneText.indexOf(keyword) !== -1;
+
+        var matchSlot = !selectedSlot || deliverText.indexOf(selectedSlot) !== -1;
+
+        if (matchKeyword && matchSlot) {
+            matchedRows.push(rows[i]);
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+
+    if (rows.length <= 1) {
+        var pagerBar = document.getElementById('orderPagerBar');
+        var emptyEl = document.getElementById('orderEmptyState');
+        if (pagerBar) pagerBar.style.display = 'none';
+        if (emptyEl) emptyEl.style.display = 'none';
+        return;
+    }
+
+    var totalItems = matchedRows.length;
+    var totalPages = Math.max(1, Math.ceil(totalItems / orderPageSize));
+    if (orderCurrentPage > totalPages) {
+        orderCurrentPage = totalPages;
+    }
+
+    var start = (orderCurrentPage - 1) * orderPageSize;
+    var end = Math.min(start + orderPageSize, totalItems);
+
+    for (var j = 0; j < matchedRows.length; j++) {
+        if (j >= start && j < end) {
+            matchedRows[j].style.display = '';
+            if (j === end - 1) {
+                matchedRows[j].classList.add('haute-last-visible');
+            }
+        } else {
+            matchedRows[j].style.display = 'none';
+        }
+    }
+
+    renderOrderPagination(totalItems, totalPages);
 }
 
-function syncOrderPaymentState() {
-    var ddlStatus = document.getElementById('<%= ddlUpdateStatus.ClientID %>');
-    var ddlPayment = document.getElementById('<%= ddlUpdatePayment.ClientID %>');
-    if (!ddlStatus || !ddlPayment) return;
+document.addEventListener('DOMContentLoaded', function () {
+    filterOrderTable(true);
+});
 
-    if (ddlStatus.value === 'HOAN_TAT') {
-        ddlPayment.value = 'DaThanhToan';
-    } else if (ddlStatus.value === 'DA_HUY') {
-        ddlPayment.value = 'ChuaThanhToan';
-    }
+if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+    Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+        filterOrderTable(false);
+    });
 }
 
 document.addEventListener('keydown', function (e) {
