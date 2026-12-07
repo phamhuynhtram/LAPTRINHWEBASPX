@@ -188,7 +188,9 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
+    <asp:UpdatePanel ID="upOrders" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Quản Lý Đơn Hàng</h4>
             <small class="text-muted">Xem chi tiết, cập nhật trạng thái đơn và in phiếu giao hoa</small>
@@ -249,7 +251,7 @@
                             <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> (<%# Eval("GioGiaoHang") %>)
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:TemplateField HeaderText="Tổng tiền" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-success text-nowrap">
+                    <asp:TemplateField HeaderText="Tổng tiền" HeaderStyle-CssClass="text-muted text-nowrap" ItemStyle-CssClass="fw-bold text-dark text-nowrap">
                         <ItemTemplate>
                             <%# string.Format("{0:#,##0} đ", Eval("TongThanhToan")) %>
                         </ItemTemplate>
@@ -417,6 +419,8 @@
             <asp:Label ID="lblStatusHint" runat="server" CssClass="text-muted small fst-italic"></asp:Label>
         </div>
     </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <script>
 //@ts-nocheck

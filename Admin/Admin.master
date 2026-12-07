@@ -212,6 +212,26 @@
             align-items: center;
             flex-shrink: 0;
         }
+        .admin-ajax-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #C9A961 0%, #872F35 60%, #C9A961 100%);
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: width 0.25s ease, opacity 0.2s ease;
+        }
+        .admin-ajax-progress.active {
+            opacity: 1;
+            width: 78%;
+        }
+        .admin-main.is-loading {
+            opacity: 0.78;
+            transition: opacity 0.15s ease;
+        }
         @media (max-width: 991.98px) {
             .admin-sidebar {
                 width: 260px;
@@ -301,7 +321,9 @@
     </asp:ContentPlaceHolder>
 </head>
 <body>
+    <div id="adminAjaxProgress" class="admin-ajax-progress"></div>
     <form id="formAdmin" runat="server">
+        <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePartialRendering="true" />
         <div id="adminSidebarBackdrop" class="admin-sidebar-backdrop" onclick="toggleAdminSidebar(false)"></div>
 
         <div id="adminSidebar" class="admin-sidebar">
@@ -387,6 +409,42 @@
                 toggleAdminSidebar(false);
             }
         });
+
+        if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+            var prm = Sys.WebForms.PageRequestManager.getInstance();
+            var hadFormBeforeRequest = false;
+
+            prm.add_beginRequest(function () {
+                hadFormBeforeRequest = !!document.querySelector('.admin-form-gradient-border');
+                var bar = document.getElementById('adminAjaxProgress');
+                var main = document.querySelector('.admin-main');
+                if (bar) {
+                    bar.style.width = '78%';
+                    bar.classList.add('active');
+                }
+                if (main) main.classList.add('is-loading');
+            });
+
+            prm.add_endRequest(function () {
+                var bar = document.getElementById('adminAjaxProgress');
+                var main = document.querySelector('.admin-main');
+                if (bar) {
+                    bar.style.width = '100%';
+                    setTimeout(function () {
+                        bar.classList.remove('active');
+                        bar.style.width = '0%';
+                    }, 180);
+                }
+                if (main) main.classList.remove('is-loading');
+
+                if (!hadFormBeforeRequest) {
+                    var openedForm = document.querySelector('.admin-form-gradient-border');
+                    if (openedForm) {
+                        openedForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+            });
+        }
     </script>
 </body>
 </html>

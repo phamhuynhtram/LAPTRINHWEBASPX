@@ -132,6 +132,8 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
+    <asp:UpdatePanel ID="upCategories" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Danh Mục Hoa Tươi</h4>
@@ -227,6 +229,8 @@
             <asp:Button ID="btnSaveCat" runat="server" Text="LƯU DANH MỤC" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none;" OnClick="btnSaveCat_Click" />
         </div>
     </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <script>
 //@ts-nocheck

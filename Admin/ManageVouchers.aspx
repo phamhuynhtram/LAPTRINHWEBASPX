@@ -132,6 +132,8 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
+    <asp:UpdatePanel ID="upVouchers" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Danh Sách Mã Giảm Giá</h4>
@@ -261,6 +263,8 @@
             <asp:Button ID="btnSaveVoucher" runat="server" Text="LƯU MÃ GIẢM GIÁ" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none;" OnClick="btnSaveVoucher_Click" />
         </div>
     </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <script>
 //@ts-nocheck

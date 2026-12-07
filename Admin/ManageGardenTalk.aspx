@@ -132,6 +132,8 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
+    <asp:UpdatePanel ID="upGardenTalk" runat="server" UpdateMode="Conditional">
+        <ContentTemplate>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Kiểm Duyệt Bài Viết Cộng Đồng (Garden Talk)</h4>
@@ -232,6 +234,8 @@
             </div>
         </div>
     </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <script>
 //@ts-nocheck

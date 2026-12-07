@@ -13,6 +13,7 @@ namespace HuynhTramFlowers.Admin
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlNotifyModal.Visible = false;
             if (!IsPostBack)
             {
                 LoadFlowers();

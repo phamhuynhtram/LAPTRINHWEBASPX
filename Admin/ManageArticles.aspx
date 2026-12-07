@@ -132,6 +132,11 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
+    <asp:UpdatePanel ID="upArticles" runat="server" UpdateMode="Conditional">
+        <Triggers>
+            <asp:PostBackTrigger ControlID="btnSaveArticle" />
+        </Triggers>
+        <ContentTemplate>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 admin-page-header">
         <div>
             <h4 class="fw-bold mb-1" style="color: #2A1B14;">Cẩm Nang Chăm Sóc Hoa Tươi</h4>
@@ -244,6 +249,8 @@
             <asp:Button ID="btnSaveArticle" runat="server" Text="LƯU BÀI VIẾT" CssClass="btn btn-dark px-4" style="background-color: #872F35; border: none;" OnClick="btnSaveArticle_Click" />
         </div>
     </asp:Panel>
+        </ContentTemplate>
+    </asp:UpdatePanel>
 
     <script>
         //@ts-nocheck
