@@ -290,6 +290,8 @@
     <asp:Button ID="btnGoogleCallback" runat="server" style="display:none;" OnClick="btnGoogleCallback_Click" />
 
     <script>
+        //@ts-nocheck
+
         function closeHauteNotifyModal() {
             var modal = document.getElementById('hauteNotifyBackdrop');
             if (modal) modal.style.display = 'none';
