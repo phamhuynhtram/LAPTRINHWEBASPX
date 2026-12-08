@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Web.Script.Serialization;
 using System.Web.UI;
 using HuynhTramFlowers.Data;
@@ -12,22 +13,78 @@ namespace HuynhTramFlowers.Admin
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
         private BoHoaDAL boHoaDAL = new BoHoaDAL();
-        private NguoiDungDAL nguoiDungDAL = new NguoiDungDAL();
 
         public string ChartLabelsJson = "[]";
+        public string ChartFullDatesJson = "[]";
         public string ChartDataJson = "[]";
+        public string StatusChartDataJson = "[0,0,0,0]";
+        public string PdfFileName = "BaoCao_HAUTE_Flowers.pdf";
+        public string SelectedPeriod = "7DAYS";
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            string periodParam = (Request.QueryString["period"] ?? "7DAYS").ToUpper();
+            if (periodParam != "7DAYS" && periodParam != "THIS_WEEK" && periodParam != "THIS_MONTH")
+            {
+                periodParam = "7DAYS";
+            }
+            SelectedPeriod = periodParam;
+
             if (!IsPostBack)
             {
-                LoadStats();
-                LoadRecentOrders();
-                LoadChartData();
+                BindAllDashboardData();
             }
         }
 
-        private void LoadStats()
+        private void BindAllDashboardData()
+        {
+            DateTime startDate;
+            DateTime endDate;
+            string periodTitle;
+
+            GetDateRange(SelectedPeriod, out startDate, out endDate, out periodTitle);
+
+            string rangeText = string.Format("{0:dd/MM/yyyy} - {1:dd/MM/yyyy}", startDate, endDate);
+            litDateRangeText.Text = rangeText;
+            litChartSubtitle.Text = periodTitle;
+            litPrintPeriodName.Text = periodTitle;
+            litPrintDateRange.Text = rangeText;
+            litPrintExportedAt.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm");
+            PdfFileName = string.Format("BaoCao_HAUTE_Flowers_{0:ddMMyyyy}_{1:ddMMyyyy}.pdf", startDate, endDate);
+
+            LoadGeneralStats();
+            LoadPeriodAnalytics(startDate, endDate);
+            LoadTopFlowers();
+            LoadTopCategories();
+            LoadRecentOrders();
+        }
+
+        private void GetDateRange(string period, out DateTime startDate, out DateTime endDate, out string title)
+        {
+            DateTime today = DateTime.Today;
+
+            if (period == "THIS_WEEK")
+            {
+                int diff = (7 + (today.DayOfWeek - DayOfWeek.Monday)) % 7;
+                startDate = today.AddDays(-1 * diff);
+                endDate = startDate.AddDays(6);
+                title = "Tuần này";
+            }
+            else if (period == "THIS_MONTH")
+            {
+                startDate = new DateTime(today.Year, today.Month, 1);
+                endDate = startDate.AddMonths(1).AddDays(-1);
+                title = string.Format("Tháng {0:MM/yyyy}", today);
+            }
+            else
+            {
+                startDate = today.AddDays(-6);
+                endDate = today;
+                title = "7 ngày gần đây";
+            }
+        }
+
+        private void LoadGeneralStats()
         {
             DataTable dtStats = donHangDAL.GetDashboardStats();
             if (dtStats.Rows.Count > 0)
@@ -35,13 +92,140 @@ namespace HuynhTramFlowers.Admin
                 DataRow r = dtStats.Rows[0];
                 litPendingOrders.Text = r["DonChoXacNhan"].ToString();
                 litTotalUsers.Text = r["TongKhachHang"].ToString();
-                decimal totalRev = Convert.ToDecimal(r["TongDoanhThuToanShop"]);
-                litRevenue.Text = string.Format("{0:#,##0} đ", totalRev);
+                decimal allTimeRev = Convert.ToDecimal(r["TongDoanhThuToanShop"]);
+                litAllTimeRevenue.Text = string.Format("{0:#,##0} đ", allTimeRev);
             }
 
             var allBouquets = boHoaDAL.GetAll();
             litTotalFlowers.Text = allBouquets.Count.ToString();
+        }
 
+        private void LoadPeriodAnalytics(DateTime startDate, DateTime endDate)
+        {
+            DateTime endExclusive = endDate.AddDays(1);
+
+            string sqlDaily = @"
+                SELECT 
+                    CAST(NgayTao AS DATE) AS Ngay,
+                    COUNT(*) AS SoDon,
+                    ISNULL(SUM(TongThanhToan), 0) AS DoanhThu
+                FROM DonHang
+                WHERE TrangThaiDonHang = 'HOAN_TAT'
+                  AND NgayTao >= @StartDate
+                  AND NgayTao < @EndExclusive
+                GROUP BY CAST(NgayTao AS DATE)";
+
+            SqlParameter[] pDaily = new SqlParameter[]
+            {
+                new SqlParameter("@StartDate", startDate),
+                new SqlParameter("@EndExclusive", endExclusive)
+            };
+
+            DataTable dtDaily = DatabaseHelper.ExecuteQuery(sqlDaily, pDaily);
+            var revenueMap = new Dictionary<string, decimal>();
+            var orderCountMap = new Dictionary<string, int>();
+
+            decimal periodTotalRevenue = 0;
+            int periodCompletedOrders = 0;
+
+            foreach (DataRow r in dtDaily.Rows)
+            {
+                DateTime d = Convert.ToDateTime(r["Ngay"]);
+                string key = d.ToString("yyyy-MM-dd");
+                decimal rev = r["DoanhThu"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThu"]) : 0;
+                int cnt = r["SoDon"] != DBNull.Value ? Convert.ToInt32(r["SoDon"]) : 0;
+
+                revenueMap[key] = rev;
+                orderCountMap[key] = cnt;
+                periodTotalRevenue += rev;
+                periodCompletedOrders += cnt;
+            }
+
+            var labels = new List<string>();
+            var fullDates = new List<string>();
+            var values = new List<decimal>();
+            var printRows = new List<object>();
+
+            bool isMonthView = SelectedPeriod == "THIS_MONTH";
+
+            for (DateTime day = startDate; day <= endDate; day = day.AddDays(1))
+            {
+                string key = day.ToString("yyyy-MM-dd");
+                decimal rev = revenueMap.ContainsKey(key) ? revenueMap[key] : 0;
+                int cnt = orderCountMap.ContainsKey(key) ? orderCountMap[key] : 0;
+
+                labels.Add(isMonthView ? day.ToString("dd") : day.ToString("dd/MM"));
+                fullDates.Add(day.ToString("dd/MM/yyyy"));
+                values.Add(rev);
+
+                printRows.Add(new
+                {
+                    NgayHienThi = day.ToString("dd/MM/yyyy"),
+                    SoDon = cnt,
+                    DoanhThu = rev
+                });
+            }
+
+            var serializer = new JavaScriptSerializer();
+            ChartLabelsJson = serializer.Serialize(labels);
+            ChartFullDatesJson = serializer.Serialize(fullDates);
+            ChartDataJson = serializer.Serialize(values);
+
+            rptPrintDailyRevenue.DataSource = printRows;
+            rptPrintDailyRevenue.DataBind();
+
+            string sqlStatus = @"
+                SELECT TrangThaiDonHang, COUNT(*) AS SoLuong
+                FROM DonHang
+                WHERE NgayTao >= @StartDate
+                  AND NgayTao < @EndExclusive
+                GROUP BY TrangThaiDonHang";
+
+            SqlParameter[] pStatus = new SqlParameter[]
+            {
+                new SqlParameter("@StartDate", startDate),
+                new SqlParameter("@EndExclusive", endExclusive)
+            };
+
+            DataTable dtStatus = DatabaseHelper.ExecuteQuery(sqlStatus, pStatus);
+
+            int cntCompleted = 0;
+            int cntProcessing = 0;
+            int cntPending = 0;
+            int cntCancelled = 0;
+
+            foreach (DataRow r in dtStatus.Rows)
+            {
+                string st = r["TrangThaiDonHang"].ToString();
+                int qty = Convert.ToInt32(r["SoLuong"]);
+
+                if (st == "HOAN_TAT") cntCompleted += qty;
+                else if (st == "DANG_CAM_HOA" || st == "DANG_GIAO") cntProcessing += qty;
+                else if (st == "CHO_XAC_NHAN") cntPending += qty;
+                else if (st == "DA_HUY") cntCancelled += qty;
+            }
+
+            litCountCompleted.Text = cntCompleted.ToString();
+            litCountProcessing.Text = cntProcessing.ToString();
+            litCountPending.Text = cntPending.ToString();
+            litCountCancelled.Text = cntCancelled.ToString();
+
+            StatusChartDataJson = serializer.Serialize(new int[] { cntCompleted, cntProcessing, cntPending, cntCancelled });
+
+            decimal avgOrder = periodCompletedOrders > 0 ? (periodTotalRevenue / periodCompletedOrders) : 0;
+
+            litRevenue.Text = string.Format("{0:#,##0} đ", periodTotalRevenue);
+            litCompletedPeriodOrders.Text = periodCompletedOrders.ToString();
+            litAvgOrderValue.Text = string.Format("{0:#,##0} đ", avgOrder);
+
+            litPrintRevenue.Text = string.Format("{0:#,##0} đ", periodTotalRevenue);
+            litPrintCompleted.Text = cntCompleted.ToString();
+            litPrintCancelled.Text = cntCancelled.ToString();
+            litPrintAvgOrder.Text = string.Format("{0:#,##0} đ", avgOrder);
+        }
+
+        private void LoadTopFlowers()
+        {
             string sqlTopFlowers = @"
                 SELECT TOP 5 
                     bh.MaBoHoa,
@@ -61,6 +245,62 @@ namespace HuynhTramFlowers.Admin
             var topFlowers = DatabaseHelper.ExecuteQuery(sqlTopFlowers);
             rptTopFlowers.DataSource = topFlowers;
             rptTopFlowers.DataBind();
+
+            rptPrintTopFlowers.DataSource = topFlowers;
+            rptPrintTopFlowers.DataBind();
+        }
+
+        private void LoadTopCategories()
+        {
+            string sqlCategory = @"
+                SELECT 
+                    ISNULL(dm.TenDanhMuc, N'Khác') AS TenDanhMuc,
+                    ISNULL(SUM(ct.SoLuong), 0) AS TongSoLuong,
+                    ISNULL(SUM(ct.ThanhTien), 0) AS DoanhThuDanhMuc
+                FROM DanhMuc dm
+                INNER JOIN BoHoa bh ON dm.MaDanhMuc = bh.MaDanhMuc
+                INNER JOIN ChiTietDonHang ct ON bh.MaBoHoa = ct.MaBoHoa
+                INNER JOIN DonHang dh ON ct.MaDonHang = dh.MaDonHang
+                WHERE dh.TrangThaiDonHang <> 'DA_HUY'
+                GROUP BY dm.TenDanhMuc
+                ORDER BY DoanhThuDanhMuc DESC";
+
+            DataTable dtCat = DatabaseHelper.ExecuteQuery(sqlCategory);
+
+            decimal totalAllCatRev = 0;
+            decimal maxCatRev = 0;
+
+            foreach (DataRow r in dtCat.Rows)
+            {
+                decimal rev = r["DoanhThuDanhMuc"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThuDanhMuc"]) : 0;
+                totalAllCatRev += rev;
+                if (rev > maxCatRev) maxCatRev = rev;
+            }
+
+            var top5Cat = new List<object>();
+            int limit = Math.Min(5, dtCat.Rows.Count);
+
+            for (int i = 0; i < limit; i++)
+            {
+                DataRow r = dtCat.Rows[i];
+                decimal rev = r["DoanhThuDanhMuc"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThuDanhMuc"]) : 0;
+                int qty = r["TongSoLuong"] != DBNull.Value ? Convert.ToInt32(r["TongSoLuong"]) : 0;
+
+                decimal pct = totalAllCatRev > 0 ? Math.Round((rev / totalAllCatRev) * 100, 1) : 0;
+                int barWidth = maxCatRev > 0 ? (int)Math.Max(8, Math.Round((rev / maxCatRev) * 100)) : 0;
+
+                top5Cat.Add(new
+                {
+                    TenDanhMuc = r["TenDanhMuc"].ToString(),
+                    TongSoLuong = qty,
+                    DoanhThuDanhMuc = rev,
+                    TyLePhanTram = pct.ToString("0.#"),
+                    DoRongThanh = barWidth
+                });
+            }
+
+            rptTopCategories.DataSource = top5Cat;
+            rptTopCategories.DataBind();
         }
 
         private void LoadRecentOrders()
@@ -72,37 +312,6 @@ namespace HuynhTramFlowers.Admin
             }
             gvRecentOrders.DataSource = orders;
             gvRecentOrders.DataBind();
-        }
-
-        private void LoadChartData()
-        {
-            DataTable dt = donHangDAL.GetRevenue7Days();
-            var revenueByDate = new Dictionary<string, decimal>();
-
-            foreach (DataRow r in dt.Rows)
-            {
-                DateTime d = Convert.ToDateTime(r["Ngay"]);
-                string key = d.ToString("dd/MM");
-                decimal val = r["DoanhThu"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThu"]) : 0;
-                revenueByDate[key] = val;
-            }
-
-            var labels = new List<string>();
-            var data = new List<decimal>();
-
-            for (int i = 6; i >= 0; i--)
-            {
-                DateTime day = DateTime.Today.AddDays(-i);
-                string key = day.ToString("dd/MM");
-                decimal amount = revenueByDate.ContainsKey(key) ? revenueByDate[key] : 0;
-
-                labels.Add(key);
-                data.Add(amount);
-            }
-
-            var serializer = new JavaScriptSerializer();
-            ChartLabelsJson = serializer.Serialize(labels);
-            ChartDataJson = serializer.Serialize(data);
         }
     }
 }

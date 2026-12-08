@@ -266,15 +266,12 @@
         .orders-table .col-customer,
         .orders-table .col-receiver {
             min-width: 100px;
-            max-width: 155px;
+            max-width: 135px;
             white-space: normal;
             word-break: break-word;
         }
         .orders-table .col-deliver {
-            min-width: 120px;
-            max-width: 185px;
-            white-space: normal;
-            word-break: break-word;
+            white-space: nowrap;
         }
         .orders-table .act-btn {
             width: 30px !important;

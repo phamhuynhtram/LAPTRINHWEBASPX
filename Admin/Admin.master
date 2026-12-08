@@ -135,7 +135,7 @@
             width: 14px;
             height: 14px;
             stroke: currentColor;
-            stroke-width: 1.7;
+            stroke-width: 1.7px;
             flex-shrink: 0;
         }
         .admin-main {
@@ -144,7 +144,7 @@
             min-height: 100vh;
         }
         .admin-topbar {
-            background: linear-gradient(135deg, #FFFFFF 0%, #FCF9F4 100%);
+            background: linear-gradient(135deg, #fffcfc 0%, #fffdf9 100%);
             border-radius: 16px;
             padding: 18px 28px;
             box-shadow: 0 6px 20px rgba(42, 27, 20, 0.035);
