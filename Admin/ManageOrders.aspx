@@ -2,6 +2,88 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="AdminHead" runat="server">
     <style>
+        .haute-status-panel {
+            background: linear-gradient(180deg, #fffefd 0%, #fdfaf7 100%);
+            border: 1px solid #cac0b1;
+            border-radius: 16px;
+            padding: 18px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .haute-status-label {
+            font-size: 11px;
+            font-weight: 700;
+            
+            text-transform: uppercase;
+            color: #6B442A;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 4px;
+        }
+        .haute-status-select {
+            height: 38px !important;
+            padding: 0 34px 0 14px !important;
+            border: 1px solid #D8C5AE !important;
+            border-radius: 11px !important;
+            background-color: #FFFFFF !important;
+            color: #2A1B14 !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 2px 6px rgba(42, 27, 20, 0.03);
+            transition: all 0.2s ease;
+        }
+        .haute-status-select:focus {
+            border-color: #C9A961 !important;
+            box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.18) !important;
+        }
+        .btn-haute-save-status {
+            height: 38px;
+            padding: 0 20px;
+            border-radius: 11px;
+            background-color: #872F35 !important;
+            border: 1px solid #872F35 !important;
+            color: #FFFFFF !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            box-shadow: 0 6px 14px rgba(135, 47, 53, 0.2);
+            transition: all 0.2s ease;
+        }
+        .btn-haute-save-status:hover {
+            background-color: #6E2328 !important;
+            border-color: #6E2328 !important;
+            transform: translateY(-1px);
+        }
+        .btn-haute-quick-next {
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 11px;
+            background-color: #FFFFFF !important;
+            border: 1px solid #C9A961 !important;
+            color: #7A3B3B !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+        }
+        .btn-haute-quick-next:hover {
+            background-color: #F6ECE0 !important;
+            border-color: #872F35 !important;
+            color: #872F35 !important;
+            transform: translateY(-1px);
+        }
+        .haute-status-hint {
+            font-size: 12px;
+            color: #7D6B62;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
         .haute-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -367,20 +449,68 @@
                 width: 100% !important;
             }
         }
-        @media print {
-            body * { visibility: hidden; }
-            #printableInvoice, #printableInvoice * { visibility: visible; }
-            #printableInvoice {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
+       @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            html, body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            body * {
+                visibility: hidden !important;
+            }
+            .admin-sidebar,
+            .sidebar,
+            .admin-topbar,
+            .topbar,
+            header,
+            nav,
+            .admin-page-header,
+            .admin-card:not(#<%= pnlOrderDetailModal.ClientID %>),
+            .order-status-controls,
+            .btn,
+            button,
+            #hauteNotifyBackdrop {
+                display: none !important;
+            }
+            #<%= pnlOrderDetailModal.ClientID %>,
+            #<%= pnlOrderDetailModal.ClientID %> > div:first-child,
+            #<%= pnlOrderDetailModal.ClientID %> > div:last-child {
                 border: none !important;
-                padding: 12px !important;
+                box-shadow: none !important;
+                background: #FFFFFF !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            #<%= pnlOrderDetailModal.ClientID %> > div:first-child,
+            #<%= pnlOrderDetailModal.ClientID %> > div:last-child {
+                display: none !important;
+            }
+            #printableInvoice,
+            #printableInvoice * {
+                visibility: visible !important;
+            }
+            #printableInvoice {
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            #printableInvoice .table-responsive {
+                overflow: visible !important;
             }
             #printableInvoice .invoice-sign-col {
-                width: 33.333333%;
-                flex: 0 0 auto;
+                width: 33.333333% !important;
+                flex: 0 0 auto !important;
             }
         }
     </style>
@@ -536,7 +666,7 @@
         </div>
 
         <% if (CurrentSelectedOrder != null) { %>
-        <div id="printableInvoice" class="p-3 p-md-4 bg-white border rounded-3 mb-4" style="border-color: #2A1B14 !important;">
+        <div id="printableInvoice" class="p-3 p-md-4 bg-white border rounded-3 mb-4" style="border-color: #a8a5a4 !important;">
             <div class="d-flex flex-wrap justify-content-between align-items-start pb-3 border-bottom mb-3 gap-3">
                 <div>
                     <h4 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif; color: #7A3B3B;">HAUTE Flowers</h4>
@@ -555,22 +685,29 @@
                 <div class="col-md-6">
                     <strong>Người nhận:</strong> <%= CurrentSelectedOrder.HoTenNguoiNhan %> (<%= CurrentSelectedOrder.SoDienThoaiNguoiNhan %>)
                 </div>
-                <div class="col-12">
-                    <strong>Địa chỉ giao:</strong> <%= CurrentSelectedOrder.DiaChiGiaoHang %>
-                </div>
                 <div class="col-md-6">
                     <strong>Thời gian giao hẹn:</strong> <%= CurrentSelectedOrder.NgayGiaoHang.ToString("dd/MM/yyyy") %> - <%= CurrentSelectedOrder.GioGiaoHang %>
                 </div>
-                <div class="col-md-6">
+               <div class="col-md-6">
                     <strong>Thanh toán:</strong>
                     <%= CurrentSelectedOrder.PhuongThucThanhToan == "COD" ? "Tiền mặt khi nhận (COD)" : "Chuyển khoản VietQR" %>
-                    — <span class="fw-bold <%= CurrentSelectedOrder.TrangThaiThanhToan == "DaThanhToan" ? "text-success" : "text-warning" %>">
+                    — <span class="fw-bold" style="<%= CurrentSelectedOrder.TrangThaiThanhToan == "DaThanhToan" ? "color: #8A6824;" : "color: #872F35;" %>">
                         <%= CurrentSelectedOrder.TrangThaiThanhToan == "DaThanhToan" ? "Đã thanh toán" : "Chưa thanh toán" %>
                     </span>
                 </div>
-                <% if (!string.IsNullOrWhiteSpace(CurrentSelectedOrder.LoiNhanThiep)) { %>
+                <div class="col-12">
+                    <strong>Địa chỉ giao:</strong> <%= CurrentSelectedOrder.DiaChiGiaoHang %>
+                </div>
+               <% if (!string.IsNullOrWhiteSpace(CurrentSelectedOrder.LoiNhanThiep)) { %>
                 <div class="col-12 p-2 rounded mt-1" style="background-color: #FFFDF9; border: 1px dashed #2A1B14;">
                     <strong>Thiệp chúc viết tay:</strong> <em>"<%= CurrentSelectedOrder.LoiNhanThiep %>"</em>
+                </div>
+                <% } %>
+
+                <%-- DÁN THÊM ĐOẠN NÀY VÀO ĐÂY --%>
+                <% if (!string.IsNullOrWhiteSpace(CurrentSelectedOrder.GhiChu)) { %>
+                <div class="col-12 p-2 rounded mt-1" style="background-color: #FAF4EC; border: 1px dashed #872F35; color: #4A3B35;">
+                    <strong style="color: #872F35;">Ghi chú cho Florist:</strong> <%= CurrentSelectedOrder.GhiChu %>
                 </div>
                 <% } %>
             </div>
@@ -629,11 +766,16 @@
         </div>
         <% } %>
 
-        <div class="p-3 bg-light rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="haute-status-panel">
             <div class="d-flex flex-wrap align-items-center gap-2 order-status-controls">
-                <span class="fw-bold text-dark me-1" style="font-size: 13.5px;">Cập nhật trạng thái:</span>
+                <span class="haute-status-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                    Cập nhật trạng thái:
+                </span>
 
-                <asp:DropDownList ID="ddlUpdateStatus" runat="server" CssClass="form-select form-select-sm" style="width: 190px;" onchange="syncOrderPaymentState()">
+                <asp:DropDownList ID="ddlUpdateStatus" runat="server" CssClass="form-select haute-status-select" style="width: 185px;" onchange="syncOrderPaymentState()">
                     <asp:ListItem Text="Chờ xác nhận" Value="CHO_XAC_NHAN"></asp:ListItem>
                     <asp:ListItem Text="Đang cắm hoa" Value="DANG_CAM_HOA"></asp:ListItem>
                     <asp:ListItem Text="Đang giao hoa" Value="DANG_GIAO"></asp:ListItem>
@@ -641,17 +783,22 @@
                     <asp:ListItem Text="Đã hủy" Value="DA_HUY"></asp:ListItem>
                 </asp:DropDownList>
 
-                <asp:DropDownList ID="ddlUpdatePayment" runat="server" CssClass="form-select form-select-sm" style="width: 180px;">
+                <asp:DropDownList ID="ddlUpdatePayment" runat="server" CssClass="form-select haute-status-select" style="width: 185px;">
                     <asp:ListItem Text="Chưa thanh toán" Value="ChuaThanhToan"></asp:ListItem>
                     <asp:ListItem Text="Đã thanh toán" Value="DaThanhToan"></asp:ListItem>
                 </asp:DropDownList>
 
-                <asp:Button ID="btnSaveStatus" runat="server" Text="LƯU TRẠNG THÁI" CssClass="btn btn-sm btn-dark" style="background-color: #872F35; border: none;" OnClick="btnSaveStatus_Click" />
+                <asp:Button ID="btnSaveStatus" runat="server" Text="Lưu trạng thái" CssClass="btn btn-haute-save-status" OnClick="btnSaveStatus_Click" />
 
-                <asp:Button ID="btnQuickNextStep" runat="server" Visible="false" CssClass="btn btn-sm btn-success" OnClick="btnQuickNextStep_Click" />
+                <asp:Button ID="btnQuickNextStep" runat="server" Visible="false" CssClass="btn btn-haute-quick-next" OnClick="btnQuickNextStep_Click" />
             </div>
 
-            <asp:Label ID="lblStatusHint" runat="server" CssClass="text-muted small fst-italic"></asp:Label>
+            <div class="haute-status-hint">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9C7228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                <asp:Label ID="lblStatusHint" runat="server" CssClass="fst-italic"></asp:Label>
+            </div>
         </div>
     </asp:Panel>
         </ContentTemplate>

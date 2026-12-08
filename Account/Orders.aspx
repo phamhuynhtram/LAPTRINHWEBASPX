@@ -249,6 +249,12 @@
                                 <div>
                                     <strong style="color: #2A1B14;">Lịch giao dự kiến:</strong> <%# Convert.ToDateTime(Eval("NgayGiaoHang")).ToString("dd/MM/yyyy") %> <span class="mx-1">|</span> <%# Eval("GioGiaoHang") %>
                                 </div>
+                                <%# Eval("LoiNhanThiep") != null && !string.IsNullOrWhiteSpace(Eval("LoiNhanThiep").ToString())
+                                    ? "<div class='mt-1'><strong style='color: #9C7228;'>Lời nhắn thiệp:</strong> <em>\"" + Server.HtmlEncode(Eval("LoiNhanThiep").ToString()) + "\"</em></div>"
+                                    : "" %>
+                                <%# Eval("GhiChu") != null && !string.IsNullOrWhiteSpace(Eval("GhiChu").ToString())
+                                    ? "<div class='mt-1'><strong style='color: #872F35;'>Ghi chú cho Florist:</strong> " + Server.HtmlEncode(Eval("GhiChu").ToString()) + "</div>"
+                                    : "" %>
                             </div>
                             <div class="text-end text-nowrap">
                                 <span class="text-muted">Tổng thanh toán:</span>

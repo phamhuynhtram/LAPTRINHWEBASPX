@@ -510,18 +510,28 @@
             </div>
 
             <div class="chat-widget-body" id="chatTabReply" style="display: none;">
-                <div class="input-group input-group-sm mb-2">
-                    <input type="text" id="txtLookupPhone" class="form-control" autocomplete="off" placeholder="Nhập SĐT đã gửi tin nhắn..." onkeydown="if(event.key==='Enter'){ loadChatReplies(); return false; }" />
-                    <button type="button" class="btn btn-dark" style="background-color: #872F35; border: none;" onclick="loadChatReplies()">Xem</button>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <input type="text" id="txtLookupPhone" class="form-control form-control-sm px-3" autocomplete="off" placeholder="Nhập SĐT đã gửi tin nhắn..." style="border-radius: 5px; border: 1px solid #c3c3c3; font-size: 12.5px;" onkeydown="if(event.key==='Enter'){ loadChatReplies(); return false; }" />
+                    <button type="button" class="btn btn-sm p-1 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="background: transparent; border: none; color: #872F35; box-shadow: none;" title="Tìm phản hồi" onclick="loadChatReplies()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
                 </div>
                 <div id="chatRepliesList" style="max-height: 210px; overflow-y: auto; font-size: 12.5px;">
                     <div class="text-muted text-center py-3">Nhập số điện thoại của bạn để xem lời giải đáp từ HAUTE Flowers.</div>
                 </div>
                 <div id="quickReplyComposer" style="display: none; border-top: 1px solid #EAE0D5; padding-top: 8px; margin-top: 8px;">
-                    <input type="text" id="txtQuickReplyName" class="form-control form-control-sm mb-1" autocomplete="off" placeholder="Tên của bạn..." style="font-size: 12px;" />
-                    <div class="input-group input-group-sm">
-                        <input type="text" id="txtQuickReplyMsg" class="form-control" autocomplete="off" placeholder="Nhắn tiếp cho shop..." onkeydown="if(event.key==='Enter'){ sendQuickReply(); return false; }" />
-                        <button type="button" class="btn btn-dark" style="background-color: #872F35; border: none;" onclick="sendQuickReply()">Gửi</button>
+                    <input type="text" id="txtQuickReplyName" class="form-control form-control-sm mb-1" autocomplete="off" disabled="disabled" placeholder="Tên của bạn..." style="font-size: 12px; background-color: #F7F3ED; color: #5E4D48; border-color: #DFD5C7;" />
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="text" id="txtQuickReplyMsg" class="form-control form-control-sm px-3" autocomplete="off" placeholder="Nhắn tiếp cho shop..." style="border-radius: 5px; border: 1px solid #c3c3c3; font-size: 12.5px;" onkeydown="if(event.key==='Enter'){ sendQuickReply(); return false; }" />
+                        <button type="button" class="btn btn-sm p-1 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="background: transparent; border: none; color: #872F35; box-shadow: none;" title="Gửi tin nhắn" onclick="sendQuickReply()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>

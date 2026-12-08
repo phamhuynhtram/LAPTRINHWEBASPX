@@ -149,6 +149,15 @@
             justify-content: center;
             letter-spacing: 0.5px;
         }
+        .florist-note-card {
+            background-color: #FAF4EC;
+            border: 1px dashed #D8C092;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-top: 8px;
+            font-size: 13.5px;
+            color: #4A3B35;
+        }
         .btn-haute-outline {
             border: 1px solid #C9A961;
             color: #5E4338;
@@ -280,32 +289,45 @@
                     </div>
                     
                     <%
-                        string cleanAddress = (CurrentOrder.DiaChiGiaoHang ?? "").Replace("))", ")").Replace(" (", " - ").TrimEnd(')');
+                        string rawAddr = (CurrentOrder.DiaChiGiaoHang ?? "").Replace("))", ")").Replace(" (", " - ").TrimEnd(')');
+                        int shipNoteIdx = rawAddr.IndexOf(" - Nội ô");
+                        if (shipNoteIdx == -1) shipNoteIdx = rawAddr.IndexOf(" - Ngoại ô");
+                        if (shipNoteIdx == -1) shipNoteIdx = rawAddr.IndexOf(" - TP. Sa Đéc");
+                        string cleanAddress = shipNoteIdx > 0 ? rawAddr.Substring(0, shipNoteIdx).Trim() : rawAddr;
                     %>
-                    <div class="row g-2 mb-3" style="font-size: 13.5px; color: #4A3B35; line-height: 1.65;">
-                        <div class="col-sm-6">
-                            Người nhận: <strong><%= CurrentOrder.HoTenNguoiNhan %></strong> <span class="text-muted mx-1">-</span> <strong><%= CurrentOrder.SoDienThoaiNguoiNhan %></strong>
+                    <div class="d-flex flex-column gap-2 mb-4" style="font-size: 13.5px; color: #2A1B14;">
+                        <div class="d-flex flex-column flex-sm-row gap-1 gap-sm-3">
+                            <span class="text-uppercase text-muted" style="min-width: 145px; font-size: 11px; letter-spacing: 1.2px; font-weight: 600; padding-top: 2px;">Người nhận</span>
+                            <span><strong><%= CurrentOrder.HoTenNguoiNhan %></strong> - <%= CurrentOrder.SoDienThoaiNguoiNhan %></span>
                         </div>
-                        <div class="col-sm-6">
-                            Thời gian giao: <strong><%= CurrentOrder.NgayGiaoHang.ToString("dd/MM/yyyy") %></strong> <span class="text-muted mx-1">|</span> <strong><%= CurrentOrder.GioGiaoHang %></strong>
+                        <div class="d-flex flex-column flex-sm-row gap-1 gap-sm-3">
+                            <span class="text-uppercase text-muted" style="min-width: 145px; font-size: 11px; letter-spacing: 1.2px; font-weight: 600; padding-top: 2px;">Thời gian giao</span>
+                            <span><strong><%= CurrentOrder.NgayGiaoHang.ToString("dd/MM/yyyy") %></strong> - <%= CurrentOrder.GioGiaoHang %></span>
                         </div>
-                        <div class="col-12">
-                            Địa chỉ giao: <strong><%= cleanAddress %></strong>
+                        <div class="d-flex flex-column flex-sm-row gap-1 gap-sm-3">
+                            <span class="text-uppercase text-muted" style="min-width: 145px; font-size: 11px; letter-spacing: 1.2px; font-weight: 600; padding-top: 2px;">Địa chỉ giao</span>
+                            <span class="fw-semibold"><%= cleanAddress %></span>
                         </div>
-                        <% if (!string.IsNullOrEmpty(CurrentOrder.LoiNhanThiep)) { %>
-                            <div class="col-12">
-                                <div class="gift-note-card">
-                                    <div>
-                                        <span class="gift-note-label">Lời Nhắn Thiệp Viết Tay</span>
-                                        <p class="gift-note-text">&ldquo;<%= CurrentOrder.LoiNhanThiep %>&rdquo;</p>
-                                    </div>
-                                    <div class="gift-note-wax" title="Huỳnh Trâm Flowers">HT</div>
+
+                        <% if (!string.IsNullOrWhiteSpace(CurrentOrder.LoiNhanThiep)) { %>
+                            <div class="gift-note-card">
+                                <div>
+                                    <span class="gift-note-label">Lời Nhắn Thiệp Viết Tay</span>
+                                    <p class="gift-note-text">&ldquo;<%= CurrentOrder.LoiNhanThiep %>&rdquo;</p>
                                 </div>
+                                <div class="gift-note-wax" title="Huỳnh Trâm Flowers">HT</div>
+                            </div>
+                        <% } %>
+
+                        <% if (!string.IsNullOrWhiteSpace(CurrentOrder.GhiChu)) { %>
+                            <div class="florist-note-card">
+                                <span class="gift-note-label" style="margin-bottom: 2px;">Ghi Chú Cho Florist</span>
+                                <span><%= CurrentOrder.GhiChu %></span>
                             </div>
                         <% } %>
                     </div>
 
-                    <div class="table-responsive mt-3">
+                    <div class="table-responsive pt-3" style="border-top: 1px solid #E6DCD0;">
                         <table class="table table-sm mb-0" style="font-size: 13.5px;">
                             <thead>
                                 <tr class="text-muted" style="border-bottom: 1px solid #E2D7C9;">

@@ -86,17 +86,17 @@
             color: #FFFFFF;
         }
         .luxury-alert {
-        background-color: #FDF4F3;
-        border: 1px solid #EBCAC7;
-        border-radius: 12px;
-        padding: 13px 18px;
-        color: #6E2328;
-        font-size: 13.5px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        box-shadow: 0 4px 14px rgba(135, 47, 53, 0.05);
-    }
+            background-color: #FDF4F3;
+            border: 1px solid #EBCAC7;
+            border-radius: 12px;
+            padding: 13px 18px;
+            color: #6E2328;
+            font-size: 13.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 14px rgba(135, 47, 53, 0.05);
+        }
     </style>
 </asp:Content>
 

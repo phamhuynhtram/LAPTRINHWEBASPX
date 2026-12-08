@@ -42,7 +42,23 @@ namespace HuynhTramFlowers.Admin
             var allBouquets = boHoaDAL.GetAll();
             litTotalFlowers.Text = allBouquets.Count.ToString();
 
-            var topFlowers = DatabaseHelper.ExecuteQuery("EXEC sp_TopHoaBanChay 5");
+            string sqlTopFlowers = @"
+                SELECT TOP 5 
+                    bh.MaBoHoa,
+                    bh.TenBoHoa,
+                    bh.HinhAnhChinh,
+                    dm.TenDanhMuc,
+                    SUM(ct.SoLuong) AS TongSoLuongBan,
+                    SUM(ct.ThanhTien) AS TongDoanhThuHoa
+                FROM ChiTietDonHang ct
+                INNER JOIN DonHang dh ON ct.MaDonHang = dh.MaDonHang
+                INNER JOIN BoHoa bh ON ct.MaBoHoa = bh.MaBoHoa
+                LEFT JOIN DanhMuc dm ON bh.MaDanhMuc = dm.MaDanhMuc
+                WHERE dh.TrangThaiDonHang <> 'DA_HUY'
+                GROUP BY bh.MaBoHoa, bh.TenBoHoa, bh.HinhAnhChinh, dm.TenDanhMuc
+                ORDER BY TongSoLuongBan DESC";
+
+            var topFlowers = DatabaseHelper.ExecuteQuery(sqlTopFlowers);
             rptTopFlowers.DataSource = topFlowers;
             rptTopFlowers.DataBind();
         }
