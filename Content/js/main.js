@@ -1,64 +1,10 @@
-/* ==========================================================================
-   HUYNHTRAM FLOWERS - MAIN JAVASCRIPT
-   Xử lý tương tác Luxury: Carousel, Wishlist, Giỏ hàng, Modal Đăng nhập, Chat widget, VietQR
-   ========================================================================== */
-
+// @ts-nocheck
 document.addEventListener('DOMContentLoaded', function () {
-    initWishlist();
     initChatWidget();
     initFilterTabs();
     initVoucherCopy();
 });
 
-// 1. WISHLIST MANAGEMENT (Lưu trữ và đồng bộ yêu thích)
-function initWishlist() {
-    let wishlist = JSON.parse(localStorage.getItem('ht_wishlist') || '[]');
-    updateWishlistBadge(wishlist.length);
-
-    document.querySelectorAll('.wishlist-heart-btn').forEach(btn => {
-        let flowerId = btn.getAttribute('data-id');
-        if (wishlist.includes(flowerId)) {
-            btn.classList.add('active');
-            btn.innerHTML = '♥';
-        }
-
-        btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            toggleWishlist(flowerId, btn);
-        });
-    });
-}
-
-function toggleWishlist(flowerId, btn) {
-    let wishlist = JSON.parse(localStorage.getItem('ht_wishlist') || '[]');
-    let idx = wishlist.indexOf(flowerId);
-
-    if (idx === -1) {
-        wishlist.push(flowerId);
-        btn.classList.add('active');
-        btn.innerHTML = '♥';
-        showToast('Đã thêm bó hoa vào danh sách yêu thích!');
-    } else {
-        wishlist.splice(idx, 1);
-        btn.classList.remove('active');
-        btn.innerHTML = '♡';
-        showToast('Đã xóa bó hoa khỏi danh sách yêu thích.');
-    }
-
-    localStorage.setItem('ht_wishlist', JSON.stringify(wishlist));
-    updateWishlistBadge(wishlist.length);
-}
-
-function updateWishlistBadge(count) {
-    let badge = document.getElementById('wishlistCountBadge');
-    if (badge) {
-        badge.innerText = count;
-        badge.style.display = count > 0 ? 'flex' : 'none';
-    }
-}
-
-// 2. PILL FILTER TABS (Lọc danh mục trang chủ tức thì)
 function initFilterTabs() {
     const tabs = document.querySelectorAll('.pill-tab-btn');
     const cards = document.querySelectorAll('.flower-card-col');
@@ -83,7 +29,6 @@ function initFilterTabs() {
     });
 }
 
-// 3. TOAST NOTIFICATION
 function showToast(message, isError = false) {
     let toast = document.getElementById('htToast');
     if (!toast) {
@@ -119,7 +64,6 @@ function showToast(message, isError = false) {
     }, 2800);
 }
 
-// 4. LIVE CHAT WIDGET
 function initChatWidget() {
     const fab = document.getElementById('chatFabBtn');
     const box = document.getElementById('chatWidgetBox');
@@ -138,7 +82,6 @@ function initChatWidget() {
     }
 }
 
-// 5. COPY VOUCHER CODE
 function initVoucherCopy() {
     document.querySelectorAll('.btn-copy-voucher').forEach(btn => {
         btn.addEventListener('click', function () {
@@ -154,10 +97,7 @@ function initVoucherCopy() {
     });
 }
 
-// 6. VIETQR GENERATOR (Sinh ảnh mã QR thanh toán Napas tự động)
 function generateVietQR(bankCode, accountNo, accountName, amount, orderCode) {
-    // URL chuẩn VietQR API QuickLink
-    // format: https://img.vietqr.io/image/<BANK_ID>-<ACCOUNT_NO>-compact2.jpg?amount=<AMOUNT>&addInfo=<DESCRIPTION>&accountName=<NAME>
     const safeName = encodeURIComponent(accountName);
     const safeInfo = encodeURIComponent(orderCode);
     return `https://img.vietqr.io/image/${bankCode}-${accountNo}-compact2.jpg?amount=${amount}&addInfo=${safeInfo}&accountName=${safeName}`;

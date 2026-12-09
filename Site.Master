@@ -584,6 +584,9 @@
     <script src="<%= ResolveUrl("~/Content/js/main.js") %>"></script>
     <script>
         // @ts-nocheck
+        var wishlistHandlerUrl = '<%= ResolveUrl("~/WishlistHandler.ashx") %>';
+        var serverWishlistIds = [];
+
         document.addEventListener('DOMContentLoaded', function () {
             var currentPath = window.location.pathname.toLowerCase();
             var navLinks = document.querySelectorAll('.main-header .nav-link-custom');
@@ -596,15 +599,6 @@
                     (currentPath.endsWith('/') && href.endsWith('/default.aspx')) ||
                     (href.endsWith('/flowers.aspx') && currentPath.endsWith('/flowerdetail.aspx'))) {
                     link.classList.add('active');
-                }
-
-                var isGuest = document.querySelector('[id$="pnlGuest"]') !== null;
-                if (isGuest) {
-                    var wlBadge = document.getElementById('wishlistCountBadge');
-                    if (wlBadge) {
-                        wlBadge.textContent = '0';
-                        wlBadge.style.display = 'none';
-                    }
                 }
             });
 
@@ -643,6 +637,8 @@
 
                 handleHeaderScroll();
             }
+
+            loadWishlistFromServer();
         });
 
         function searchFlowers() {
@@ -826,24 +822,119 @@
             formData.append('sdt', sdt);
             formData.append('noiDung', msg);
 
-    fetch('<%= ResolveUrl("~/SendChat.ashx") %>', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-        body: formData.toString()
-    })
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-            if (data && data.success) {
-                msgInput.value = '';
-                loadChatReplies();
-            } else {
-                showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
+            fetch('<%= ResolveUrl("~/SendChat.ashx") %>', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: formData.toString()
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.success) {
+                        msgInput.value = '';
+                        loadChatReplies();
+                    } else {
+                        showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
+                    }
+                })
+                .catch(function () {
+                    showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
+                });
+        }
+
+        function applyWishlistState(ids) {
+            serverWishlistIds = Array.isArray(ids) ? ids.map(Number).filter(function (n) { return n > 0; }) : [];
+            var badge = document.getElementById('wishlistCountBadge');
+
+            if (badge) {
+                if (serverWishlistIds.length > 0) {
+                    badge.textContent = serverWishlistIds.length;
+                    badge.style.display = 'inline-flex';
+                } else {
+                    badge.textContent = '0';
+                    badge.style.display = 'none';
+                }
             }
-        })
-        .catch(function () {
-            showToast('Lỗi kết nối máy chủ, vui lòng thử lại sau!', true);
-        });
-}
+
+            document.querySelectorAll('.wishlist-heart-btn').forEach(function (btn) {
+                var id = Number(btn.getAttribute('data-id'));
+                if (serverWishlistIds.indexOf(id) !== -1) {
+                    btn.classList.add('active', 'liked', 'favorited', 'is-favorite');
+                    btn.innerHTML = '♥';
+                } else {
+                    btn.classList.remove('active', 'liked', 'favorited', 'is-favorite');
+                    btn.innerHTML = '♡';
+                }
+            });
+
+            if (typeof renderWishlistPage === 'function') {
+                renderWishlistPage(serverWishlistIds);
+            }
+        }
+
+        function loadWishlistFromServer() {
+            fetch(wishlistHandlerUrl + '?action=list', {
+                method: 'GET',
+                credentials: 'same-origin'
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.success && Array.isArray(data.ids)) {
+                        applyWishlistState(data.ids);
+                    } else {
+                        applyWishlistState([]);
+                    }
+                })
+                .catch(function () {
+                    applyWishlistState([]);
+                });
+        }
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.wishlist-heart-btn');
+            if (!btn) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            var id = Number(btn.getAttribute('data-id'));
+            if (!id) return;
+
+            var formData = new URLSearchParams();
+            formData.append('action', 'toggle');
+            formData.append('maBoHoa', id);
+
+            fetch(wishlistHandlerUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                body: formData.toString()
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.requireLogin) {
+                        if (typeof promptLogin === 'function') {
+                            promptLogin(window.location.href);
+                        } else {
+                            window.location.href = '<%= ResolveUrl("~/Account/Login.aspx") %>?returnUrl=' + encodeURIComponent(window.location.href);
+                        }
+                        return;
+                    }
+
+                    if (data && data.success) {
+                        applyWishlistState(data.ids || []);
+                        if (typeof showToast === 'function') {
+                            showToast(data.added ? 'Đã thêm vào danh sách bó hoa yêu thích!' : 'Đã bỏ khỏi danh sách yêu thích.');
+                        }
+                    } else if (typeof showToast === 'function') {
+                        showToast((data && data.message) ? data.message : 'Không thể cập nhật yêu thích.', true);
+                    }
+                })
+                .catch(function () {
+                    if (typeof showToast === 'function') {
+                        showToast('Lỗi kết nối máy chủ, vui lòng thử lại!', true);
+                    }
+                });
+        }, true);
 </script>
     <asp:ContentPlaceHolder ID="ScriptsContent" runat="server">
     </asp:ContentPlaceHolder>

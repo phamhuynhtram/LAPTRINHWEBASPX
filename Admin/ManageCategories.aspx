@@ -241,16 +241,15 @@
             color: #FFFFFF !important;
             box-shadow: 0 6px 14px rgba(135, 47, 53, 0.28);
         }
-         .haute-pager-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-top: 14px;
-      margin-top: 6px;
-      border-top: 1px solid #F0E8DC;
-  }
+        .haute-pager-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-top: 14px;
+            margin-top: 0;
+        }
         .haute-pager-info {
             font-size: 12px;
             color: #7D6B62;
@@ -540,75 +539,75 @@
         }
 
         function filterCategoryTable(resetPage) {
-            var grid = document.getElementById('<%= gvCategories.ClientID %>');
-            if (!grid) return;
+    var grid = document.getElementById('<%= gvCategories.ClientID %>');
+    if (!grid) return;
 
-            if (resetPage) {
-                categoryCurrentPage = 1;
-            }
+    if (resetPage) {
+        categoryCurrentPage = 1;
+    }
 
-            var searchInput = document.getElementById('txtSearchCategory');
-            var ddlDensity = document.getElementById('ddlFilterCatDensity');
+    var searchInput = document.getElementById('txtSearchCategory');
+    var ddlDensity = document.getElementById('ddlFilterCatDensity');
 
-            var keyword = normalizeText(searchInput ? searchInput.value : '');
-            var density = ddlDensity ? ddlDensity.value : '';
+    var keyword = normalizeText(searchInput ? searchInput.value : '');
+    var density = ddlDensity ? ddlDensity.value : '';
 
-            var rows = grid.querySelectorAll('tr');
-            var matchedRows = [];
+    var rows = grid.querySelectorAll('tr');
+    var matchedRows = [];
 
-            for (var i = 1; i < rows.length; i++) {
-                var cells = rows[i].cells;
-                if (!cells || cells.length < 4) continue;
+    for (var i = 1; i < rows.length; i++) {
+        var cells = rows[i].cells;
+        if (!cells || cells.length < 4) continue;
 
-                var nameText = normalizeText(cells[1].innerText);
-                var countVal = parseInt(cells[2].innerText.trim(), 10) || 0;
-                var descText = normalizeText(cells[3].innerText);
+        var nameText = normalizeText(cells[1].innerText);
+        var countVal = parseInt(cells[2].innerText.trim(), 10) || 0;
+        var descText = normalizeText(cells[3].innerText);
 
-                var matchKeyword = !keyword || nameText.indexOf(keyword) !== -1 || descText.indexOf(keyword) !== -1;
-                var matchDensity = true;
-                if (density === 'HAS_ITEMS') {
-                    matchDensity = countVal > 0;
-                } else if (density === 'EMPTY') {
-                    matchDensity = countVal === 0;
-                }
-
-                if (matchKeyword && matchDensity) {
-                    matchedRows.push(rows[i]);
-                } else {
-                    rows[i].style.display = 'none';
-                }
-            }
-
-            var totalItems = matchedRows.length;
-            var totalPages = Math.max(1, Math.ceil(totalItems / categoryPageSize));
-            if (categoryCurrentPage > totalPages) {
-                categoryCurrentPage = totalPages;
-            }
-
-            var start = (categoryCurrentPage - 1) * categoryPageSize;
-            var end = start + categoryPageSize;
-
-            for (var j = 0; j < matchedRows.length; j++) {
-                matchedRows[j].style.display = (j >= start && j < end) ? '' : 'none';
-            }
-
-            renderCategoryPagination(totalItems, totalPages);
+        var matchKeyword = !keyword || nameText.indexOf(keyword) !== -1 || descText.indexOf(keyword) !== -1;
+        var matchDensity = true;
+        if (density === 'HAS_ITEMS') {
+            matchDensity = countVal > 0;
+        } else if (density === 'EMPTY') {
+            matchDensity = countVal === 0;
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
-            filterCategoryTable(true);
-        });
-
-        if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
-                filterCategoryTable(false);
-            });
+        if (matchKeyword && matchDensity) {
+            matchedRows.push(rows[i]);
+        } else {
+            rows[i].style.display = 'none';
         }
+    }
 
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeHauteNotifyModal();
-            }
-        });
-    </script>
+    var totalItems = matchedRows.length;
+    var totalPages = Math.max(1, Math.ceil(totalItems / categoryPageSize));
+    if (categoryCurrentPage > totalPages) {
+        categoryCurrentPage = totalPages;
+    }
+
+    var start = (categoryCurrentPage - 1) * categoryPageSize;
+    var end = start + categoryPageSize;
+
+    for (var j = 0; j < matchedRows.length; j++) {
+        matchedRows[j].style.display = (j >= start && j < end) ? '' : 'none';
+    }
+
+    renderCategoryPagination(totalItems, totalPages);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    filterCategoryTable(true);
+});
+
+if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+    Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+        filterCategoryTable(false);
+    });
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        closeHauteNotifyModal();
+    }
+});
+</script>
 </asp:Content>

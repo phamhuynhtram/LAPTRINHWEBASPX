@@ -2,10 +2,18 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
-        .wishlist-header-wrap {
-            border-bottom: 1px solid #EFE7DE;
-            padding-bottom: 20px;
-            margin-bottom: 32px;
+        .wishlist-page-section {
+            background-color: #FFFBF7;
+            min-height: 75vh;
+            padding-top: 28px;
+            padding-bottom: 56px;
+            display: flex;
+            flex-direction: column;
+        }
+        .wishlist-page-section > .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
         .btn-remove-wishlist {
             position: absolute;
@@ -31,14 +39,23 @@
             border-color: #872F35;
             transform: scale(1.05);
         }
+        .wishlist-empty-wrap {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 0;
+        }
         .wishlist-empty-box {
             background-color: #FFFFFF;
             border: 1px solid #EAE0D5;
             border-radius: 24px;
-            padding: 60px 24px;
+            padding: 56px 28px;
             text-align: center;
+            width: 100%;
             max-width: 560px;
-            margin: 20px auto;
+            margin: 0 auto;
             box-shadow: 0 8px 28px rgba(42, 27, 20, 0.04);
         }
         .wishlist-empty-icon {
@@ -57,77 +74,11 @@
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <asp:HiddenField ID="hfWishlistIds" runat="server" />
-    <asp:Button ID="btnSyncWishlist" runat="server" OnClick="btnSyncWishlist_Click" Style="display:none;" />
-
-    <section class="py-3" style="background-color: #FBF8F4; border-bottom: 1px solid #ECE5DE;">
+    <section class="wishlist-page-section">
         <div class="container">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-0" style="font-size: 13px;">
-                    <li class="breadcrumb-item"><a href="<%= ResolveUrl("~/Default.aspx") %>">Trang chủ</a></li>
-                    <li class="breadcrumb-item active">Hoa yêu thích</li>
-                </ol>
-            </nav>
-        </div>
-    </section>
+            <div class="row g-4" id="wishlistContainer"></div>
 
-    <section class="py-5" style="background-color: #FFFBF7; min-height: 65vh;">
-        <div class="container">
-            <div class="wishlist-header-wrap d-flex flex-wrap justify-content-between align-items-end gap-3">
-                <div>
-                    <span class="text-uppercase d-block mb-1" style="font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #9C7228;">
-                        SAVED BOUQUETS
-                    </span>
-                    <h2 class="serif-title mb-1" style="color: #2A1B14; font-size: 2rem;">Danh Sách Bó Hoa Yêu Thích</h2>
-                    <p class="text-muted mb-0" style="font-size: 13.5px;">Những đóa hoa bạn đã lưu lại để trao tặng trong những dịp đặc biệt</p>
-                </div>
-
-                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-outline-dark px-3 py-2" style="border-radius: 12px; font-size: 13px; font-weight: 600; border-color: #D8CEC4; color: #4D3D37;">
-                    Khám phá thêm bộ sưu tập →
-                </a>
-            </div>
-
-            <div class="row g-4" id="wishlistContainer">
-                <asp:Repeater ID="rptWishlist" runat="server" OnItemCommand="rptWishlist_ItemCommand">
-                    <ItemTemplate>
-                        <div class="col-12 col-sm-6 col-md-4 col-xl-3">
-                            <div class="flower-card h-100 d-flex flex-column">
-                                <div class="flower-card-thumb position-relative">
-                                    <%# !string.IsNullOrEmpty(Convert.ToString(Eval("Nhan"))) ? "<span class='badge-tag-left'>" + Eval("Nhan") + "</span>" : "" %>
-                                    
-                                    <asp:LinkButton ID="btnRemove" runat="server" CommandName="Remove" CommandArgument='<%# Eval("MaBoHoa") %>'
-                                        OnClientClick='<%# "removeLocalWishlist(" + Eval("MaBoHoa") + ");" %>'
-                                        CssClass="btn-remove-wishlist" ToolTip="Bỏ khỏi danh sách yêu thích">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
-                                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
-                                        </svg>
-                                    </asp:LinkButton>
-
-                                    <a href='<%# ResolveUrl("~/FlowerDetail.aspx?id=" + Eval("MaBoHoa")) %>'>
-                                        <img src='<%# ResolveUrl(Eval("HinhAnhChinh").ToString()) %>' alt='<%# Eval("TenBoHoa") %>' loading="lazy" />
-                                    </a>
-                                </div>
-
-                                <div class="flower-card-body d-flex flex-column flex-grow-1">
-                                    <h3 class="flower-card-title" style="font-size: 17px;">
-                                        <a href='<%# ResolveUrl("~/FlowerDetail.aspx?id=" + Eval("MaBoHoa")) %>'><%# Eval("TenBoHoa") %></a>
-                                    </h3>
-                                    <div class="flower-card-price mb-2" style="font-size: 16px;">
-                                        <%# string.Format("{0:#,##0} đ", Eval("GiaHienTai")) %>
-                                    </div>
-                                    <div class="mt-auto pt-2">
-                                        <a href='<%# ResolveUrl("~/FlowerDetail.aspx?id=" + Eval("MaBoHoa")) %>' class="btn btn-sm btn-dark w-100 py-2 text-decoration-none" style="background-color: #872F35; border: none; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px;">
-                                            Xem chi tiết &amp; Đặt hoa
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </ItemTemplate>
-                </asp:Repeater>
-            </div>
-
-            <asp:Panel ID="pnlEmptyWishlist" runat="server" Visible="true">
+            <div id="pnlEmptyWishlistClient" class="wishlist-empty-wrap" style="display: none;">
                 <div class="wishlist-empty-box">
                     <div class="wishlist-empty-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16">
@@ -142,81 +93,120 @@
                         Khám Phá Bộ Sưu Tập Hoa
                     </a>
                 </div>
-            </asp:Panel>
+            </div>
         </div>
     </section>
 
+    <script type="application/json" id="flowersJsonData"><%= AllFlowersJson %></script>
+
     <script>
 // @ts-nocheck
-        var wishlistKey = 'huynhtram_wishlist_<%= Session["UserId"] ?? "guest" %>';
+function getAllFlowersSafe() {
+    try {
+        var el = document.getElementById('flowersJsonData');
+        if (!el || !el.textContent) return [];
+        var parsed = JSON.parse(el.textContent);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+        return [];
+    }
+}
 
-        function extractIdsFromStorage() {
-            var allIds = [];
-            var keysToCheck = [wishlistKey, 'huynhtram_wishlist', 'wishlist', 'likedFlowers', 'favoriteFlowers'];
+function removeWishlistItem(id) {
+    var targetId = Number(id);
+    if (!targetId) return;
 
-            for (var i = 0; i < localStorage.length; i++) {
-                var k = localStorage.key(i);
-                if (k && (k.toLowerCase().indexOf('wish') !== -1 || k.toLowerCase().indexOf('fav') !== -1 || k.toLowerCase().indexOf('heart') !== -1)) {
-                    if (keysToCheck.indexOf(k) === -1) {
-                        keysToCheck.push(k);
-                    }
+    var formData = new URLSearchParams();
+    formData.append('action', 'remove');
+    formData.append('maBoHoa', targetId);
+
+    fetch('<%= ResolveUrl("~/WishlistHandler.ashx") %>', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: formData.toString()
+    })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            if (data && data.success) {
+                var ids = data.ids || [];
+                if (typeof applyWishlistState === 'function') {
+                    applyWishlistState(ids);
+                } else {
+                    renderWishlistPage(ids);
                 }
-            }
-
-            keysToCheck.forEach(function (k) {
-                var raw = localStorage.getItem(k);
-                if (!raw) return;
-                try {
-                    var parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        parsed.forEach(function (item) {
-                            var id = typeof item === 'object' && item !== null
-                                ? Number(item.id || item.Id || item.maBoHoa || item.MaBoHoa)
-                                : Number(item);
-                            if (id > 0 && allIds.indexOf(id) === -1) {
-                                allIds.push(id);
-                            }
-                        });
-                    }
-                } catch (e) { }
-            });
-
-            return allIds;
-        }
-
-        function removeLocalWishlist(id) {
-            var targetId = Number(id);
-            for (var i = 0; i < localStorage.length; i++) {
-                var k = localStorage.key(i);
-                if (!k) continue;
-                if (k === wishlistKey || k.toLowerCase().indexOf('wish') !== -1 || k.toLowerCase().indexOf('fav') !== -1) {
-                    var raw = localStorage.getItem(k);
-                    if (!raw) continue;
-                    try {
-                        var arr = JSON.parse(raw);
-                        if (Array.isArray(arr)) {
-                            arr = arr.filter(function (item) {
-                                var itemId = typeof item === 'object' && item !== null
-                                    ? Number(item.id || item.Id || item.maBoHoa || item.MaBoHoa)
-                                    : Number(item);
-                                return itemId !== targetId;
-                            });
-                            localStorage.setItem(k, JSON.stringify(arr));
-                        }
-                    } catch (e) { }
-                }
-            }
-        }
-
-        window.addEventListener('DOMContentLoaded', function () {
-            var isPostBack = '<%= IsPostBack %>' === 'True';
-            if (!isPostBack) {
-                var ids = extractIdsFromStorage();
-                if (ids.length > 0) {
-                    document.getElementById('<%= hfWishlistIds.ClientID %>').value = ids.join(',');
-                    document.getElementById('<%= btnSyncWishlist.ClientID %>').click();
+                if (typeof showToast === 'function') {
+                    showToast('Đã bỏ khỏi danh sách yêu thích.');
                 }
             }
         });
-    </script>
+}
+
+function formatVnd(amount) {
+    return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
+}
+
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function renderWishlistPage(idsParam) {
+    var container = document.getElementById('wishlistContainer');
+    var emptyBox = document.getElementById('pnlEmptyWishlistClient');
+    if (!container || !emptyBox) return;
+
+    var allFlowers = getAllFlowersSafe();
+    var ids = Array.isArray(idsParam) ? idsParam.map(Number) : (typeof serverWishlistIds !== 'undefined' ? serverWishlistIds : []);
+
+    var matched = allFlowers.filter(function (f) {
+        return ids.indexOf(Number(f.MaBoHoa)) !== -1;
+    });
+
+    if (matched.length === 0) {
+        container.innerHTML = '';
+        emptyBox.style.display = 'flex';
+        return;
+    }
+
+    emptyBox.style.display = 'none';
+    var html = '';
+    matched.forEach(function (item) {
+        var badgeHtml = item.Nhan ? '<span class="badge-tag-left">' + escapeHtml(item.Nhan) + '</span>' : '';
+        html += '<div class="col-12 col-sm-6 col-md-4 col-xl-3">' +
+            '<div class="flower-card h-100 d-flex flex-column">' +
+            '<div class="flower-card-thumb position-relative">' +
+            badgeHtml +
+            '<button type="button" onclick="removeWishlistItem(' + Number(item.MaBoHoa) + ')" class="btn-remove-wishlist" title="Bỏ khỏi danh sách yêu thích">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">' +
+            '<path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>' +
+            '</svg>' +
+            '</button>' +
+            '<a href="' + item.DetailUrl + '">' +
+            '<img src="' + item.ImageUrl + '" alt="' + escapeHtml(item.TenBoHoa) + '" loading="lazy" />' +
+            '</a>' +
+            '</div>' +
+            '<div class="flower-card-body d-flex flex-column flex-grow-1">' +
+            '<h3 class="flower-card-title" style="font-size: 17px;">' +
+            '<a href="' + item.DetailUrl + '">' + escapeHtml(item.TenBoHoa) + '</a>' +
+            '</h3>' +
+            '<div class="flower-card-price mb-2" style="font-size: 16px;">' +
+            formatVnd(item.GiaHienTai) +
+            '</div>' +
+            '<div class="mt-auto pt-2">' +
+            '<a href="' + item.DetailUrl + '" class="btn btn-sm btn-dark w-100 py-2 text-decoration-none" style="background-color: #872F35; border: none; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px;">' +
+            'Xem chi tiết &amp; Đặt hoa' +
+            '</a>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+    });
+
+    container.innerHTML = html;
+}
+</script>
 </asp:Content>

@@ -36,8 +36,7 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
     <section class="py-5" style="background-color: #FFFBF7;">
         <div class="container">
-            <h2 class="serif-title mb-1" style="color: #2A1B14;">Giỏ Hàng Của Bạn</h2>
-            <p class="text-muted mb-4" style="font-size: 13.5px;">Kiểm tra các bó hoa đã chọn và áp dụng mã ưu đãi trước khi thanh toán</p>
+            
 
             <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-info py-2 mb-3">
                 <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
@@ -45,7 +44,7 @@
 
             <asp:Panel ID="pnlCartHasItems" runat="server">
                 <div class="row g-4">
-                    <!-- Left: Cart Items List -->
+                    
                     <div class="col-12 col-lg-8">
                         <div class="cart-table-card">
                             <asp:Repeater ID="rptCart" runat="server" OnItemCommand="rptCart_ItemCommand">
@@ -109,12 +108,12 @@
                         </div>
                     </div>
 
-                    <!-- Right: Summary & Voucher -->
+                   
                     <div class="col-12 col-lg-4">
                         <div class="cart-summary-card">
                             <h4 class="serif-title mb-3" style="color: #7A3B3B; font-size: 20px;">Tóm Tắt Đơn Hoa</h4>
 
-                            <!-- Voucher Form -->
+                           
                             <div class="mb-3">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Mã ưu đãi / Voucher</label>
                                 <div class="input-group">
@@ -126,7 +125,7 @@
 
                             <hr />
 
-                            <!-- Financial Summary -->
+                           
                             <div class="d-flex justify-content-between mb-2" style="font-size: 14px;">
                                 <span class="text-muted">Tổng tiền hàng:</span>
                                 <span class="fw-bold"><asp:Literal ID="litSubTotal" runat="server">0 đ</asp:Literal></span>
@@ -163,7 +162,7 @@
                 </div>
             </asp:Panel>
 
-            <!-- Empty Cart Panel -->
+           
             <asp:Panel ID="pnlCartEmpty" runat="server" Visible="false" CssClass="text-center py-5">
                 <div class="mb-3" style="color: #872F35;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" fill="currentColor" viewBox="0 0 16 16">
