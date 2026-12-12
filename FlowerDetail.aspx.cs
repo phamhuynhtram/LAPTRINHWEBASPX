@@ -9,6 +9,7 @@ namespace HuynhTramFlowers
     public partial class FlowerDetail : Page
     {
         private BoHoaDAL boHoaDAL = new BoHoaDAL();
+        private GioHangDAL gioHangDAL = new GioHangDAL();
         public BoHoa CurrentBoHoa { get; set; }
 
         private int ResolveFlowerId()
@@ -101,24 +102,13 @@ namespace HuynhTramFlowers
                 return;
             }
 
+            var user = (NguoiDung)Session["User"];
             var item = BuildCurrentFlowerItem();
-            var cart = Session["Cart"] as List<GioHangItem>;
-            if (cart == null) cart = new List<GioHangItem>();
 
-            var existing = cart.Find(x => x.MaBoHoa == item.MaBoHoa);
-            if (existing != null)
-            {
-                existing.SoLuong += item.SoLuong;
-                if (!string.IsNullOrEmpty(item.LoiNhanThiep))
-                    existing.LoiNhanThiep = item.LoiNhanThiep;
-            }
-            else
-            {
-                cart.Add(item);
-            }
-
-            Session["Cart"] = cart;
+            gioHangDAL.AddOrUpdateItem(user.MaNguoiDung, item.MaBoHoa, item.SoLuong, item.LoiNhanThiep);
+            Session["Cart"] = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
             Session["CheckoutMode"] = "cart";
+
             Response.Redirect("~/Cart.aspx");
         }
 

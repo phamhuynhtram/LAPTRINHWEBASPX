@@ -10,6 +10,7 @@ namespace HuynhTramFlowers
     public partial class Cart : Page
     {
         private MaGiamGiaDAL maGiamGiaDAL = new MaGiamGiaDAL();
+        private GioHangDAL gioHangDAL = new GioHangDAL();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -17,6 +18,12 @@ namespace HuynhTramFlowers
 
             if (!IsPostBack)
             {
+                if (Session["User"] != null)
+                {
+                    var user = (NguoiDung)Session["User"];
+                    Session["Cart"] = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
+                }
+
                 if (Session["VoucherCode"] != null)
                 {
                     txtVoucherCode.Text = Session["VoucherCode"].ToString();
@@ -80,18 +87,35 @@ namespace HuynhTramFlowers
             var item = cart.Find(i => i.MaBoHoa == flowerId);
             if (item == null) return;
 
+            NguoiDung user = Session["User"] as NguoiDung;
+
             if (e.CommandName == "Increase")
             {
                 item.SoLuong++;
+                if (user != null) gioHangDAL.SetItemQuantity(user.MaNguoiDung, flowerId, item.SoLuong);
             }
             else if (e.CommandName == "Decrease")
             {
-                if (item.SoLuong > 1) item.SoLuong--;
-                else cart.Remove(item);
+                if (item.SoLuong > 1)
+                {
+                    item.SoLuong--;
+                    if (user != null) gioHangDAL.SetItemQuantity(user.MaNguoiDung, flowerId, item.SoLuong);
+                }
+                else
+                {
+                    cart.Remove(item);
+                    if (user != null) gioHangDAL.RemoveItem(user.MaNguoiDung, flowerId);
+                }
             }
             else if (e.CommandName == "Remove")
             {
                 cart.Remove(item);
+                if (user != null) gioHangDAL.RemoveItem(user.MaNguoiDung, flowerId);
+            }
+
+            if (user != null)
+            {
+                cart = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
             }
 
             Session["Cart"] = cart;
@@ -100,6 +124,12 @@ namespace HuynhTramFlowers
 
         protected void btnClearCart_Click(object sender, EventArgs e)
         {
+            if (Session["User"] != null)
+            {
+                var user = (NguoiDung)Session["User"];
+                gioHangDAL.ClearCart(user.MaNguoiDung);
+            }
+
             Session["Cart"] = null;
             Session["DiscountAmount"] = null;
             Session["VoucherCode"] = null;

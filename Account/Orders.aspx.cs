@@ -10,6 +10,7 @@ namespace HuynhTramFlowers.Account
     public partial class Orders : Page
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
+        private ThongBaoDAL thongBaoDAL = new ThongBaoDAL();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -49,7 +50,20 @@ namespace HuynhTramFlowers.Account
             if (e.CommandName == "CancelOrder")
             {
                 int orderId = Convert.ToInt32(e.CommandArgument);
+                var order = donHangDAL.GetById(orderId);
+                string orderCode = order != null ? order.MaDonHangCode : null;
+
                 donHangDAL.UpdateStatus(orderId, "DA_HUY");
+
+                try
+                {
+                    var user = (NguoiDung)Session["User"];
+                    if (user != null)
+                    {
+                        thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DA_HUY", orderCode);
+                    }
+                }
+                catch { }
 
                 pnlOrderAlert.Visible = true;
                 pnlOrderAlert.CssClass = "";

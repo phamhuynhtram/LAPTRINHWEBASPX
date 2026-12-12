@@ -12,6 +12,7 @@ namespace HuynhTramFlowers.Account
     public partial class Login : Page
     {
         private NguoiDungDAL nguoiDungDAL = new NguoiDungDAL();
+        private GioHangDAL gioHangDAL = new GioHangDAL();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -56,6 +57,9 @@ namespace HuynhTramFlowers.Account
                 Session["User"] = user;
                 Session["UserId"] = user.MaNguoiDung;
                 Session["UserRole"] = user.TenVaiTro;
+
+                var sessionCart = Session["Cart"] as List<GioHangItem>;
+                Session["Cart"] = gioHangDAL.MergeAndSyncOnLogin(user.MaNguoiDung, sessionCart);
 
                 if (chkRememberMe.Checked)
                 {
@@ -110,6 +114,9 @@ namespace HuynhTramFlowers.Account
                             Session["User"] = user;
                             Session["UserId"] = user.MaNguoiDung;
                             Session["UserRole"] = user.TenVaiTro;
+
+                            var sessionCart = Session["Cart"] as List<GioHangItem>;
+                            Session["Cart"] = gioHangDAL.MergeAndSyncOnLogin(user.MaNguoiDung, sessionCart);
 
                             RedirectAfterLogin(user);
                             return;

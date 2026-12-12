@@ -6,8 +6,8 @@
     <style>
         .lux-stat-card {
             background-color: #FFFFFF;
-            border-radius: 16px;
-            padding: 24px 24px;
+            border-radius: 14px;
+            padding: 14px 16px;
             border: 1px solid #EAE0D5;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
             height: 100%;
@@ -22,34 +22,35 @@
             box-shadow: 0 8px 22px rgba(42, 27, 20, 0.06);
         }
         .lux-stat-label {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
-            letter-spacing: 1.4px;
+            letter-spacing: 1px;
             text-transform: uppercase;
             color: #8C7A6B;
-            margin-bottom: 12px;
+            margin-bottom: 6px;
+            white-space: nowrap;
         }
         .lux-stat-val {
             font-family: 'Be Vietnam Pro', sans-serif;
-            font-size: 25px;
+            font-size: 20px;
             font-weight: 700;
             font-style: normal;
             color: #2A1B14;
             line-height: 1.2;
-            min-height: 34px;
+            min-height: 24px;
             display: flex;
             align-items: baseline;
-            gap: 5px;
+            gap: 4px;
             white-space: nowrap;
         }
         .lux-stat-sub {
-            font-size: 12px;
-            line-height: 1.45;
+            font-size: 11px;
+            line-height: 1.35;
             color: #9A8A7C;
-            margin-top: 14px;
-            padding-top: 12px;
+            margin-top: 8px;
+            padding-top: 7px;
             border-top: 1px dashed #EAE0D5;
-            min-height: 48px;
+            min-height: 0;
         }
         .lux-section-title {
             font-family: 'Be Vietnam Pro', sans-serif;
@@ -265,7 +266,7 @@
             color: #5E4D48 !important;
             border: 1px solid #D8CBB8 !important;
         }
-       .pdf-offscreen-wrapper {
+        .pdf-offscreen-wrapper {
             position: fixed;
             left: 0;
             top: 0;
@@ -326,10 +327,10 @@
         }
         @media (max-width: 575.98px) {
             .lux-stat-card {
-                padding: 18px 18px;
+                padding: 14px 16px;
             }
             .lux-stat-val {
-                font-size: 22px;
+                font-size: 20px;
                 white-space: normal;
                 flex-wrap: wrap;
             }
@@ -352,6 +353,7 @@
                     <a href="<%= ResolveUrl("~/Admin/Dashboard.aspx?period=7DAYS") %>" class='period-btn <%= SelectedPeriod == "7DAYS" ? "active" : "" %>'>7 ngày gần đây</a>
                     <a href="<%= ResolveUrl("~/Admin/Dashboard.aspx?period=THIS_WEEK") %>" class='period-btn <%= SelectedPeriod == "THIS_WEEK" ? "active" : "" %>'>Tuần này</a>
                     <a href="<%= ResolveUrl("~/Admin/Dashboard.aspx?period=THIS_MONTH") %>" class='period-btn <%= SelectedPeriod == "THIS_MONTH" ? "active" : "" %>'>Tháng này</a>
+                    <a href="<%= ResolveUrl("~/Admin/Dashboard.aspx?period=LAST_MONTH") %>" class='period-btn <%= SelectedPeriod == "LAST_MONTH" ? "active" : "" %>'>Tháng trước</a>
                 </div>
                 <span class="text-muted" style="font-size: 11.5px;">
                     (<asp:Literal ID="litDateRangeText" runat="server"></asp:Literal>)
@@ -369,46 +371,58 @@
             </button>
         </div>
 
-        <div class="row g-4 mb-4">
-            <div class="col-12 col-sm-6 col-xl-3">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3 mb-4">
+            <div class="col">
                 <div class="lux-stat-card">
-                    <div class="lux-stat-label">Doanh Thu Theo Kỳ Chọn</div>
+                    <div class="lux-stat-label">Tổng Doanh Thu</div>
+                    <div class="lux-stat-val" style="color: #6B4E16;">
+                        <asp:Literal ID="litAllTimeRevenue" runat="server">0 đ</asp:Literal>
+                    </div>
+                    <div class="lux-stat-sub">
+                        Tích lũy toàn hệ thống
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="lux-stat-card">
+                    <div class="lux-stat-label">Doanh Thu Kỳ Chọn</div>
                     <div class="lux-stat-val" style="color: #872F35;">
                         <asp:Literal ID="litRevenue" runat="server">0 đ</asp:Literal>
                     </div>
                     <div class="lux-stat-sub">
-                        Toàn hệ thống: <strong class="text-nowrap" style="color: #2A1B14;"><asp:Literal ID="litAllTimeRevenue" runat="server">0 đ</asp:Literal></strong>
+                        Ghi nhận từ <strong class="text-nowrap" style="color: #2A1B14;"><asp:Literal ID="litCompletedPeriodOrders" runat="server">0</asp:Literal> đơn</strong> hoàn tất
                     </div>
                 </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-xl-3">
+            <div class="col">
                 <div class="lux-stat-card">
                     <div class="lux-stat-label">Đơn Hàng Chờ Xử Lý</div>
                     <div class="lux-stat-val">
-                        <asp:Literal ID="litPendingOrders" runat="server">0</asp:Literal> <span style="font-size: 14px; font-weight: 500; color: #6E5D50;">đơn</span>
+                        <asp:Literal ID="litPendingOrders" runat="server">0</asp:Literal> <span style="font-size: 13px; font-weight: 500; color: #6E5D50;">đơn</span>
                     </div>
-                    <div class="lux-stat-sub">Cần xác nhận và chuẩn bị cắm hoa</div>
+                    <div class="lux-stat-sub">Cần xác nhận và cắm hoa</div>
                 </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-xl-3">
+            <div class="col">
                 <div class="lux-stat-card">
-                    <div class="lux-stat-label">Giá Trị Trung Bình / Đơn</div>
+                    <div class="lux-stat-label">Giá Trị TB / Đơn</div>
                     <div class="lux-stat-val">
                         <asp:Literal ID="litAvgOrderValue" runat="server">0 đ</asp:Literal>
                     </div>
                     <div class="lux-stat-sub">
-                        Tính trên <strong class="text-nowrap" style="color: #2A1B14;"><asp:Literal ID="litCompletedPeriodOrders" runat="server">0</asp:Literal> đơn</strong> hoàn tất trong kỳ
+                        Bình quân đơn hoàn tất kỳ này
                     </div>
                 </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-xl-3">
+            <div class="col">
                 <div class="lux-stat-card">
                     <div class="lux-stat-label">Danh Mục &amp; Thành Viên</div>
                     <div class="lux-stat-val">
-                        <asp:Literal ID="litTotalFlowers" runat="server">0</asp:Literal> <span style="font-size: 14px; font-weight: 500; color: #6E5D50;">mẫu hoa</span>
+                        <asp:Literal ID="litTotalFlowers" runat="server">0</asp:Literal> <span style="font-size: 13px; font-weight: 500; color: #6E5D50;">mẫu hoa</span>
                     </div>
                     <div class="lux-stat-sub">
                         Phục vụ <strong class="text-nowrap" style="color: #2A1B14;"><asp:Literal ID="litTotalUsers" runat="server">0</asp:Literal> thành viên</strong>
@@ -800,11 +814,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         grid: { display: false },
                         ticks: {
                             color: '#6E5D50',
-                            font: { size: 10.5, weight: '600' },
+                            font: { size: 9.5, weight: '600' },
                             maxRotation: 0,
                             minRotation: 0,
-                            autoSkip: true,
-                            maxTicksLimit: 16
+                            autoSkip: false
                         }
                     },
                     y: {
@@ -866,5 +879,5 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
-    </script>
+</script>
 </asp:Content>

@@ -33,6 +33,20 @@
             color: #872F35 !important;
             display: inline-block !important;
         }
+        .haute-banner-frame {
+    border-radius: 30px !important;
+    padding: 5px;
+    background-color: rgba(253, 249, 243, 0.85);
+    border: 1px solid rgba(209, 176, 115, 0.45);
+    box-shadow: 0 14px 36px rgba(42, 27, 20, 0.06);
+    overflow: hidden;
+}
+
+.haute-banner-frame .carousel-inner,
+.haute-banner-frame .carousel-item,
+.haute-banner-frame .carousel-item img {
+    border-radius: 25px !important;
+}
     </style>
 </asp:Content>
 
@@ -69,14 +83,14 @@
                 </div>
 
                 <div class="col-12 col-lg-7">
-                    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel-wrap" data-bs-ride="carousel" data-bs-interval="4500">
+                    <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel-wrap haute-banner-frame" data-bs-ride="carousel" data-bs-interval="4500">
                         <div class="carousel-indicators">
                             <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
                             <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
                         </div>
                         <div class="carousel-inner h-100">
                             <div class="carousel-item active h-100">
-                                <img src="<%= ResolveUrl("~/Content/images/banner.png") %>" alt="HAUTE Workshop 1" />
+                                <img src="<%= ResolveUrl("~/Content/images/banner.png?v=2") %>" alt="HAUTE Workshop 1" />
                             </div>
                             <div class="carousel-item h-100">
                                 <img src="<%= ResolveUrl("~/Content/images/panner2.png") %>" alt="HAUTE Workshop 2" />

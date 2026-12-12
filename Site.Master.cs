@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Web;
 using System.Web.UI;
+using HuynhTramFlowers.Data;
 using HuynhTramFlowers.Models;
 
 namespace HuynhTramFlowers
 {
     public partial class SiteMaster : MasterPage
     {
+        private GioHangDAL gioHangDAL = new GioHangDAL();
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -88,6 +91,12 @@ namespace HuynhTramFlowers
 
         public void UpdateCartCount()
         {
+            if (Session["User"] != null && Session["Cart"] == null)
+            {
+                var user = (NguoiDung)Session["User"];
+                Session["Cart"] = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
+            }
+
             int count = 0;
             if (Session["Cart"] != null)
             {

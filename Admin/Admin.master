@@ -611,6 +611,29 @@
         .lux-status.is-active { color: #15803D; background-color: #EDF7F0; border-color: #CFE9D8; }
         .lux-status.is-locked { color: #B42626; background-color: #FBEDEC; border-color: #F1D2D0; }
         .lux-status.is-pending { color: #9A6A12; background-color: #FBF3E3; border-color: #F0E1C3; }
+        ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #C9A961;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #872F35;
+}
+
+::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
     </style>
 
     <asp:ContentPlaceHolder ID="AdminHead" runat="server">

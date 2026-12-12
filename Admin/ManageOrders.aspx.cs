@@ -10,6 +10,7 @@ namespace HuynhTramFlowers.Admin
     public partial class ManageOrders : Page
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
+        private ThongBaoDAL thongBaoDAL = new ThongBaoDAL();
         public DonHang CurrentSelectedOrder { get; set; }
 
         private static readonly Dictionary<string, int> StatusStepOrder = new Dictionary<string, int>
@@ -96,12 +97,10 @@ namespace HuynhTramFlowers.Admin
             string curStatus = order.TrangThaiDonHang;
             string curPayment = order.TrangThaiThanhToan;
 
-           
             int currentStep = StatusStepOrder.ContainsKey(curStatus) ? StatusStepOrder[curStatus] : 1;
             foreach (ListItem item in ddlUpdateStatus.Items)
             {
                 int itemStep = StatusStepOrder.ContainsKey(item.Value) ? StatusStepOrder[item.Value] : 1;
-               
                 item.Enabled = (item.Value == "DA_HUY") || (itemStep >= currentStep);
             }
 
@@ -122,7 +121,7 @@ namespace HuynhTramFlowers.Admin
                 return;
             }
 
-            lblStatusHint.Text = "Mẹo: Chọn Hoàn tất sẽ tự động đánh dấu Đã thanh toán.";
+            lblStatusHint.Text = "Chọn Hoàn tất sẽ tự động đánh dấu Đã thanh toán.";
             btnQuickNextStep.Visible = true;
 
             switch (curStatus)
@@ -158,6 +157,15 @@ namespace HuynhTramFlowers.Admin
 
             if (donHangDAL.UpdateStatus(orderId, nextStatus, nextPayment))
             {
+                try
+                {
+                    if (order.MaNguoiDung > 0 && nextStatus != order.TrangThaiDonHang)
+                    {
+                        thongBaoDAL.ThemThongBaoDonHang(order.MaNguoiDung, orderId, nextStatus, order.MaDonHangCode);
+                    }
+                }
+                catch { }
+
                 ShowNotifyModal("Cập Nhật Nhanh", "Đã chuyển đơn hàng " + order.MaDonHangCode + " sang bước tiếp theo thành công.");
                 pnlOrderDetailModal.Visible = false;
                 LoadOrders();
@@ -191,7 +199,6 @@ namespace HuynhTramFlowers.Admin
                 string status = ddlUpdateStatus.SelectedValue;
                 string payment = ddlUpdatePayment.SelectedValue;
 
-                
                 if (status == "HOAN_TAT")
                 {
                     payment = "DaThanhToan";
@@ -199,6 +206,15 @@ namespace HuynhTramFlowers.Admin
 
                 if (donHangDAL.UpdateStatus(orderId, status, payment))
                 {
+                    try
+                    {
+                        if (existingOrder.MaNguoiDung > 0 && status != existingOrder.TrangThaiDonHang)
+                        {
+                            thongBaoDAL.ThemThongBaoDonHang(existingOrder.MaNguoiDung, orderId, status, existingOrder.MaDonHangCode);
+                        }
+                    }
+                    catch { }
+
                     ShowNotifyModal("Cập Nhật Đơn Hàng", "Đã cập nhật trạng thái đơn hàng " + existingOrder.MaDonHangCode + " thành công.");
                     pnlOrderDetailModal.Visible = false;
                     LoadOrders();

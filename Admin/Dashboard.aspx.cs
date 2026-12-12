@@ -20,11 +20,12 @@ namespace HuynhTramFlowers.Admin
         public string StatusChartDataJson = "[0,0,0,0]";
         public string PdfFileName = "BaoCao_HAUTE_Flowers.pdf";
         public string SelectedPeriod = "7DAYS";
+        private decimal allTimeRevenue = 0;
 
         protected void Page_Load(object sender, EventArgs e)
         {
             string periodParam = (Request.QueryString["period"] ?? "7DAYS").ToUpper();
-            if (periodParam != "7DAYS" && periodParam != "THIS_WEEK" && periodParam != "THIS_MONTH")
+            if (periodParam != "7DAYS" && periodParam != "THIS_WEEK" && periodParam != "THIS_MONTH" && periodParam != "LAST_MONTH")
             {
                 periodParam = "7DAYS";
             }
@@ -76,6 +77,13 @@ namespace HuynhTramFlowers.Admin
                 endDate = startDate.AddMonths(1).AddDays(-1);
                 title = string.Format("Tháng {0:MM/yyyy}", today);
             }
+            else if (period == "LAST_MONTH")
+            {
+                DateTime firstDayThisMonth = new DateTime(today.Year, today.Month, 1);
+                startDate = firstDayThisMonth.AddMonths(-1);
+                endDate = firstDayThisMonth.AddDays(-1);
+                title = string.Format("Tháng {0:MM/yyyy}", startDate);
+            }
             else
             {
                 startDate = today.AddDays(-6);
@@ -92,8 +100,8 @@ namespace HuynhTramFlowers.Admin
                 DataRow r = dtStats.Rows[0];
                 litPendingOrders.Text = r["DonChoXacNhan"].ToString();
                 litTotalUsers.Text = r["TongKhachHang"].ToString();
-                decimal allTimeRev = Convert.ToDecimal(r["TongDoanhThuToanShop"]);
-                litAllTimeRevenue.Text = string.Format("{0:#,##0} đ", allTimeRev);
+                allTimeRevenue = Convert.ToDecimal(r["TongDoanhThuToanShop"]);
+                litAllTimeRevenue.Text = string.Format("{0:#,##0} đ", allTimeRevenue);
             }
 
             var allBouquets = boHoaDAL.GetAll();
@@ -146,7 +154,7 @@ namespace HuynhTramFlowers.Admin
             var values = new List<decimal>();
             var printRows = new List<object>();
 
-            bool isMonthView = SelectedPeriod == "THIS_MONTH";
+            bool isMonthView = SelectedPeriod == "THIS_MONTH" || SelectedPeriod == "LAST_MONTH";
 
             for (DateTime day = startDate; day <= endDate; day = day.AddDays(1))
             {
@@ -154,7 +162,7 @@ namespace HuynhTramFlowers.Admin
                 decimal rev = revenueMap.ContainsKey(key) ? revenueMap[key] : 0;
                 int cnt = orderCountMap.ContainsKey(key) ? orderCountMap[key] : 0;
 
-                labels.Add(isMonthView ? day.ToString("dd") : day.ToString("dd/MM"));
+                labels.Add(isMonthView ? day.ToString("%d") : day.ToString("dd/MM"));
                 fullDates.Add(day.ToString("dd/MM/yyyy"));
                 values.Add(rev);
 
@@ -238,7 +246,7 @@ namespace HuynhTramFlowers.Admin
                 INNER JOIN DonHang dh ON ct.MaDonHang = dh.MaDonHang
                 INNER JOIN BoHoa bh ON ct.MaBoHoa = bh.MaBoHoa
                 LEFT JOIN DanhMuc dm ON bh.MaDanhMuc = dm.MaDanhMuc
-                WHERE dh.TrangThaiDonHang <> 'DA_HUY'
+                WHERE dh.TrangThaiDonHang = 'HOAN_TAT'
                 GROUP BY bh.MaBoHoa, bh.TenBoHoa, bh.HinhAnhChinh, dm.TenDanhMuc
                 ORDER BY TongSoLuongBan DESC";
 
@@ -261,20 +269,26 @@ namespace HuynhTramFlowers.Admin
                 INNER JOIN BoHoa bh ON dm.MaDanhMuc = bh.MaDanhMuc
                 INNER JOIN ChiTietDonHang ct ON bh.MaBoHoa = ct.MaBoHoa
                 INNER JOIN DonHang dh ON ct.MaDonHang = dh.MaDonHang
-                WHERE dh.TrangThaiDonHang <> 'DA_HUY'
+                WHERE dh.TrangThaiDonHang = 'HOAN_TAT'
                 GROUP BY dm.TenDanhMuc
                 ORDER BY DoanhThuDanhMuc DESC";
 
             DataTable dtCat = DatabaseHelper.ExecuteQuery(sqlCategory);
 
-            decimal totalAllCatRev = 0;
             decimal maxCatRev = 0;
-
             foreach (DataRow r in dtCat.Rows)
             {
                 decimal rev = r["DoanhThuDanhMuc"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThuDanhMuc"]) : 0;
-                totalAllCatRev += rev;
                 if (rev > maxCatRev) maxCatRev = rev;
+            }
+
+            decimal baseRevenue = allTimeRevenue;
+            if (baseRevenue <= 0)
+            {
+                foreach (DataRow r in dtCat.Rows)
+                {
+                    baseRevenue += r["DoanhThuDanhMuc"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThuDanhMuc"]) : 0;
+                }
             }
 
             var top5Cat = new List<object>();
@@ -286,7 +300,7 @@ namespace HuynhTramFlowers.Admin
                 decimal rev = r["DoanhThuDanhMuc"] != DBNull.Value ? Convert.ToDecimal(r["DoanhThuDanhMuc"]) : 0;
                 int qty = r["TongSoLuong"] != DBNull.Value ? Convert.ToInt32(r["TongSoLuong"]) : 0;
 
-                decimal pct = totalAllCatRev > 0 ? Math.Round((rev / totalAllCatRev) * 100, 1) : 0;
+                decimal pct = baseRevenue > 0 ? Math.Round((rev / baseRevenue) * 100, 1) : 0;
                 int barWidth = maxCatRev > 0 ? (int)Math.Max(8, Math.Round((rev / maxCatRev) * 100)) : 0;
 
                 top5Cat.Add(new

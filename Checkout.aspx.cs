@@ -11,6 +11,8 @@ namespace HuynhTramFlowers
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
         private MaGiamGiaDAL maGiamGiaDAL = new MaGiamGiaDAL();
+        private ThongBaoDAL thongBaoDAL = new ThongBaoDAL();
+        private GioHangDAL gioHangDAL = new GioHangDAL();
 
         private DateTime GetVietnamTime()
         {
@@ -40,7 +42,15 @@ namespace HuynhTramFlowers
         {
             if (IsBuyNowMode)
                 return Session["BuyNowCart"] as List<GioHangItem>;
-            return Session["Cart"] as List<GioHangItem>;
+
+            var cart = Session["Cart"] as List<GioHangItem>;
+            if ((cart == null || cart.Count == 0) && Session["User"] != null)
+            {
+                var user = (NguoiDung)Session["User"];
+                cart = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
+                Session["Cart"] = cart;
+            }
+            return cart;
         }
 
         private decimal CalculateShippingFee(decimal subTotal, decimal rawShipFee, decimal totalSpend, out string freeShipReason)
@@ -375,6 +385,14 @@ namespace HuynhTramFlowers
             {
                 int orderId = donHangDAL.CreateOrder(order, items);
 
+                try
+                {
+                    var createdOrder = donHangDAL.GetById(orderId);
+                    string orderCode = createdOrder != null ? createdOrder.MaDonHangCode : order.MaDonHangCode;
+                    thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DatHangThanhCong", orderCode);
+                }
+                catch { }
+
                 user.DiemTichLuy = donHangDAL.GetUserPoints(user.MaNguoiDung);
                 Session["User"] = user;
 
@@ -384,6 +402,7 @@ namespace HuynhTramFlowers
                 }
                 else
                 {
+                    gioHangDAL.ClearCart(user.MaNguoiDung);
                     Session["Cart"] = null;
                 }
 

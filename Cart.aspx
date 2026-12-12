@@ -2,6 +2,19 @@
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
     <style>
+        .cart-page-section {
+            background-color: #FFFBF7;
+            min-height: 75vh;
+            padding-top: 28px;
+            padding-bottom: 56px;
+            display: flex;
+            flex-direction: column;
+        }
+        .cart-page-section > .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
         .cart-table-card {
             background-color: #FFFFFF;
             border-radius: 20px;
@@ -30,21 +43,49 @@
             justify-content: center;
             cursor: pointer;
         }
+        .cart-empty-wrap {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 0;
+        }
+        .cart-empty-box {
+            background-color: #FFFFFF;
+            border: 1px solid #EAE0D5;
+            border-radius: 24px;
+            padding: 56px 28px;
+            text-align: center;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            box-shadow: 0 8px 28px rgba(42, 27, 20, 0.04);
+        }
+        .cart-empty-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: #FAF5F0;
+            border: 1px solid #E5D5C3;
+            color: #872F35;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
     </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
-    <section class="py-5" style="background-color: #FFFBF7;">
+    <section class="cart-page-section">
         <div class="container">
-            
-
             <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="alert alert-info py-2 mb-3">
                 <asp:Literal ID="litAlertMsg" runat="server"></asp:Literal>
             </asp:Panel>
 
             <asp:Panel ID="pnlCartHasItems" runat="server">
                 <div class="row g-4">
-                    
                     <div class="col-12 col-lg-8">
                         <div class="cart-table-card">
                             <asp:Repeater ID="rptCart" runat="server" OnItemCommand="rptCart_ItemCommand">
@@ -59,7 +100,6 @@
                                 </HeaderTemplate>
                                 <ItemTemplate>
                                     <div class="py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between">
-                                        <!-- Info -->
                                         <div class="d-flex align-items-center gap-3" style="flex: 2; min-width: 200px;">
                                             <img src='<%# ResolveUrl(Eval("HinhAnh").ToString()) %>' alt='<%# Eval("TenBoHoa") %>' style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;" />
                                             <div>
@@ -70,12 +110,10 @@
                                             </div>
                                         </div>
 
-                                        <!-- Price -->
                                         <div class="text-center" style="flex: 1; font-weight: 500;">
                                             <%# string.Format("{0:#,##0} đ", Eval("DonGia")) %>
                                         </div>
 
-                                        <!-- Quantity -->
                                         <div class="text-center my-2 my-md-0" style="flex: 1;">
                                             <div class="d-inline-flex align-items-center gap-2">
                                                 <asp:LinkButton ID="btnMinus" runat="server" CommandName="Decrease" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="qty-btn text-decoration-none text-dark">-</asp:LinkButton>
@@ -84,12 +122,10 @@
                                             </div>
                                         </div>
 
-                                        <!-- Total -->
                                         <div class="text-end fw-bold" style="flex: 1; color: #872F35;">
                                             <%# string.Format("{0:#,##0} đ", Eval("ThanhTien")) %>
                                         </div>
 
-                                        <!-- Remove -->
                                         <div style="width: 40px;" class="text-end">
                                             <asp:LinkButton ID="btnRemove" runat="server" CommandName="Remove" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="text-danger text-decoration-none fs-5" title="Xóa món này">&times;</asp:LinkButton>
                                         </div>
@@ -108,12 +144,10 @@
                         </div>
                     </div>
 
-                   
                     <div class="col-12 col-lg-4">
                         <div class="cart-summary-card">
                             <h4 class="serif-title mb-3" style="color: #7A3B3B; font-size: 20px;">Tóm Tắt Đơn Hoa</h4>
 
-                           
                             <div class="mb-3">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Mã ưu đãi / Voucher</label>
                                 <div class="input-group">
@@ -125,7 +159,6 @@
 
                             <hr />
 
-                           
                             <div class="d-flex justify-content-between mb-2" style="font-size: 14px;">
                                 <span class="text-muted">Tổng tiền hàng:</span>
                                 <span class="fw-bold"><asp:Literal ID="litSubTotal" runat="server">0 đ</asp:Literal></span>
@@ -162,18 +195,21 @@
                 </div>
             </asp:Panel>
 
-           
-            <asp:Panel ID="pnlCartEmpty" runat="server" Visible="false" CssClass="text-center py-5">
-                <div class="mb-3" style="color: #872F35;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="54" height="54" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-                    </svg>
+            <asp:Panel ID="pnlCartEmpty" runat="server" Visible="false" CssClass="cart-empty-wrap">
+                <div class="cart-empty-box">
+                    <div class="cart-empty-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                        </svg>
+                    </div>
+                    <h4 class="serif-title mb-2" style="color: #2A1B14; font-size: 22px;">Giỏ Hàng Của Bạn Đang Trống</h4>
+                    <p class="text-muted mb-4" style="font-size: 14px; line-height: 1.7;">
+                        Chưa có đóa hoa nào được chọn. Hãy ghé xem bộ sưu tập hoa tươi tinh tế của chúng tôi để trao gửi yêu thương nhé!
+                    </p>
+                    <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 text-decoration-none" style="background-color: #872F35; border: none; border-radius: 12px; font-weight: 600;">
+                        Khám Phá Bộ Sưu Tập Hoa
+                    </a>
                 </div>
-                <h3 class="serif-title mt-3" style="color: #7A3B3B;">Giỏ hàng của bạn đang trống</h3>
-                <p class="text-muted">Chưa có đóa hoa nào được chọn. Hãy ghé xem bộ sưu tập hoa tươi của chúng tôi nhé!</p>
-                <a href="<%= ResolveUrl("~/Flowers.aspx") %>" class="btn btn-dark px-4 py-2 mt-2" style="background-color: #872F35; border: none; border-radius: 12px;">
-                    Khám phá bộ sưu tập hoa
-                </a>
             </asp:Panel>
         </div>
     </section>
