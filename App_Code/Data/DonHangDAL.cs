@@ -227,21 +227,101 @@ namespace HuynhTramFlowers.Data
         // cập nhật trạng thái đơn hàng
         public bool UpdateStatus(int orderId, string newStatus, string paymentStatus = null)
         {
-            string sql = "UPDATE DonHang SET TrangThaiDonHang = @Status";
-            var cmdParams = new List<SqlParameter>
+            using (var conn = DatabaseHelper.GetConnection())
+            using (var trans = conn.BeginTransaction())
             {
-                new SqlParameter("@Status", newStatus),
-                new SqlParameter("@Id", orderId)
-            };
+                try
+                {
+                    var cmdOld = new SqlCommand("SELECT TrangThaiDonHang FROM DonHang WITH (UPDLOCK, ROWLOCK) WHERE MaDonHang = @Id", conn, trans);
+                    cmdOld.Parameters.AddWithValue("@Id", orderId);
+                    object oldObj = cmdOld.ExecuteScalar();
+                    if (oldObj == null || oldObj == DBNull.Value)
+                    {
+                        trans.Rollback();
+                        return false;
+                    }
 
-            if (!string.IsNullOrEmpty(paymentStatus))
-            {
-                sql += ", TrangThaiThanhToan = @PaymentStatus";
-                cmdParams.Add(new SqlParameter("@PaymentStatus", paymentStatus));
+                    string oldStatus = oldObj.ToString().Trim();
+
+                    string sql = "UPDATE DonHang SET TrangThaiDonHang = @Status";
+                    var cmdUpdate = new SqlCommand();
+                    cmdUpdate.Connection = conn;
+                    cmdUpdate.Transaction = trans;
+                    cmdUpdate.Parameters.AddWithValue("@Status", newStatus);
+                    cmdUpdate.Parameters.AddWithValue("@Id", orderId);
+
+                    if (!string.IsNullOrEmpty(paymentStatus))
+                    {
+                        sql += ", TrangThaiThanhToan = @PaymentStatus";
+                        cmdUpdate.Parameters.AddWithValue("@PaymentStatus", paymentStatus);
+                    }
+
+                    sql += " WHERE MaDonHang = @Id";
+                    cmdUpdate.CommandText = sql;
+
+                    int rows = cmdUpdate.ExecuteNonQuery();
+                    if (rows <= 0)
+                    {
+                        trans.Rollback();
+                        return false;
+                    }
+
+                    bool wasCancelled = IsCancelledStatus(oldStatus);
+                    bool isNowCancelled = IsCancelledStatus(newStatus);
+
+                    if (!wasCancelled && isNowCancelled)
+                    {
+                        string sqlRestore = @"
+                            UPDATE b
+                            SET b.SoLuotBan = CASE WHEN ISNULL(b.SoLuotBan, 0) >= ct.TongSoLuong THEN ISNULL(b.SoLuotBan, 0) - ct.TongSoLuong ELSE 0 END
+                            FROM BoHoa b
+                            INNER JOIN (
+                                SELECT MaBoHoa, SUM(SoLuong) AS TongSoLuong
+                                FROM ChiTietDonHang
+                                WHERE MaDonHang = @Id
+                                GROUP BY MaBoHoa
+                            ) ct ON b.MaBoHoa = ct.MaBoHoa";
+
+                        var cmdRestore = new SqlCommand(sqlRestore, conn, trans);
+                        cmdRestore.Parameters.AddWithValue("@Id", orderId);
+                        cmdRestore.ExecuteNonQuery();
+                    }
+                    else if (wasCancelled && !isNowCancelled)
+                    {
+                        string sqlReAdd = @"
+                            UPDATE b
+                            SET b.SoLuotBan = ISNULL(b.SoLuotBan, 0) + ct.TongSoLuong
+                            FROM BoHoa b
+                            INNER JOIN (
+                                SELECT MaBoHoa, SUM(SoLuong) AS TongSoLuong
+                                FROM ChiTietDonHang
+                                WHERE MaDonHang = @Id
+                                GROUP BY MaBoHoa
+                            ) ct ON b.MaBoHoa = ct.MaBoHoa";
+
+                        var cmdReAdd = new SqlCommand(sqlReAdd, conn, trans);
+                        cmdReAdd.Parameters.AddWithValue("@Id", orderId);
+                        cmdReAdd.ExecuteNonQuery();
+                    }
+
+                    trans.Commit();
+                    return true;
+                }
+                catch
+                {
+                    trans.Rollback();
+                    throw;
+                }
             }
+        }
 
-            sql += " WHERE MaDonHang = @Id";
-            return DatabaseHelper.ExecuteNonQuery(sql, cmdParams.ToArray()) > 0;
+        private bool IsCancelledStatus(string status)
+        {
+            if (string.IsNullOrWhiteSpace(status)) return false;
+            string s = status.Trim();
+            return string.Equals(s, "DA_HUY", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(s, "Đã hủy", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(s, "Cancelled", StringComparison.OrdinalIgnoreCase);
         }
 
         // lấy danh sách sản phẩm trong đơn hàng
@@ -276,7 +356,13 @@ namespace HuynhTramFlowers.Data
         // lấy số liệu thống kê tổng quan
         public DataTable GetDashboardStats()
         {
-            string sql = "SELECT * FROM vw_ThongKeDonHangVaKhachHang";
+            string sql = @"
+                SELECT 
+                    (SELECT COUNT(*) FROM DonHang 
+                     WHERE TrangThaiDonHang IN (N'CHO_XAC_NHAN', N'DANG_CAM_HOA', N'Chờ xác nhận', N'Chờ xử lý', N'Đang cắm hoa', N'Pending')
+                       AND TrangThaiDonHang NOT IN (N'DA_HUY', N'HOAN_TAT', N'DANG_GIAO', N'Đã hủy', N'Cancelled', N'Hoàn tất', N'Đã giao', N'Đang giao hoa')) AS DonChoXacNhan,
+                    (SELECT COUNT(*) FROM NguoiDung nd INNER JOIN VaiTro vt ON nd.MaVaiTro = vt.MaVaiTro WHERE vt.TenVaiTro = N'KhachHang') AS TongKhachHang,
+                    (SELECT ISNULL(SUM(TongThanhToan), 0) FROM DonHang WHERE TrangThaiDonHang = N'HOAN_TAT') AS TongDoanhThuToanShop";
             return DatabaseHelper.ExecuteQuery(sql);
         }
 

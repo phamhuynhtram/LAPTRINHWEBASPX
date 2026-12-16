@@ -402,7 +402,7 @@
                     <div class="lux-stat-val">
                         <asp:Literal ID="litPendingOrders" runat="server">0</asp:Literal> <span style="font-size: 13px; font-weight: 500; color: #6E5D50;">đơn</span>
                     </div>
-                    <div class="lux-stat-sub">Cần xác nhận và cắm hoa</div>
+                    <div class="lux-stat-sub"><asp:Literal ID="litPendingOrdersSub" runat="server">Cần xác nhận và cắm hoa</asp:Literal></div>
                 </div>
             </div>
 

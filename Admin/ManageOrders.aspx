@@ -835,7 +835,7 @@
                     <asp:ListItem Text="Đã thanh toán" Value="DaThanhToan"></asp:ListItem>
                 </asp:DropDownList>
 
-                <asp:Button ID="btnSaveStatus" runat="server" Text="Lưu trạng thái" CssClass="btn btn-haute-save-status" OnClick="btnSaveStatus_Click" />
+                <asp:Button ID="btnSaveStatus" runat="server" Text="Lưu trạng thái" CssClass="btn btn-haute-save-status" OnClientClick="return confirmOrderStatusChange(this);" OnClick="btnSaveStatus_Click" />
 
                 <asp:Button ID="btnQuickNextStep" runat="server" Visible="false" CssClass="btn btn-haute-quick-next" OnClick="btnQuickNextStep_Click" />
             </div>
@@ -1018,6 +1018,14 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
     Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
         filterOrderTable(false);
     });
+}
+
+function confirmOrderStatusChange(btn) {
+    var ddlStatus = document.getElementById('<%= ddlUpdateStatus.ClientID %>');
+    if (ddlStatus && ddlStatus.value === 'DA_HUY') {
+        return hauteConfirmAction(btn, 'Xác Nhận Hủy Đơn', 'Bạn có chắc chắn muốn hủy đơn hàng này không?', 'warning');
+    }
+    return true;
 }
 
 document.addEventListener('keydown', function (e) {

@@ -536,7 +536,7 @@ div:has(> .table-responsive > .haute-table) {
                                 <asp:LinkButton ID="btnApprove" runat="server" CommandName="ToggleApprove" CommandArgument='<%# Eval("MaBaiDang") %>' Visible='<%# !Convert.ToBoolean(Eval("TrangThaiDuyet")) %>' CssClass="act-btn act-approve" ToolTip="Duyệt bài">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
                                 </asp:LinkButton>
-                                <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeletePost" CommandArgument='<%# Eval("MaBaiDang") %>' CssClass="act-btn act-delete" ToolTip="Xóa bài viết" OnClientClick="return confirm('Bạn có chắc chắn muốn xóa bài viết cộng đồng này (bao gồm cả bình luận)?');">
+                                <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeletePost" CommandArgument='<%# Eval("MaBaiDang") %>' CssClass="act-btn act-delete" ToolTip="Xóa bài viết" data-confirm-title="Xác Nhận Xóa" data-confirm-msg="Bạn có chắc chắn muốn xóa bài viết cộng đồng này (bao gồm cả bình luận) không?" data-confirm-icon="warning" OnClientClick="return hauteConfirmAction(this);">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>
                                 </asp:LinkButton>
                             </div>
@@ -577,7 +577,7 @@ div:has(> .table-responsive > .haute-table) {
             <h5 class="fw-bold mb-0" style="color: #7A3B3B;">
                 Chi Tiết Bài Viết #<asp:Literal ID="litDetailId" runat="server"></asp:Literal>
             </h5>
-            <asp:Button ID="btnCloseDetail" runat="server" Text="Đóng" CssClass="btn btn-sm btn-outline-secondary" OnClick="btnCloseDetail_Click" />
+            <asp:Button ID="btnCloseDetail" runat="server" Text="Đóng" CssClass="btn btn-sm btn-outline-secondary" style="display: none;" OnClick="btnCloseDetail_Click" />
         </div>
 
         <div class="row g-3">

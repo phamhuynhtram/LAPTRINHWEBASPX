@@ -93,9 +93,10 @@
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .search-flower-bar .form-control:focus {
-            border-color: #872F35;
+            border: 1.5px solid #6E4E3D !important;
             background-color: #FFFFFF;
-            box-shadow: 0 0 0 3px rgba(135, 47, 53, 0.08);
+            box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
+            outline: none !important;
         }
         .btn-flower-search {
             background-color: #872F35;

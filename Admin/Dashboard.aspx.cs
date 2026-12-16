@@ -102,7 +102,12 @@ namespace HuynhTramFlowers.Admin
             if (dtStats.Rows.Count > 0)
             {
                 DataRow r = dtStats.Rows[0];
-                litPendingOrders.Text = r["DonChoXacNhan"].ToString();
+                int pendingCount = 0;
+                int.TryParse(r["DonChoXacNhan"].ToString(), out pendingCount);
+                litPendingOrders.Text = pendingCount.ToString();
+                litPendingOrdersSub.Text = pendingCount == 0
+                    ? "Hiện chưa có đơn hàng nào cần xử lý"
+                    : "Cần xác nhận và cắm hoa";
                 litTotalUsers.Text = r["TongKhachHang"].ToString();
                 allTimeRevenue = Convert.ToDecimal(r["TongDoanhThuToanShop"]);
                 litAllTimeRevenue.Text = string.Format("{0:#,##0} đ", allTimeRevenue);

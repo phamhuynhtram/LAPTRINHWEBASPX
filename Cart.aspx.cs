@@ -28,8 +28,23 @@ namespace HuynhTramFlowers
                 {
                     txtVoucherCode.Text = Session["VoucherCode"].ToString();
                 }
+
+                if (Session["CartLimitNotice"] != null)
+                {
+                    string notice = Session["CartLimitNotice"].ToString();
+                    Session["CartLimitNotice"] = null;
+                    ShowCartLimitToast(notice);
+                }
+
                 BindCart();
             }
+        }
+
+        private void ShowCartLimitToast(string message)
+        {
+            string safeMsg = (message ?? "Số lượng tối đa cho mỗi bó hoa là 10 bó.").Replace("'", "\\'");
+            string script = "window.addEventListener('load', function(){ if(typeof showToast==='function'){ showToast('" + safeMsg + "', true); } });";
+            ScriptManager.RegisterStartupScript(this, GetType(), "cartMaxQtyToast_" + Guid.NewGuid().ToString("N"), script, true);
         }
 
         // hiển thị danh sách giỏ hàng
@@ -94,8 +109,17 @@ namespace HuynhTramFlowers
 
             if (e.CommandName == "Increase")
             {
-                item.SoLuong++;
-                if (user != null) gioHangDAL.SetItemQuantity(user.MaNguoiDung, flowerId, item.SoLuong);
+                if (item.SoLuong >= GioHangDAL.MaxQuantityPerItem)
+                {
+                    item.SoLuong = GioHangDAL.MaxQuantityPerItem;
+                    if (user != null) gioHangDAL.SetItemQuantity(user.MaNguoiDung, flowerId, item.SoLuong);
+                    ShowCartLimitToast("Số lượng tối đa cho mỗi bó hoa là 10 bó.");
+                }
+                else
+                {
+                    item.SoLuong++;
+                    if (user != null) gioHangDAL.SetItemQuantity(user.MaNguoiDung, flowerId, item.SoLuong);
+                }
             }
             else if (e.CommandName == "Decrease")
             {

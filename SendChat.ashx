@@ -49,6 +49,11 @@ namespace HuynhTramFlowers
 
                 if (newId > 0)
                 {
+                    try
+                    {
+                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyAdminSupportMessage").Invoke(null, null);
+                    }
+                    catch { }
                     context.Response.Write("{\"success\":true}");
                 }
                 else

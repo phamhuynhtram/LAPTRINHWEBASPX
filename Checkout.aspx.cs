@@ -41,16 +41,47 @@ namespace HuynhTramFlowers
         // lấy danh sách sản phẩm thanh toán
         private List<GioHangItem> GetActiveCheckoutItems()
         {
-            if (IsBuyNowMode)
-                return Session["BuyNowCart"] as List<GioHangItem>;
+            bool qtyAdjusted;
+            return GetActiveCheckoutItems(out qtyAdjusted);
+        }
 
-            var cart = Session["Cart"] as List<GioHangItem>;
-            if ((cart == null || cart.Count == 0) && Session["User"] != null)
+        private List<GioHangItem> GetActiveCheckoutItems(out bool qtyAdjusted)
+        {
+            qtyAdjusted = false;
+            List<GioHangItem> cart;
+            if (IsBuyNowMode)
             {
-                var user = (NguoiDung)Session["User"];
-                cart = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
-                Session["Cart"] = cart;
+                cart = Session["BuyNowCart"] as List<GioHangItem>;
             }
+            else
+            {
+                cart = Session["Cart"] as List<GioHangItem>;
+                if ((cart == null || cart.Count == 0) && Session["User"] != null)
+                {
+                    var user = (NguoiDung)Session["User"];
+                    cart = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
+                    Session["Cart"] = cart;
+                }
+            }
+
+            if (cart != null)
+            {
+                var currentUser = Session["User"] as NguoiDung;
+                foreach (var item in cart)
+                {
+                    if (item.SoLuong < 1) item.SoLuong = 1;
+                    if (item.SoLuong > GioHangDAL.MaxQuantityPerItem)
+                    {
+                        item.SoLuong = GioHangDAL.MaxQuantityPerItem;
+                        qtyAdjusted = true;
+                        if (!IsBuyNowMode && currentUser != null)
+                        {
+                            gioHangDAL.SetItemQuantity(currentUser.MaNguoiDung, item.MaBoHoa, item.SoLuong);
+                        }
+                    }
+                }
+            }
+
             return cart;
         }
 
@@ -292,10 +323,19 @@ namespace HuynhTramFlowers
         // xác nhận và lưu đơn hàng
         protected void btnConfirmOrder_Click(object sender, EventArgs e)
         {
-            var cart = GetActiveCheckoutItems();
+            bool qtyAdjusted;
+            var cart = GetActiveCheckoutItems(out qtyAdjusted);
             if (cart == null || cart.Count == 0)
             {
                 Response.Redirect("~/Cart.aspx");
+                return;
+            }
+
+            if (qtyAdjusted)
+            {
+                BindSummary(cart);
+                pnlAlert.Visible = true;
+                litAlertMsg.Text = "Số lượng tối đa cho mỗi bó hoa là 10 bó. Hệ thống đã tự động điều chỉnh lại số lượng, vui lòng kiểm tra trước khi đặt hoa.";
                 return;
             }
 
@@ -399,6 +439,9 @@ namespace HuynhTramFlowers
                     var createdOrder = donHangDAL.GetById(orderId);
                     string orderCode = createdOrder != null ? createdOrder.MaDonHangCode : order.MaDonHangCode;
                     thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DatHangThanhCong", orderCode);
+                    var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
+                    syncType.GetMethod("NotifyAdminNewOrder").Invoke(null, new object[] { orderCode });
+                    syncType.GetMethod("NotifyFlowerUpdated").Invoke(null, null);
                 }
                 catch { }
 

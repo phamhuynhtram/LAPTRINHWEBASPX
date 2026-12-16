@@ -55,21 +55,30 @@ namespace HuynhTramFlowers.Account
                 var order = donHangDAL.GetById(orderId);
                 string orderCode = order != null ? order.MaDonHangCode : null;
 
-                donHangDAL.UpdateStatus(orderId, "DA_HUY");
-
-                try
+                if (donHangDAL.UpdateStatus(orderId, "DA_HUY"))
                 {
-                    var user = (NguoiDung)Session["User"];
-                    if (user != null)
+                    try
                     {
-                        thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DA_HUY", orderCode);
+                        var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
+                        syncType.GetMethod("NotifyFlowerUpdated").Invoke(null, null);
+                        syncType.GetMethod("NotifyAdminOrderCancelled").Invoke(null, new object[] { orderCode });
                     }
-                }
-                catch { }
+                    catch { }
 
-                pnlOrderAlert.Visible = true;
-                pnlOrderAlert.CssClass = "";
-                litOrderAlert.Text = "Đã hủy đơn hàng thành công.";
+                    try
+                    {
+                        var user = (NguoiDung)Session["User"];
+                        if (user != null)
+                        {
+                            thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DA_HUY", orderCode);
+                        }
+                    }
+                    catch { }
+
+                    pnlOrderAlert.Visible = true;
+                    pnlOrderAlert.CssClass = "";
+                    litOrderAlert.Text = "Đã hủy đơn hàng thành công.";
+                }
                 LoadOrders();
             }
         }

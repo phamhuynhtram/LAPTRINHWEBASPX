@@ -174,9 +174,10 @@ a {
     }
 
         .header-search input:focus {
-            border-color: var(--gold-border);
+            border: 1.5px solid #6E4E3D !important;
             background-color: #FFFFFF;
-            box-shadow: 0 4px 14px rgba(201, 169, 97, 0.18);
+            box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
+            outline: none !important;
         }
 
     .header-search .search-icon {
@@ -830,4 +831,25 @@ a {
     display: none;
     width: 0;
     height: 0;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus,
+.form-control:focus,
+.form-select:focus {
+    border: 1.5px solid #6E4E3D !important;
+    box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
+    outline: none !important;
+}
+
+textarea,
+textarea.form-control {
+    resize: none !important;
 }

@@ -102,6 +102,14 @@
             background-color: #FFFFFF;
             flex-shrink: 0;
         }
+        .purchase-qty-box input[type="number"]::-webkit-inner-spin-button,
+        .purchase-qty-box input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .purchase-qty-box input[type="number"] {
+            -moz-appearance: textfield;
+        }
         .purchase-btn-cart,
         .purchase-btn-buy {
             border-radius: 12px !important;
@@ -272,7 +280,7 @@
                     <div class="purchase-actions-wrap">
                         <div class="purchase-qty-box">
                             <button type="button" class="btn btn-sm" onclick="changeQty(-1)">-</button>
-                            <asp:TextBox ID="txtQuantity" runat="server" Text="1" CssClass="form-control form-control-sm text-center border-0 fw-bold" style="width: 42px;"></asp:TextBox>
+                            <asp:TextBox ID="txtQuantity" runat="server" Text="1" type="number" min="1" max="10" oninput="enforceQtyLimit(this, false)" onchange="enforceQtyLimit(this, true)" CssClass="form-control form-control-sm text-center border-0 fw-bold" style="width: 42px;"></asp:TextBox>
                             <button type="button" class="btn btn-sm" onclick="changeQty(1)">+</button>
                         </div>
 
@@ -380,11 +388,43 @@
 
         function changeQty(delta) {
             var input = document.getElementById('<%= txtQuantity.ClientID %>');
-            var val = parseInt(input.value) || 1;
+            var val = parseInt(input.value, 10) || 1;
+            if (delta > 0 && val >= 10) {
+                input.value = 10;
+                if (typeof showToast === 'function') {
+                    showToast('Số lượng tối đa cho mỗi bó hoa là 10 bó.', true);
+                }
+                return;
+            }
             val += delta;
             if (val < 1) val = 1;
-            if (val > 50) val = 50;
+            if (val > 10) {
+                val = 10;
+                if (typeof showToast === 'function') {
+                    showToast('Số lượng tối đa cho mỗi bó hoa là 10 bó.', true);
+                }
+            }
             input.value = val;
+        }
+
+        function enforceQtyLimit(input, normalizeMin) {
+            if (!input) return;
+            var raw = (input.value || '').trim();
+            if (raw === '') {
+                if (normalizeMin) input.value = 1;
+                return;
+            }
+            var val = parseInt(raw, 10);
+            if (isNaN(val) || val < 1) {
+                if (normalizeMin) input.value = 1;
+                return;
+            }
+            if (val > 10) {
+                input.value = 10;
+                if (typeof showToast === 'function') {
+                    showToast('Số lượng tối đa cho mỗi bó hoa là 10 bó.', true);
+                }
+            }
         }
 
         function markNextDayOrder() {

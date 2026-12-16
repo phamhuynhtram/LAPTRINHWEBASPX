@@ -22,11 +22,12 @@
         border: 1.5px solid #DCD5CE;
         transition: border-color 0.2s ease;
     }
-    .auth-card .form-control:hover,
+    .auth-card .form-control:hover {
+        border-color: #8C7A70;
+    }
     .auth-card .form-control:focus {
-        border-color: #4A4441 !important;
-        border-width: 1.5px !important;
-        box-shadow: none !important;
+        border: 1.5px solid #6E4E3D !important;
+        box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
         outline: none !important;
     }
     .custom-asp-checkbox input[type="checkbox"] {

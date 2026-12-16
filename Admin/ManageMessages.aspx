@@ -542,7 +542,7 @@ div:has(> .table-responsive > .haute-table) {
                                 <asp:LinkButton ID="btnReply" runat="server" CommandName="ReplyMsg" CommandArgument='<%# Eval("MaTinNhan") %>' CssClass="act-btn act-reply" ToolTip="Trả lời khách hàng">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4" /><path d="M20 20v-7a4 4 0 0 0-4-4H4" /></svg>
                                 </asp:LinkButton>
-                                <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeleteMsg" CommandArgument='<%# Eval("MaTinNhan") %>' CssClass="act-btn act-delete" ToolTip="Xóa tin nhắn" OnClientClick="return confirm('Bạn có chắc chắn muốn xóa tin nhắn tư vấn này?');">
+                                <asp:LinkButton ID="btnDelete" runat="server" CommandName="DeleteMsg" CommandArgument='<%# Eval("MaTinNhan") %>' CssClass="act-btn act-delete" ToolTip="Xóa tin nhắn" data-confirm-title="Xác Nhận Xóa" data-confirm-msg="Bạn có chắc chắn muốn xóa tin nhắn tư vấn này không?" data-confirm-icon="warning" OnClientClick="return hauteConfirmAction(this);">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></svg>
                                 </asp:LinkButton>
                             </div>
@@ -727,6 +727,7 @@ div:has(> .table-responsive > .haute-table) {
     if (window.Sys && window.Sys.WebForms && window.Sys.WebForms.PageRequestManager) {
         window.Sys.WebForms.PageRequestManager.getInstance().add_endRequest(initHauteTable);
     }
+    document.addEventListener('hauteTableRefresh', initHauteTable);
 })();
 
 function closeHauteNotifyModal() {

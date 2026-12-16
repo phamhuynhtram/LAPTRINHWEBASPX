@@ -74,6 +74,43 @@
             justify-content: center;
             margin-bottom: 18px;
         }
+        .voucher-apply-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .voucher-apply-input {
+            background-color: #FAF6F0;
+            border: 1px solid #DFD3C3;
+            border-radius: 10px !important;
+            font-size: 13px;
+            padding: 8px 12px;
+            color: #2A1B14;
+            text-transform: uppercase;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .voucher-apply-input:focus {
+            background-color: #FFFFFF;
+            border: 1.5px solid #6E4E3D !important;
+            box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
+            outline: none !important;
+        }
+        .voucher-apply-btn {
+            background-color: #F4ECE1;
+            color: #7A3B3B;
+            border: 1px solid #D8C5AE;
+            border-radius: 10px !important;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 0 16px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .voucher-apply-btn:hover {
+            background-color: #872F35;
+            border-color: #872F35;
+            color: #FFFFFF;
+        }
     </style>
 </asp:Content>
 
@@ -118,7 +155,7 @@
                                             <div class="d-inline-flex align-items-center gap-2">
                                                 <asp:LinkButton ID="btnMinus" runat="server" CommandName="Decrease" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="qty-btn text-decoration-none text-dark">-</asp:LinkButton>
                                                 <span class="fw-bold px-2"><%# Eval("SoLuong") %></span>
-                                                <asp:LinkButton ID="btnPlus" runat="server" CommandName="Increase" CommandArgument='<%# Eval("MaBoHoa") %>' CssClass="qty-btn text-decoration-none text-dark">+</asp:LinkButton>
+                                                <asp:LinkButton ID="btnPlus" runat="server" CommandName="Increase" CommandArgument='<%# Eval("MaBoHoa") %>' data-qty='<%# Eval("SoLuong") %>' OnClientClick="return checkCartPlusLimit(this);" CssClass="qty-btn text-decoration-none text-dark">+</asp:LinkButton>
                                             </div>
                                         </div>
 
@@ -150,9 +187,9 @@
 
                             <div class="mb-3">
                                 <label class="form-label fw-bold" style="font-size: 13px;">Mã ưu đãi / Voucher</label>
-                                <div class="input-group">
-                                    <asp:TextBox ID="txtVoucherCode" runat="server" CssClass="form-control" placeholder="Nhập mã (TRIAN, CHAOBAN...)" style="text-transform: uppercase;"></asp:TextBox>
-                                    <asp:Button ID="btnApplyVoucher" runat="server" Text="Áp dụng" CssClass="btn btn-dark" style="background-color: #2A1B14;" OnClick="btnApplyVoucher_Click" />
+                                <div class="voucher-apply-wrap">
+                                    <asp:TextBox ID="txtVoucherCode" runat="server" CssClass="form-control voucher-apply-input" placeholder="Nhập mã (TRIAN, CHAOBAN...)"></asp:TextBox>
+                                    <asp:Button ID="btnApplyVoucher" runat="server" Text="Áp dụng" CssClass="btn voucher-apply-btn" OnClick="btnApplyVoucher_Click" />
                                 </div>
                                 <asp:Label ID="lblVoucherMsg" runat="server" CssClass="small mt-1 d-block"></asp:Label>
                             </div>
@@ -213,4 +250,19 @@
             </asp:Panel>
         </div>
     </section>
+
+    <script>
+        // @ts-nocheck
+        function checkCartPlusLimit(btn) {
+            if (!btn) return true;
+            var currentQty = parseInt(btn.getAttribute('data-qty'), 10) || 1;
+            if (currentQty >= 10) {
+                if (typeof showToast === 'function') {
+                    showToast('Số lượng tối đa cho mỗi bó hoa là 10 bó.', true);
+                }
+                return false;
+            }
+            return true;
+        }
+    </script>
 </asp:Content>

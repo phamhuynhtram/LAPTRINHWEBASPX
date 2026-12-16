@@ -127,6 +127,11 @@ namespace HuynhTramFlowers
             int newId = dal.InsertPost(post);
             if (newId > 0)
             {
+                try
+                {
+                    System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyAdminCommunityUpdated").Invoke(null, null);
+                }
+                catch { }
                 pnlAlert.Visible = true;
                 pnlAlert.CssClass = "haute-notice haute-notice-success";
                 litAlert.Text = "Cảm ơn bạn đã sẻ chia câu chuyện tuyệt đẹp cùng HAUTE Flowers.";

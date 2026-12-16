@@ -79,12 +79,17 @@ namespace HuynhTramFlowers
         }
 
         // tạo sản phẩm giỏ hàng từ bó hoa
-        private GioHangItem BuildCurrentFlowerItem()
+        private GioHangItem BuildCurrentFlowerItem(out bool exceededMax)
         {
+            exceededMax = false;
             int qty = 1;
             int.TryParse(txtQuantity.Text, out qty);
             if (qty < 1) qty = 1;
-            if (qty > 50) qty = 50;
+            if (qty > GioHangDAL.MaxQuantityPerItem)
+            {
+                qty = GioHangDAL.MaxQuantityPerItem;
+                exceededMax = true;
+            }
 
             return new GioHangItem
             {
@@ -107,9 +112,16 @@ namespace HuynhTramFlowers
             }
 
             var user = (NguoiDung)Session["User"];
-            var item = BuildCurrentFlowerItem();
+            bool exceededInput;
+            var item = BuildCurrentFlowerItem(out exceededInput);
 
-            gioHangDAL.AddOrUpdateItem(user.MaNguoiDung, item.MaBoHoa, item.SoLuong, item.LoiNhanThiep);
+            bool wasCapped;
+            gioHangDAL.AddOrUpdateItem(user.MaNguoiDung, item.MaBoHoa, item.SoLuong, item.LoiNhanThiep, out wasCapped);
+            if (exceededInput || wasCapped)
+            {
+                Session["CartLimitNotice"] = "Số lượng tối đa cho mỗi bó hoa là 10 bó.";
+            }
+
             Session["Cart"] = gioHangDAL.GetCartByUserId(user.MaNguoiDung);
             Session["CheckoutMode"] = "cart";
 
@@ -125,7 +137,8 @@ namespace HuynhTramFlowers
                 return;
             }
 
-            var singleItem = BuildCurrentFlowerItem();
+            bool exceededInput;
+            var singleItem = BuildCurrentFlowerItem(out exceededInput);
             Session["BuyNowCart"] = new List<GioHangItem> { singleItem };
             Session["CheckoutMode"] = "buynow";
             Response.Redirect("~/Checkout.aspx");

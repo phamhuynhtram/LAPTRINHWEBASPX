@@ -169,6 +169,7 @@ namespace HuynhTramFlowers.Admin
                     if (order.MaNguoiDung > 0 && nextStatus != order.TrangThaiDonHang)
                     {
                         thongBaoDAL.ThemThongBaoDonHang(order.MaNguoiDung, orderId, nextStatus, order.MaDonHangCode);
+                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { order.MaNguoiDung, order.MaDonHangCode, nextStatus, null });
                     }
                 }
                 catch { }
@@ -219,6 +220,7 @@ namespace HuynhTramFlowers.Admin
                         if (existingOrder.MaNguoiDung > 0 && status != existingOrder.TrangThaiDonHang)
                         {
                             thongBaoDAL.ThemThongBaoDonHang(existingOrder.MaNguoiDung, orderId, status, existingOrder.MaDonHangCode);
+                            System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { existingOrder.MaNguoiDung, existingOrder.MaDonHangCode, status, null });
                         }
                     }
                     catch { }

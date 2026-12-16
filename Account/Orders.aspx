@@ -154,6 +154,143 @@
             color: #872F35;
             font-weight: 700;
         }
+        .haute-confirm-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(34, 21, 16, 0.42);
+            backdrop-filter: blur(2px);
+            z-index: 10050;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: hauteConfirmFadeIn 0.22s ease forwards;
+        }
+        .haute-confirm-card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%);
+            border: 1px solid #D8C092;
+            border-radius: 20px;
+            padding: 34px 30px 28px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(34, 21, 16, 0.2);
+            animation: hauteConfirmPopUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .haute-confirm-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #E8DDD0;
+            background: #FFFFFF;
+            color: #6E5A52;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .haute-confirm-close:hover {
+            background: #872F35;
+            border-color: #872F35;
+            color: #FFFFFF;
+        }
+        .haute-confirm-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #F9F2E7;
+            border: 1px solid #C9A961;
+            color: #872F35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .haute-confirm-eyebrow {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: #9C7228;
+            margin-bottom: 6px;
+        }
+        .haute-confirm-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #4A2E2B;
+            margin-bottom: 10px;
+        }
+        .haute-confirm-divider {
+            width: 48px;
+            height: 1px;
+            background: #D1B073;
+            margin: 0 auto 14px;
+        }
+        .haute-confirm-msg {
+            font-size: 14px;
+            color: #5E4D48;
+            line-height: 1.65;
+            margin-bottom: 24px;
+        }
+        .haute-confirm-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .haute-confirm-cancel {
+            min-width: 118px;
+            padding: 10px 22px;
+            border-radius: 12px;
+            border: 1px solid #DFD2C2;
+            background-color: #FAF6F0;
+            color: #4A2E2B;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .haute-confirm-cancel:hover {
+            background-color: #F0E6D8;
+            border-color: #C9A961;
+            color: #2A1B14;
+        }
+        .haute-confirm-ok {
+            min-width: 132px;
+            padding: 10px 24px;
+            border-radius: 12px;
+            border: none;
+            background-color: #872F35;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 16px rgba(135, 47, 53, 0.25);
+        }
+        .haute-confirm-ok:hover {
+            background-color: #6E2328;
+            transform: translateY(-1px);
+        }
+        @keyframes hauteConfirmFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes hauteConfirmPopUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
     </style>
 </asp:Content>
 
@@ -206,7 +343,9 @@
                                     CommandName="CancelOrder"
                                     CommandArgument='<%# Eval("MaDonHang") %>'
                                     Visible='<%# IsCancellable(Eval("TenTrangThaiTiengViet")) %>'
-                                    OnClientClick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?');"
+                                    data-confirm-title="Xác Nhận Hủy Đơn"
+                                    data-confirm-msg="Bạn có chắc chắn muốn hủy đơn hàng này không?"
+                                    OnClientClick="return openOrderCancelConfirm(this);"
                                     CssClass="btn btn-sm btn-outline-danger px-3 py-1"
                                     style="border-radius: 8px; font-size: 12px;">
                                     Hủy đơn hàng
@@ -277,12 +416,84 @@
         </div>
     </section>
 
-    <script>
-// @ts-nocheck
+    <div id="hauteOrderConfirmBackdrop" class="haute-confirm-backdrop" onclick="if(event.target === this) closeOrderCancelConfirm();">
+        <div class="haute-confirm-card">
+            <button type="button" class="haute-confirm-close" aria-label="Đóng" onclick="closeOrderCancelConfirm()">&times;</button>
+            <div class="haute-confirm-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+            </div>
+            <div class="haute-confirm-eyebrow">HAUTE ATELIER</div>
+            <div id="hauteOrderConfirmTitle" class="haute-confirm-title">Xác Nhận Hủy Đơn</div>
+            <div class="haute-confirm-divider"></div>
+            <div id="hauteOrderConfirmMsg" class="haute-confirm-msg">Bạn có chắc chắn muốn hủy đơn hàng này không?</div>
+            <div class="haute-confirm-actions">
+                <button type="button" class="haute-confirm-cancel" onclick="closeOrderCancelConfirm()">Hủy</button>
+                <button type="button" class="haute-confirm-ok" onclick="proceedOrderCancelConfirm()">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        //@ts-nocheck
+var _pendingCancelOrderBtn = null;
+
 function toggleOrderTracker(trackerId) {
     var el = document.getElementById(trackerId);
     if (!el) return;
     el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
 }
+
+function openOrderCancelConfirm(el) {
+    if (!el) return true;
+    if (el.getAttribute('data-haute-confirmed') === '1') {
+        el.removeAttribute('data-haute-confirmed');
+        return true;
+    }
+    _pendingCancelOrderBtn = el;
+    var titleEl = document.getElementById('hauteOrderConfirmTitle');
+    var msgEl = document.getElementById('hauteOrderConfirmMsg');
+    var backdrop = document.getElementById('hauteOrderConfirmBackdrop');
+    if (titleEl) titleEl.textContent = el.getAttribute('data-confirm-title') || 'Xác Nhận Hủy Đơn';
+    if (msgEl) msgEl.textContent = el.getAttribute('data-confirm-msg') || 'Bạn có chắc chắn muốn hủy đơn hàng này không?';
+    if (backdrop) backdrop.style.display = 'flex';
+    return false;
+}
+
+function closeOrderCancelConfirm() {
+    var backdrop = document.getElementById('hauteOrderConfirmBackdrop');
+    if (backdrop) backdrop.style.display = 'none';
+    _pendingCancelOrderBtn = null;
+}
+
+function proceedOrderCancelConfirm() {
+    var target = _pendingCancelOrderBtn;
+    closeOrderCancelConfirm();
+    if (!target) return;
+    target.setAttribute('data-haute-confirmed', '1');
+    if (target.tagName === 'A') {
+        var href = target.getAttribute('href') || '';
+        var match = href.match(/__doPostBack\('([^']+)','([^']*)'\)/);
+        if (match && typeof window.__doPostBack === 'function') {
+            window.__doPostBack(match[1], match[2]);
+            return;
+        }
+    }
+    target.click();
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        closeOrderCancelConfirm();
+    }
+});
+
+(function () {
+    var modal = document.getElementById('hauteOrderConfirmBackdrop');
+    if (modal && modal.parentNode !== document.body) {
+        document.body.appendChild(modal);
+    }
+})();
 </script>
 </asp:Content>

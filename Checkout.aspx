@@ -66,8 +66,9 @@
         }
         .voucher-apply-input:focus {
             background-color: #FFFFFF;
-            border-color: #872F35;
-            box-shadow: 0 0 0 3px rgba(135, 47, 53, 0.08);
+            border: 1.5px solid #6E4E3D !important;
+            box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
+            outline: none !important;
         }
         .voucher-apply-btn {
             background-color: #F4ECE1;

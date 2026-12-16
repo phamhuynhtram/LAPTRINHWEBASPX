@@ -14,12 +14,18 @@ namespace HuynhTramFlowers.Data
         // kiểm tra đăng nhập người dùng
         public NguoiDung Login(string loginInput, string matKhau)
         {
+            bool isLocked;
+            return Login(loginInput, matKhau, out isLocked);
+        }
+
+        public NguoiDung Login(string loginInput, string matKhau, out bool isLocked)
+        {
+            isLocked = false;
             string sql = @"
                 SELECT nd.*, vt.TenVaiTro 
                 FROM NguoiDung nd
                 INNER JOIN VaiTro vt ON nd.MaVaiTro = vt.MaVaiTro
-                WHERE (nd.SoDienThoai = @Input OR nd.Email = @Input) 
-                  AND nd.TrangThai = N'HoatDong'";
+                WHERE (nd.SoDienThoai = @Input OR nd.Email = @Input)";
 
             DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@Input", loginInput.Trim()));
             foreach (DataRow r in dt.Rows)
@@ -29,6 +35,12 @@ namespace HuynhTramFlowers.Data
 
                 if (DatabaseHelper.VerifyPassword(matKhau, salt, storedHash))
                 {
+                    string trangThai = r["TrangThai"] != DBNull.Value ? r["TrangThai"].ToString().Trim() : "";
+                    if (!string.Equals(trangThai, "HoatDong", StringComparison.OrdinalIgnoreCase))
+                    {
+                        isLocked = true;
+                        return null;
+                    }
                     return MapRowToUser(r);
                 }
             }
@@ -51,6 +63,10 @@ namespace HuynhTramFlowers.Data
             if (dt.Rows.Count > 0)
             {
                 var user = MapRowToUser(dt.Rows[0]);
+                if (!string.Equals(user.TrangThai, "HoatDong", StringComparison.OrdinalIgnoreCase))
+                {
+                    return user;
+                }
                 if (string.IsNullOrEmpty(user.GoogleId))
                 {
                     DatabaseHelper.ExecuteNonQuery("UPDATE NguoiDung SET GoogleId = @GoogleId WHERE MaNguoiDung = @Id",
@@ -182,7 +198,7 @@ namespace HuynhTramFlowers.Data
                     Xin chào quý khách,<br/>
                     Mã xác thực OTP gồm 6 chữ số của bạn tại <strong>HAUTE Flowers</strong> là:
                 </p>
-                <div style='text-align: center; margin: 24px 0; padding: 16px; background: #FAF3E8; border: 1px dashed #C5A059; border-radius: 12px;'>
+                <div style='text-align: center; margin: 24px 0; padding: 8px 0; background: transparent;'>
                     <span style='font-family: Arial, sans-serif; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #872F35;'>{1}</span>
                 </div>
                 <p style='font-family: Arial, sans-serif; font-size: 12.5px; color: #7A6A63; line-height: 1.5;'>

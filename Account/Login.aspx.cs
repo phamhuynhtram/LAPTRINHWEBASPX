@@ -52,7 +52,13 @@ namespace HuynhTramFlowers.Account
                 return;
             }
 
-            NguoiDung user = nguoiDungDAL.Login(loginInput, pass);
+            bool isLocked;
+            NguoiDung user = nguoiDungDAL.Login(loginInput, pass, out isLocked);
+            if (isLocked)
+            {
+                ShowNotifyModal("Tài Khoản Đã Bị Khóa", "Tài khoản của bạn hiện đang bị khóa. Vui lòng liên hệ quản trị viên HAUTE Flowers để được hỗ trợ!", true);
+                return;
+            }
             if (user != null)
             {
                 Session["User"] = user;
@@ -113,6 +119,11 @@ namespace HuynhTramFlowers.Account
                             string avatar = data.ContainsKey("picture") ? data["picture"].ToString() : "/Content/images/user-default.png";
 
                             NguoiDung user = nguoiDungDAL.LoginOrRegisterGoogle(googleId, email, name, avatar);
+                            if (user == null || !string.Equals(user.TrangThai, "HoatDong", StringComparison.OrdinalIgnoreCase))
+                            {
+                                ShowNotifyModal("Tài Khoản Đã Bị Khóa", "Tài khoản của bạn hiện đang bị khóa. Vui lòng liên hệ quản trị viên HAUTE Flowers để được hỗ trợ!", true);
+                                return;
+                            }
                             Session["User"] = user;
                             Session["UserId"] = user.MaNguoiDung;
                             Session["UserRole"] = user.TenVaiTro;

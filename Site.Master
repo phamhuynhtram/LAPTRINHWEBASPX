@@ -472,13 +472,24 @@
                 width: 158px !important;
             }
         }
-        .form-control:focus,
-        .form-select:focus,
-        textarea.form-control:focus {
-            border-color: #4A4441 !important; 
-            border-width: 1.5px !important;
-            box-shadow: none !important;
+        #form1 input[type="text"]:focus,
+        #form1 input[type="password"]:focus,
+        #form1 input[type="email"]:focus,
+        #form1 input[type="tel"]:focus,
+        #form1 input[type="number"]:focus,
+        #form1 input[type="search"]:focus,
+        #form1 input[type="date"]:focus,
+        #form1 textarea:focus,
+        #form1 select:focus,
+        #form1 .form-control:focus,
+        #form1 .form-select:focus {
+            border: 1.5px solid #6E4E3D !important;
+            box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
             outline: none !important;
+        }
+        #form1 textarea,
+        #form1 textarea.form-control {
+            resize: none !important;
         }
         .nav-tabs .nav-link:focus,
         .nav-pills .nav-link:focus,
@@ -1401,5 +1412,150 @@
 </script>
     <asp:ContentPlaceHolder ID="ScriptsContent" runat="server">
     </asp:ContentPlaceHolder>
+    <script>
+        (function () {
+            var syncUrl = '<%= ResolveUrl("~/RealtimeSync.ashx") %>';
+            var lastFlowerVersion = null;
+            var isSyncing = false;
+            var notifStorageKey = 'haute_last_order_notif_id';
+
+            function notifyOrderToast(msg) {
+                if (!msg) return;
+                if (typeof window.showToast === 'function') {
+                    window.showToast(msg, false);
+                    return;
+                }
+                var box = document.getElementById('hauteRealtimeToast');
+                if (!box) {
+                    box = document.createElement('div');
+                    box.id = 'hauteRealtimeToast';
+                    box.style.cssText = 'position:fixed;bottom:28px;right:24px;max-width:360px;background:#FFFDF9;color:#2A1B14;border:1px solid #C9A961;border-left:4px solid #872F35;border-radius:14px;padding:14px 18px;font-size:13.5px;font-weight:500;box-shadow:0 12px 30px rgba(42,27,20,0.16);z-index:10060;transition:opacity 0.25s ease;';
+                    document.body.appendChild(box);
+                }
+                box.textContent = msg;
+                box.style.opacity = '1';
+                box.style.display = 'block';
+                clearTimeout(box._timer);
+                box._timer = setTimeout(function () {
+                    box.style.opacity = '0';
+                    setTimeout(function () { box.style.display = 'none'; }, 250);
+                }, 4200);
+            }
+
+            function refreshFlowerGridSilently() {
+                var path = window.location.pathname.toLowerCase();
+                var isDefault = path === '/' || path.endsWith('/default.aspx');
+                var isFlowers = path.endsWith('/flowers.aspx');
+                if (!isDefault && !isFlowers) return;
+
+                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.text() : null; })
+                    .then(function (html) {
+                        if (!html) return;
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        if (isDefault) {
+                            var currentRow = document.querySelector('.row.g-4.justify-content-center.pt-3');
+                            var nextRow = doc.querySelector('.row.g-4.justify-content-center.pt-3');
+                            if (currentRow && nextRow) {
+                                currentRow.innerHTML = nextRow.innerHTML;
+                                var activeTab = document.querySelector('.pill-tab-btn.active');
+                                if (activeTab) {
+                                    var filter = activeTab.getAttribute('data-filter');
+                                    currentRow.querySelectorAll('.flower-card-col').forEach(function (card) {
+                                        var cat = card.getAttribute('data-category');
+                                        card.style.display = (filter === 'all' || cat === filter) ? 'block' : 'none';
+                                    });
+                                }
+                            }
+                        } else if (isFlowers) {
+                            var currentGrid = document.querySelector('.col-12.col-lg-9 > .row.g-4');
+                            var nextGrid = doc.querySelector('.col-12.col-lg-9 > .row.g-4');
+                            if (currentGrid && nextGrid) {
+                                currentGrid.innerHTML = nextGrid.innerHTML;
+                            }
+                            var currentCount = document.querySelector('.col-12.col-lg-9 > div:first-child strong');
+                            var nextCount = doc.querySelector('.col-12.col-lg-9 > div:first-child strong');
+                            if (currentCount && nextCount) {
+                                currentCount.textContent = nextCount.textContent;
+                            }
+                        }
+                        if (typeof applyWishlistState === 'function' && typeof serverWishlistIds !== 'undefined') {
+                            applyWishlistState(serverWishlistIds);
+                        }
+                    })
+                    .catch(function () { });
+            }
+
+            function refreshOrdersSilently() {
+                var path = window.location.pathname.toLowerCase();
+                if (path.indexOf('/account/orders.aspx') === -1) return;
+
+                var openTrackers = [];
+                document.querySelectorAll('.order-tracker-box').forEach(function (el) {
+                    if (el.id && el.style.display !== 'none') {
+                        openTrackers.push(el.id);
+                    }
+                });
+
+                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.text() : null; })
+                    .then(function (html) {
+                        if (!html) return;
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var currentContainer = document.querySelector('section .container');
+                        var nextContainer = doc.querySelector('section .container');
+                        if (currentContainer && nextContainer) {
+                            currentContainer.innerHTML = nextContainer.innerHTML;
+                            openTrackers.forEach(function (id) {
+                                var t = document.getElementById(id);
+                                if (t) t.style.display = 'block';
+                            });
+                        }
+                    })
+                    .catch(function () { });
+            }
+
+            function pollRealtimeSync() {
+                if (document.hidden || isSyncing) return;
+                isSyncing = true;
+
+                fetch(syncUrl + '?_t=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (data) {
+                        if (!data) return;
+
+                        if (data.flowerVersion !== undefined && data.flowerVersion !== null) {
+                            var ver = String(data.flowerVersion);
+                            if (lastFlowerVersion === null) {
+                                lastFlowerVersion = ver;
+                            } else if (ver !== lastFlowerVersion) {
+                                lastFlowerVersion = ver;
+                                refreshFlowerGridSilently();
+                            }
+                        }
+
+                        if (data.orderNotification && data.orderNotification.id) {
+                            var notifId = String(data.orderNotification.id);
+                            var lastSeenId = null;
+                            try { lastSeenId = localStorage.getItem(notifStorageKey); } catch (e) { }
+                            if (notifId !== lastSeenId) {
+                                try { localStorage.setItem(notifStorageKey, notifId); } catch (e) { }
+                                var msg = data.orderNotification.message || ('Đơn hàng ' + (data.orderNotification.orderCode || '') + ': ' + (data.orderNotification.statusText || ''));
+                                notifyOrderToast(msg);
+                                if (typeof loadNotifications === 'function') {
+                                    loadNotifications();
+                                }
+                                refreshOrdersSilently();
+                            }
+                        }
+                    })
+                    .catch(function () { })
+                    .finally(function () { isSyncing = false; });
+            }
+
+            pollRealtimeSync();
+            setInterval(pollRealtimeSync, 5000);
+        })();
+    </script>
 </body>
 </html>

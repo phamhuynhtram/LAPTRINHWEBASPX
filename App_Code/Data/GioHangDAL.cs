@@ -8,6 +8,8 @@ namespace HuynhTramFlowers.Data
 {
     public class GioHangDAL
     {
+        public const int MaxQuantityPerItem = 10;
+
         // lấy hoặc tạo mã giỏ hàng
         public int GetOrCreateGioHangId(int maNguoiDung)
         {
@@ -62,13 +64,17 @@ namespace HuynhTramFlowers.Data
 
             foreach (DataRow r in dt.Rows)
             {
+                int qty = Convert.ToInt32(r["SoLuong"]);
+                if (qty < 1) qty = 1;
+                if (qty > MaxQuantityPerItem) qty = MaxQuantityPerItem;
+
                 list.Add(new GioHangItem
                 {
                     MaBoHoa = Convert.ToInt32(r["MaBoHoa"]),
                     TenBoHoa = r["TenBoHoa"].ToString(),
                     HinhAnh = r["HinhAnhChinh"].ToString(),
                     DonGia = Convert.ToDecimal(r["DonGia"]),
-                    SoLuong = Convert.ToInt32(r["SoLuong"]),
+                    SoLuong = qty,
                     LoiNhanThiep = r["LoiNhanThiep"] != DBNull.Value ? r["LoiNhanThiep"].ToString() : ""
                 });
             }
@@ -79,6 +85,13 @@ namespace HuynhTramFlowers.Data
         // thêm hoặc cập nhật sản phẩm trong giỏ
         public void AddOrUpdateItem(int maNguoiDung, int maBoHoa, int soLuongThem, string loiNhanThiep)
         {
+            bool wasCapped;
+            AddOrUpdateItem(maNguoiDung, maBoHoa, soLuongThem, loiNhanThiep, out wasCapped);
+        }
+
+        public void AddOrUpdateItem(int maNguoiDung, int maBoHoa, int soLuongThem, string loiNhanThiep, out bool wasCapped)
+        {
+            wasCapped = false;
             int maGioHang = GetOrCreateGioHangId(maNguoiDung);
             if (maGioHang <= 0) return;
 
@@ -100,7 +113,12 @@ namespace HuynhTramFlowers.Data
                 string currentMsg = dt.Rows[0]["LoiNhanThiep"] != DBNull.Value ? dt.Rows[0]["LoiNhanThiep"].ToString() : "";
 
                 int newQty = currentQty + soLuongThem;
-                if (newQty > 50) newQty = 50;
+                if (newQty > MaxQuantityPerItem)
+                {
+                    newQty = MaxQuantityPerItem;
+                    wasCapped = true;
+                }
+                if (newQty < 1) newQty = 1;
                 string newMsg = !string.IsNullOrWhiteSpace(loiNhanThiep) ? loiNhanThiep.Trim() : currentMsg;
 
                 string sqlUpdate = @"
@@ -117,7 +135,12 @@ namespace HuynhTramFlowers.Data
             }
             else
             {
-                int insertQty = soLuongThem < 1 ? 1 : (soLuongThem > 50 ? 50 : soLuongThem);
+                int insertQty = soLuongThem < 1 ? 1 : soLuongThem;
+                if (insertQty > MaxQuantityPerItem)
+                {
+                    insertQty = MaxQuantityPerItem;
+                    wasCapped = true;
+                }
                 string msg = !string.IsNullOrWhiteSpace(loiNhanThiep) ? loiNhanThiep.Trim() : null;
 
                 string sqlInsert = @"
@@ -148,7 +171,7 @@ namespace HuynhTramFlowers.Data
                 return;
             }
 
-            if (soLuongMoi > 50) soLuongMoi = 50;
+            if (soLuongMoi > MaxQuantityPerItem) soLuongMoi = MaxQuantityPerItem;
 
             string sql = @"
                 UPDATE ChiTietGioHang 
