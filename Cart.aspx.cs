@@ -32,6 +32,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // hiển thị danh sách giỏ hàng
         private void BindCart()
         {
             var cart = Session["Cart"] as List<GioHangItem>;
@@ -56,6 +57,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tính tổng tiền giỏ hàng
         private void CalculateSummary(List<GioHangItem> cart)
         {
             decimal subTotal = 0;
@@ -78,6 +80,7 @@ namespace HuynhTramFlowers
             litTotal.Text = string.Format("{0:#,##0} đ", total);
         }
 
+        // cập nhật số lượng hoặc xóa sản phẩm
         protected void rptCart_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             int flowerId = Convert.ToInt32(e.CommandArgument);
@@ -122,6 +125,7 @@ namespace HuynhTramFlowers
             BindCart();
         }
 
+        // xóa toàn bộ giỏ hàng
         protected void btnClearCart_Click(object sender, EventArgs e)
         {
             if (Session["User"] != null)
@@ -137,6 +141,7 @@ namespace HuynhTramFlowers
             BindCart();
         }
 
+        // áp dụng mã giảm giá
         protected void btnApplyVoucher_Click(object sender, EventArgs e)
         {
             var cart = Session["Cart"] as List<GioHangItem>;

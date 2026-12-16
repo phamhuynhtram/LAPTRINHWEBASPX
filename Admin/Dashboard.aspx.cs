@@ -22,6 +22,7 @@ namespace HuynhTramFlowers.Admin
         public string SelectedPeriod = "7DAYS";
         private decimal allTimeRevenue = 0;
 
+        // xử lý lọc kỳ thống kê
         protected void Page_Load(object sender, EventArgs e)
         {
             string periodParam = (Request.QueryString["period"] ?? "7DAYS").ToUpper();
@@ -37,6 +38,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // tải dữ liệu bảng thống kê
         private void BindAllDashboardData()
         {
             DateTime startDate;
@@ -60,6 +62,7 @@ namespace HuynhTramFlowers.Admin
             LoadRecentOrders();
         }
 
+        // xác định khoảng thời gian thống kê
         private void GetDateRange(string period, out DateTime startDate, out DateTime endDate, out string title)
         {
             DateTime today = DateTime.Today;
@@ -92,6 +95,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // thống kê chỉ số tổng quan
         private void LoadGeneralStats()
         {
             DataTable dtStats = donHangDAL.GetDashboardStats();
@@ -108,6 +112,7 @@ namespace HuynhTramFlowers.Admin
             litTotalFlowers.Text = allBouquets.Count.ToString();
         }
 
+        // thống kê doanh thu theo kỳ
         private void LoadPeriodAnalytics(DateTime startDate, DateTime endDate)
         {
             DateTime endExclusive = endDate.AddDays(1);
@@ -232,6 +237,7 @@ namespace HuynhTramFlowers.Admin
             litPrintAvgOrder.Text = string.Format("{0:#,##0} đ", avgOrder);
         }
 
+        // thống kê bó hoa bán chạy
         private void LoadTopFlowers()
         {
             string sqlTopFlowers = @"
@@ -258,6 +264,7 @@ namespace HuynhTramFlowers.Admin
             rptPrintTopFlowers.DataBind();
         }
 
+        // thống kê danh mục bán chạy
         private void LoadTopCategories()
         {
             string sqlCategory = @"
@@ -317,6 +324,7 @@ namespace HuynhTramFlowers.Admin
             rptTopCategories.DataBind();
         }
 
+        // tải danh sách đơn hàng gần đây
         private void LoadRecentOrders()
         {
             var orders = donHangDAL.GetAll("ALL");

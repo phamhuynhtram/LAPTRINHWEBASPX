@@ -38,6 +38,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải danh sách danh mục
         private void LoadCategories()
         {
             var categories = danhMucDAL.GetAll(true);
@@ -52,6 +53,7 @@ namespace HuynhTramFlowers
             TotalAllFlowers = total;
         }
 
+        // tải và lọc danh sách bó hoa
         private void LoadFlowers()
         {
             int? cat = SelectedCatId > 0 ? (int?)SelectedCatId : null;
@@ -113,16 +115,19 @@ namespace HuynhTramFlowers
             }
         }
 
+        // lọc bó hoa theo từ khóa
         protected void btnFilter_Click(object sender, EventArgs e)
         {
             LoadFlowers();
         }
 
+        // lọc bó hoa theo khoảng giá
         protected void rblPriceRange_SelectedIndexChanged(object sender, EventArgs e)
         {
             LoadFlowers();
         }
 
+        // sắp xếp danh sách bó hoa
         protected void ddlSort_SelectedIndexChanged(object sender, EventArgs e)
         {
             LoadFlowers();

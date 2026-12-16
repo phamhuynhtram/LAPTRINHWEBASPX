@@ -32,6 +32,7 @@ namespace HuynhTramFlowers.Account
             litMsg.Text = message;
         }
 
+        // tải thông tin cá nhân
         private void LoadUserInfo()
         {
             var user = (NguoiDung)Session["User"];
@@ -105,6 +106,7 @@ namespace HuynhTramFlowers.Account
             txtAddress.Text = user.DiaChi;
         }
 
+        // cập nhật thông tin cá nhân
         protected void btnSaveProfile_Click(object sender, EventArgs e)
         {
             var user = (NguoiDung)Session["User"];
@@ -170,6 +172,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // đổi mật khẩu
         protected void btnChangePassword_Click(object sender, EventArgs e)
         {
             var user = (NguoiDung)Session["User"];

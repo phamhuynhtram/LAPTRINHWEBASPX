@@ -21,6 +21,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // kiểm tra đăng nhập và hiển thị hồ sơ
         private void CheckUserLogin()
         {
             if (Session["User"] != null)
@@ -89,6 +90,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // cập nhật số lượng giỏ hàng
         public void UpdateCartCount()
         {
             if (Session["User"] != null && Session["Cart"] == null)
@@ -109,6 +111,7 @@ namespace HuynhTramFlowers
             cartCountBadge.InnerText = count.ToString();
         }
 
+        // đăng xuất tài khoản
         protected void lnkLogout_Click(object sender, EventArgs e)
         {
             Session.Clear();

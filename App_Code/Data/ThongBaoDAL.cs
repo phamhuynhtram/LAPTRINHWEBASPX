@@ -22,6 +22,7 @@ namespace HuynhTramFlowers.Data
             return ConfigurationManager.ConnectionStrings[ConfigurationManager.ConnectionStrings.Count - 1].ConnectionString;
         }
 
+        // lấy danh sách thông báo theo người dùng
         public List<ThongBaoItem> GetByUser(int maNguoiDung, out int unreadCount)
         {
             var list = new List<ThongBaoItem>();
@@ -62,6 +63,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // đánh dấu thông báo đã đọc
         public void MarkAsRead(int maNguoiDung, int maThongBao)
         {
             using (var conn = new SqlConnection(GetConnectionString()))
@@ -77,6 +79,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // đánh dấu tất cả thông báo đã đọc
         public void MarkAllAsRead(int maNguoiDung)
         {
             using (var conn = new SqlConnection(GetConnectionString()))
@@ -91,6 +94,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // xóa tất cả thông báo của người dùng
         public void ClearAll(int maNguoiDung)
         {
             using (var conn = new SqlConnection(GetConnectionString()))
@@ -105,6 +109,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // thêm thông báo trạng thái đơn hàng
         public void ThemThongBaoDonHang(int maNguoiDung, int maDonHang, string trangThai, string maDonHangCode = null)
         {
             string displayCode = !string.IsNullOrWhiteSpace(maDonHangCode) ? maDonHangCode.Trim() : "#" + maDonHang;

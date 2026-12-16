@@ -23,6 +23,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // mở kết nối csdl
         public static SqlConnection GetConnection()
         {
             var conn = new SqlConnection(ConnectionString);
@@ -33,6 +34,7 @@ namespace HuynhTramFlowers.Data
             return conn;
         }
 
+        // thực thi truy vấn trả về bảng
         public static DataTable ExecuteQuery(string sql, params SqlParameter[] parameters)
         {
             using (var conn = GetConnection())
@@ -51,6 +53,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // thực thi câu lệnh sql
         public static int ExecuteNonQuery(string sql, params SqlParameter[] parameters)
         {
             using (var conn = GetConnection())
@@ -64,6 +67,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // thực thi truy vấn trả về một giá trị
         public static object ExecuteScalar(string sql, params SqlParameter[] parameters)
         {
             using (var conn = GetConnection())
@@ -77,6 +81,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // tạo chuỗi muối ngẫu nhiên
         public static string GenerateSalt(int length = 16)
         {
             byte[] saltBytes = new byte[length];
@@ -87,6 +92,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToBase64String(saltBytes);
         }
 
+        // băm mật khẩu với muối
         public static string HashPassword(string password, string salt)
         {
             if (string.IsNullOrEmpty(password)) return string.Empty;
@@ -98,6 +104,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // xác thực mật khẩu người dùng
         public static bool VerifyPassword(string enteredPassword, string salt, string storedHash)
         {
             if (string.IsNullOrEmpty(enteredPassword) || string.IsNullOrEmpty(storedHash))

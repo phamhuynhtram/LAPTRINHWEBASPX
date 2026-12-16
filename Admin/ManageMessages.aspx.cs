@@ -27,6 +27,7 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách tin nhắn
         private void LoadMessages()
         {
             gvMessages.DataSource = tinNhanDAL.GetAll();
@@ -38,6 +39,7 @@ namespace HuynhTramFlowers.Admin
             pnlReplyForm.Visible = false;
         }
 
+        // phản hồi hoặc xóa tin nhắn
         protected void gvMessages_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);
@@ -73,6 +75,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // gửi phản hồi tin nhắn
         protected void btnSendReply_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfMessageId.Value);

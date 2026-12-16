@@ -19,6 +19,7 @@ namespace HuynhTramFlowers.Controls
         public bool CoGiamGia { get { return GiaKhuyenMai.HasValue && GiaKhuyenMai.Value > 0 && GiaKhuyenMai.Value < GiaGoc; } }
         public string DetailUrl { get { return ResolveUrl("~/FlowerDetail.aspx?id=" + MaBoHoa); } }
 
+        // hiển thị nhãn bó hoa
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!string.IsNullOrEmpty(Nhan))

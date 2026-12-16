@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class LoaiHoaDAL
     {
+        // lấy danh sách loài hoa
         public List<LoaiHoa> GetAll()
         {
             var list = new List<LoaiHoa>();
@@ -29,6 +30,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy loài hoa theo mã
         public LoaiHoa GetById(int id)
         {
             string sql = "SELECT * FROM LoaiHoa WHERE MaLoaiHoa = @Id";
@@ -47,6 +49,7 @@ namespace HuynhTramFlowers.Data
             };
         }
 
+        // thêm loài hoa mới
         public int Insert(LoaiHoa l)
         {
             string sql = @"
@@ -65,6 +68,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToInt32(newId);
         }
 
+        // cập nhật thông tin loài hoa
         public bool Update(LoaiHoa l)
         {
             string sql = @"
@@ -88,6 +92,7 @@ namespace HuynhTramFlowers.Data
             ) > 0;
         }
 
+        // xóa loài hoa
         public bool Delete(int id)
         {
             string checkSql = "SELECT COUNT(*) FROM BoHoa_LoaiHoa WHERE MaLoaiHoa = @Id";

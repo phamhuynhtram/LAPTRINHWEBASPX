@@ -19,6 +19,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải danh sách bài viết chăm sóc hoa
         private void LoadCareArticles()
         {
             try
@@ -33,6 +34,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tăng lượt xem bài viết
         [WebMethod]
         public static int TangLuotXem(int maBaiViet)
         {

@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class GioHangDAL
     {
+        // lấy hoặc tạo mã giỏ hàng
         public int GetOrCreateGioHangId(int maNguoiDung)
         {
             string sqlFind = "SELECT TOP 1 MaGioHang FROM GioHang WHERE MaNguoiDung = @MaNguoiDung";
@@ -34,6 +35,7 @@ namespace HuynhTramFlowers.Data
             return dtNew.Rows.Count > 0 ? Convert.ToInt32(dtNew.Rows[0][0]) : 0;
         }
 
+        // lấy danh sách sản phẩm trong giỏ hàng
         public List<GioHangItem> GetCartByUserId(int maNguoiDung)
         {
             var list = new List<GioHangItem>();
@@ -74,6 +76,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // thêm hoặc cập nhật sản phẩm trong giỏ
         public void AddOrUpdateItem(int maNguoiDung, int maBoHoa, int soLuongThem, string loiNhanThiep)
         {
             int maGioHang = GetOrCreateGioHangId(maNguoiDung);
@@ -133,6 +136,7 @@ namespace HuynhTramFlowers.Data
             TouchGioHang(maGioHang);
         }
 
+        // cập nhật số lượng sản phẩm trong giỏ
         public void SetItemQuantity(int maNguoiDung, int maBoHoa, int soLuongMoi)
         {
             int maGioHang = GetOrCreateGioHangId(maNguoiDung);
@@ -161,6 +165,7 @@ namespace HuynhTramFlowers.Data
             TouchGioHang(maGioHang);
         }
 
+        // xóa sản phẩm khỏi giỏ hàng
         public void RemoveItem(int maNguoiDung, int maBoHoa)
         {
             string sql = @"
@@ -176,6 +181,7 @@ namespace HuynhTramFlowers.Data
             });
         }
 
+        // xóa toàn bộ giỏ hàng
         public void ClearCart(int maNguoiDung)
         {
             string sql = @"
@@ -190,6 +196,7 @@ namespace HuynhTramFlowers.Data
             });
         }
 
+        // đồng bộ giỏ hàng khi đăng nhập
         public List<GioHangItem> MergeAndSyncOnLogin(int maNguoiDung, List<GioHangItem> sessionCart)
         {
             if (sessionCart != null && sessionCart.Count > 0)
@@ -202,6 +209,7 @@ namespace HuynhTramFlowers.Data
             return GetCartByUserId(maNguoiDung);
         }
 
+        // cập nhật thời gian giỏ hàng
         private void TouchGioHang(int maGioHang)
         {
             string sql = "UPDATE GioHang SET NgayCapNhat = GETDATE() WHERE MaGioHang = @MaGioHang";

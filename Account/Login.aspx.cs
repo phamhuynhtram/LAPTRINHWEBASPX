@@ -40,6 +40,7 @@ namespace HuynhTramFlowers.Account
             pnlIconError.Visible = isError;
         }
 
+        // đăng nhập
         protected void btnLogin_Click(object sender, EventArgs e)
         {
             string loginInput = txtPhone.Text.Trim();
@@ -77,6 +78,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // đăng nhập bằng google
         protected void btnGoogleCallback_Click(object sender, EventArgs e)
         {
             string token = hfGoogleToken.Value;
@@ -133,6 +135,7 @@ namespace HuynhTramFlowers.Account
             ShowNotifyModal("Đăng Nhập Google Thất Bại", "Không thể xác thực tài khoản Google. Vui lòng thử lại!", true);
         }
 
+        // điều hướng sau đăng nhập
         private void RedirectAfterLogin(NguoiDung user)
         {
             string returnUrl = Request.QueryString["returnUrl"];

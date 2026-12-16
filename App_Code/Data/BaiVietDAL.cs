@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class BaiVietDAL
     {
+        // lấy danh sách bài viết
         public List<BaiViet> GetAll(int? maLoaiHoa = null)
         {
             var list = new List<BaiViet>();
@@ -32,6 +33,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy bài viết theo mã
         public BaiViet GetById(int id)
         {
             string sql = @"
@@ -45,6 +47,7 @@ namespace HuynhTramFlowers.Data
             return MapRow(dt.Rows[0]);
         }
 
+        // lấy bài viết theo slug
         public BaiViet GetBySlug(string slug)
         {
             string sql = @"
@@ -64,6 +67,7 @@ namespace HuynhTramFlowers.Data
             return bv;
         }
 
+        // tăng lượt xem bài viết
         public int TangLuotXem(int id)
         {
             DatabaseHelper.ExecuteNonQuery(
@@ -83,6 +87,7 @@ namespace HuynhTramFlowers.Data
             return 0;
         }
 
+        // thêm bài viết mới
         public void Insert(BaiViet bv)
         {
             string sql = @"INSERT INTO BaiViet_MeoChamSoc (TieuDe, Slug, MaLoaiHoa, TomTat, NoiDung, HinhAnh, LuotXem, NgayTao)
@@ -98,6 +103,7 @@ namespace HuynhTramFlowers.Data
             );
         }
 
+        // cập nhật bài viết
         public void Update(BaiViet bv)
         {
             string sql = @"UPDATE BaiViet_MeoChamSoc 
@@ -116,12 +122,14 @@ namespace HuynhTramFlowers.Data
             );
         }
 
+        // xóa bài viết
         public void Delete(int id)
         {
             string sql = "DELETE FROM BaiViet_MeoChamSoc WHERE MaBaiViet = @Id";
             DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id));
         }
 
+        // lấy danh sách loài hoa
         public DataTable GetAllFlowers()
         {
             return DatabaseHelper.ExecuteQuery("SELECT MaLoaiHoa, TenLoaiHoa FROM LoaiHoa ORDER BY TenLoaiHoa ASC");

@@ -26,6 +26,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // tải danh sách đơn hàng
         private void LoadOrders()
         {
             var user = (NguoiDung)Session["User"];
@@ -45,6 +46,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // hủy đơn hàng
         protected void rptOrders_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             if (e.CommandName == "CancelOrder")
@@ -72,6 +74,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // kiểm tra điều kiện hủy đơn
         protected bool IsCancellable(object statusTextObj)
         {
             if (statusTextObj == null) return false;
@@ -97,6 +100,7 @@ namespace HuynhTramFlowers.Account
             return "font-size: 13px; color: #872F35;";
         }
 
+        // hiển thị tiến trình đơn hàng
         protected string RenderOrderTrackerHtml(object statusTextObj)
         {
             string statusText = statusTextObj != null ? statusTextObj.ToString().Trim().ToLower() : "";

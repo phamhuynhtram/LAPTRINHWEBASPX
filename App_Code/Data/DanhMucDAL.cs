@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class DanhMucDAL
     {
+        // lấy danh sách danh mục
         public List<DanhMuc> GetAll(bool onlyActive = true)
         {
             var list = new List<DanhMuc>();
@@ -37,6 +38,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy danh mục theo mã
         public DanhMuc GetById(int id)
         {
             string sql = "SELECT * FROM DanhMuc WHERE MaDanhMuc = @Id";
@@ -55,6 +57,7 @@ namespace HuynhTramFlowers.Data
             };
         }
 
+        // thêm danh mục mới
         public int Insert(DanhMuc d)
         {
             string sql = @"
@@ -73,6 +76,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToInt32(newId);
         }
 
+        // cập nhật danh mục
         public bool Update(DanhMuc d)
         {
             string sql = @"
@@ -96,6 +100,7 @@ namespace HuynhTramFlowers.Data
             ) > 0;
         }
 
+        // xóa danh mục
         public bool Delete(int id)
         {
             string checkSql = "SELECT COUNT(*) FROM BoHoa WHERE MaDanhMuc = @Id AND DaXoa = 0";

@@ -29,12 +29,14 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách loài hoa
         private void LoadFlowers()
         {
             gvFlowers.DataSource = loaiHoaDAL.GetAll();
             gvFlowers.DataBind();
         }
 
+        // mở form thêm loài hoa
         protected void btnShowAddFlower_Click(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -55,6 +57,7 @@ namespace HuynhTramFlowers.Admin
             pnlEditFlower.Visible = false;
         }
 
+        // sửa hoặc xóa loài hoa
         protected void gvFlowers_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);
@@ -99,6 +102,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // lưu thông tin loài hoa
         protected void btnSaveFlower_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfFlowerId.Value);

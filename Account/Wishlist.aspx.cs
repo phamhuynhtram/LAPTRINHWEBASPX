@@ -14,6 +14,7 @@ namespace HuynhTramFlowers.Account
 
         public string AllFlowersJson { get; set; }
 
+        // tải danh sách sản phẩm yêu thích
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["UserId"] == null && Session["User"] == null)

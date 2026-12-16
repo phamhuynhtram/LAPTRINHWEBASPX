@@ -31,6 +31,7 @@ namespace HuynhTramFlowers.Account
             litAlertMsg.Text = message;
         }
 
+        // gửi mail xác thực đăng ký
         protected void btnGetOtp_Click(object sender, EventArgs e)
         {
             pnlOtpError.Visible = false;
@@ -106,6 +107,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // đăng ký tài khoản
         protected void btnConfirmOtp_Click(object sender, EventArgs e)
         {
             pnlOtpError.Visible = false;

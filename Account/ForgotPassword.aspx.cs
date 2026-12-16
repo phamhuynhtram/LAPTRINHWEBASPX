@@ -40,6 +40,7 @@ namespace HuynhTramFlowers.Account
             pnlIconError.Visible = isError;
         }
 
+        // gửi mail quên mật khẩu
         protected void btnSendOtp_Click(object sender, EventArgs e)
         {
             string email = (CurrentStep == 2 && Session["ResetEmail"] != null)
@@ -86,6 +87,7 @@ namespace HuynhTramFlowers.Account
             }
         }
 
+        // xác thực mã otp
         protected void btnVerifyOtp_Click(object sender, EventArgs e)
         {
             string enteredOtp = txtOtp.Text.Trim();
@@ -108,6 +110,7 @@ namespace HuynhTramFlowers.Account
             SwitchStep(3);
         }
 
+        // đặt lại mật khẩu
         protected void btnResetPassword_Click(object sender, EventArgs e)
         {
             bool isVerified = Session["ResetVerified"] != null && (bool)Session["ResetVerified"];

@@ -22,6 +22,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải danh sách loài hoa
         private void LoadSingleFlowers(string keyword)
         {
             string sql = @"
@@ -65,11 +66,13 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tìm kiếm loài hoa
         protected void btnSearchFlower_Click(object sender, EventArgs e)
         {
             LoadSingleFlowers(txtSearchKeyword.Text.Trim());
         }
 
+        // đặt lại tìm kiếm loài hoa
         protected void btnResetSearch_Click(object sender, EventArgs e)
         {
             txtSearchKeyword.Text = string.Empty;

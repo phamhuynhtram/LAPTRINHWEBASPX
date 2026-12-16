@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class BannerDAL
     {
+        // lấy danh sách banner đang hoạt động
         public List<Banner> GetActiveBanners()
         {
             var list = new List<Banner>();

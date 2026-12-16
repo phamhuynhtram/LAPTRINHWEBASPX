@@ -22,6 +22,7 @@ namespace HuynhTramFlowers.Admin
             { "DA_HUY", 99 }
         };
 
+        // xử lý tải trang đơn hàng
         protected void Page_Load(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -53,6 +54,7 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách đơn hàng
         private void LoadOrders()
         {
             string status = ddlStatusFilter.SelectedValue;
@@ -61,6 +63,7 @@ namespace HuynhTramFlowers.Admin
             gvOrders.DataBind();
         }
 
+        // lọc đơn hàng theo trạng thái
         protected void ddlStatusFilter_SelectedIndexChanged(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -68,6 +71,7 @@ namespace HuynhTramFlowers.Admin
             LoadOrders();
         }
 
+        // xem chi tiết đơn hàng
         protected void gvOrders_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             if (e.CommandName == "ViewOrder")
@@ -78,6 +82,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // hiển thị chi tiết đơn hàng
         private void ShowOrderDetail(int orderId)
         {
             CurrentSelectedOrder = donHangDAL.GetById(orderId);
@@ -92,6 +97,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // thiết lập bước trạng thái đơn hàng
         private void ConfigureSmartStatusControls(DonHang order)
         {
             string curStatus = order.TrangThaiDonHang;
@@ -144,6 +150,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // chuyển nhanh trạng thái đơn hàng
         protected void btnQuickNextStep_Click(object sender, EventArgs e)
         {
             if (ViewState["SelectedOrderId"] == null) return;
@@ -182,6 +189,7 @@ namespace HuynhTramFlowers.Admin
             pnlOrderDetailModal.Visible = false;
         }
 
+        // cập nhật trạng thái đơn hàng
         protected void btnSaveStatus_Click(object sender, EventArgs e)
         {
             if (ViewState["SelectedOrderId"] != null)

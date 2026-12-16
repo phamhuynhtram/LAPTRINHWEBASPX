@@ -28,12 +28,14 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách mã giảm giá
         private void LoadVouchers()
         {
             gvVouchers.DataSource = maGiamGiaDAL.GetAll();
             gvVouchers.DataBind();
         }
 
+        // mở form thêm mã giảm giá
         protected void btnShowAddVoucher_Click(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -56,6 +58,7 @@ namespace HuynhTramFlowers.Admin
             pnlVoucherForm.Visible = false;
         }
 
+        // sửa hoặc xóa mã giảm giá
         protected void gvVouchers_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);
@@ -95,6 +98,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // lưu thông tin mã giảm giá
         protected void btnSaveVoucher_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfVoucherId.Value);

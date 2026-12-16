@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class BoHoaDAL
     {
+        // lấy và lọc danh sách bó hoa
         public List<BoHoa> GetAll(int? maDanhMuc = null, decimal? giaTu = null, decimal? giaDen = null, string keyword = null, string sortBy = null, int? maLoaiHoa = null)
         {
             var list = new List<BoHoa>();
@@ -85,6 +86,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy chi tiết bó hoa theo mã
         public BoHoa GetById(int id)
         {
             string sql = @"
@@ -102,6 +104,7 @@ namespace HuynhTramFlowers.Data
             return boHoa;
         }
 
+        // lấy chi tiết bó hoa theo slug
         public BoHoa GetBySlug(string slug)
         {
             string sql = @"
@@ -119,6 +122,7 @@ namespace HuynhTramFlowers.Data
             return boHoa;
         }
 
+        // lấy danh sách bó hoa nổi bật
         public List<BoHoa> GetFeatured(int top = 8)
         {
             var list = new List<BoHoa>();
@@ -137,6 +141,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy danh sách bó hoa liên quan
         public List<BoHoa> GetRelated(int maDanhMuc, int currentId, int top = 4)
         {
             var list = new List<BoHoa>();
@@ -157,6 +162,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy danh sách loài hoa trong bó hoa
         public List<LoaiHoa> GetFlowersInBouquet(int maBoHoa)
         {
             var list = new List<LoaiHoa>();
@@ -186,6 +192,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy danh sách hình ảnh bó hoa
         public List<string> GetImagesForBouquet(int maBoHoa)
         {
             var list = new List<string>();
@@ -198,6 +205,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // thêm bó hoa vào csdl
         public int Insert(BoHoa b, Dictionary<int, int> flowerStems = null)
         {
             string sql = @"
@@ -240,6 +248,7 @@ namespace HuynhTramFlowers.Data
             return id;
         }
 
+        // cập nhật thông tin bó hoa
         public bool Update(BoHoa b, Dictionary<int, int> flowerStems = null)
         {
             string sql = @"
@@ -295,6 +304,7 @@ namespace HuynhTramFlowers.Data
             return rows > 0;
         }
 
+        // xóa mềm bó hoa
         public bool DeleteSoft(int id)
         {
             string sql = "UPDATE BoHoa SET DaXoa = 1 WHERE MaBoHoa = @Id";

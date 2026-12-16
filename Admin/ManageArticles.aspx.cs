@@ -32,6 +32,7 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách loài hoa
         private void LoadFlowers()
         {
             ddlFlower.DataSource = baiVietDAL.GetAllFlowers();
@@ -41,12 +42,14 @@ namespace HuynhTramFlowers.Admin
             ddlFlower.Items.Insert(0, new ListItem("-- Mẹo chung cho tất cả loài hoa --", "0"));
         }
 
+        // tải danh sách bài viết
         private void LoadArticles()
         {
             gvArticles.DataSource = baiVietDAL.GetAll();
             gvArticles.DataBind();
         }
 
+        // mở form thêm bài viết
         protected void btnShowAddArticle_Click(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -66,6 +69,7 @@ namespace HuynhTramFlowers.Admin
             pnlArticleForm.Visible = false;
         }
 
+        // sửa hoặc xóa bài viết
         protected void gvArticles_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);
@@ -102,6 +106,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // lưu thông tin bài viết
         protected void btnSaveArticle_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfArticleId.Value);
@@ -166,6 +171,7 @@ namespace HuynhTramFlowers.Admin
             LoadArticles();
         }
 
+        // tạo đường dẫn bài viết
         private string GenerateSlug(string text)
         {
             string normalized = text.Normalize(NormalizationForm.FormD);

@@ -11,6 +11,7 @@ namespace HuynhTramFlowers
         public DonHang CurrentOrder { get; set; }
         public string VietQRImageUrl { get; set; }
 
+        // hiển thị đơn hàng và mã qr
         protected void Page_Load(object sender, EventArgs e)
         {
             string code = Request.QueryString["code"];

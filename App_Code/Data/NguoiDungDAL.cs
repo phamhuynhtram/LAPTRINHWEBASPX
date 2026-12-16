@@ -11,6 +11,7 @@ namespace HuynhTramFlowers.Data
 {
     public class NguoiDungDAL
     {
+        // kiểm tra đăng nhập người dùng
         public NguoiDung Login(string loginInput, string matKhau)
         {
             string sql = @"
@@ -34,6 +35,7 @@ namespace HuynhTramFlowers.Data
             return null;
         }
 
+        // đăng nhập hoặc đăng ký bằng google
         public NguoiDung LoginOrRegisterGoogle(string googleId, string email, string hoTen, string avatar)
         {
             string findSql = @"
@@ -78,6 +80,7 @@ namespace HuynhTramFlowers.Data
             return GetById(Convert.ToInt32(newId));
         }
 
+        // đăng ký tài khoản người dùng mới
         public int Register(NguoiDung u, string rawPassword)
         {
             string checkSql = "SELECT COUNT(*) FROM NguoiDung WHERE SoDienThoai = @Phone";
@@ -108,6 +111,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToInt32(newId);
         }
 
+        // lấy người dùng theo mã
         public NguoiDung GetById(int id)
         {
             string sql = @"
@@ -121,6 +125,7 @@ namespace HuynhTramFlowers.Data
             return MapRowToUser(dt.Rows[0]);
         }
 
+        // lấy người dùng theo email
         public NguoiDung GetByEmail(string email)
         {
             string sql = @"
@@ -134,6 +139,7 @@ namespace HuynhTramFlowers.Data
             return MapRowToUser(dt.Rows[0]);
         }
 
+        // kiểm tra email đã tồn tại
         public bool IsEmailExists(string email)
         {
             string sql = "SELECT COUNT(*) FROM NguoiDung WHERE Email = @Email";
@@ -141,6 +147,7 @@ namespace HuynhTramFlowers.Data
             return count > 0;
         }
 
+        // đặt lại mật khẩu theo email
         public bool ResetPasswordByEmail(string email, string newPassword)
         {
             string newSalt = DatabaseHelper.GenerateSalt();
@@ -154,6 +161,7 @@ namespace HuynhTramFlowers.Data
             ) > 0;
         }
 
+        // gửi mã otp qua email
         public static void SendOtpEmail(string toEmail, string otpCode, string purposeTitle)
         {
             string fromEmail = ConfigurationManager.AppSettings["SmtpEmail"];
@@ -201,6 +209,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // cập nhật hồ sơ người dùng
         public bool UpdateProfile(NguoiDung u)
         {
             string cleanPhone = (u.SoDienThoai ?? "").Trim();
@@ -235,6 +244,7 @@ namespace HuynhTramFlowers.Data
             ) > 0;
         }
 
+        // cập nhật tài khoản từ quản trị
         public bool AdminUpdateUser(NguoiDung u, string newPassword)
         {
             string checkSql = "SELECT COUNT(*) FROM NguoiDung WHERE SoDienThoai = @Phone AND MaNguoiDung <> @Id";
@@ -279,17 +289,20 @@ namespace HuynhTramFlowers.Data
             return updated;
         }
 
+        // xóa tài khoản người dùng
         public bool Delete(int userId)
         {
             string sql = "DELETE FROM NguoiDung WHERE MaNguoiDung = @Id";
             return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", userId)) > 0;
         }
 
+        // lấy danh sách vai trò
         public DataTable GetAllRoles()
         {
             return DatabaseHelper.ExecuteQuery("SELECT MaVaiTro, TenVaiTro FROM VaiTro ORDER BY MaVaiTro ASC");
         }
 
+        // đổi mật khẩu người dùng
         public bool ChangePassword(int userId, string oldPass, string newPass)
         {
             var u = GetById(userId);
@@ -309,6 +322,7 @@ namespace HuynhTramFlowers.Data
             ) > 0;
         }
 
+        // lấy danh sách tất cả người dùng
         public List<NguoiDung> GetAllUsers()
         {
             var list = new List<NguoiDung>();
@@ -326,6 +340,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // cập nhật trạng thái tài khoản
         public bool ToggleStatus(int userId, string status)
         {
             string sql = "UPDATE NguoiDung SET TrangThai = @Status WHERE MaNguoiDung = @Id";

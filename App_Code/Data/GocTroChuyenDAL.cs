@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class GocTroChuyenDAL
     {
+        // lấy danh sách bài đăng đã duyệt
         public List<BaiDang> GetAllApproved()
         {
             var list = new List<BaiDang>();
@@ -28,6 +29,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy tất cả bài đăng cho quản trị
         public List<BaiDang> GetAllAdmin()
         {
             var list = new List<BaiDang>();
@@ -45,6 +47,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy bài đăng theo mã
         public BaiDang GetById(int id)
         {
             string sql = @"
@@ -58,6 +61,7 @@ namespace HuynhTramFlowers.Data
             return MapRowToPost(dt.Rows[0]);
         }
 
+        // thêm bài đăng mới
         public int InsertPost(BaiDang p)
         {
             string sql = @"
@@ -74,6 +78,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToInt32(newId);
         }
 
+        // duyệt hoặc ẩn bài đăng
         public bool ApprovePost(int id, bool approve)
         {
             string sql = "UPDATE BaiDang_GocTroChuyen SET TrangThaiDuyet = @Approve WHERE MaBaiDang = @Id";
@@ -82,6 +87,7 @@ namespace HuynhTramFlowers.Data
                 new SqlParameter("@Id", id)) > 0;
         }
 
+        // xóa bài đăng và bình luận
         public bool DeletePost(int id)
         {
             DatabaseHelper.ExecuteNonQuery("DELETE FROM BinhLuan WHERE MaBaiDang = @Id", new SqlParameter("@Id", id));
@@ -89,12 +95,14 @@ namespace HuynhTramFlowers.Data
             return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id)) > 0;
         }
 
+        // tăng lượt thích bài đăng
         public bool LikePost(int id)
         {
             string sql = "UPDATE BaiDang_GocTroChuyen SET SoLuotThich = SoLuotThich + 1 WHERE MaBaiDang = @Id";
             return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id)) > 0;
         }
 
+        // lấy danh sách bình luận bài đăng
         public List<BinhLuan> GetComments(int postId)
         {
             var list = new List<BinhLuan>();
@@ -121,6 +129,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // thêm bình luận vào bài đăng
         public int AddComment(int postId, int userId, string content)
         {
             string sql = @"

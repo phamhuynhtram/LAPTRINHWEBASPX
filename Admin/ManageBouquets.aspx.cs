@@ -35,6 +35,7 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách danh mục
         private void LoadCategoriesDropdown()
         {
             var cats = danhMucDAL.GetAll(false);
@@ -44,6 +45,7 @@ namespace HuynhTramFlowers.Admin
             ddlCategory.DataBind();
         }
 
+        // tải danh sách bó hoa
         private void LoadBouquets()
         {
             var list = boHoaDAL.GetAll().OrderBy(b => b.MaBoHoa).ToList();
@@ -51,6 +53,7 @@ namespace HuynhTramFlowers.Admin
             gvBouquets.DataBind();
         }
 
+        // tải danh sách loài hoa
         private void LoadFlowerOptions(List<LoaiHoa> selectedFlowers = null)
         {
             var flowers = loaiHoaDAL.GetAll();
@@ -76,6 +79,7 @@ namespace HuynhTramFlowers.Admin
             rptFlowerOptions.DataBind();
         }
 
+        // mở form thêm bó hoa
         protected void btnShowAddModal_Click(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -102,6 +106,7 @@ namespace HuynhTramFlowers.Admin
             pnlEditForm.Visible = false;
         }
 
+        // sửa hoặc xóa bó hoa
         protected void gvBouquets_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);
@@ -140,6 +145,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // lưu thông tin bó hoa
         protected void btnSaveBouquet_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfEditId.Value);

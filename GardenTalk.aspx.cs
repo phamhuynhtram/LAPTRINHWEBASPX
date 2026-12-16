@@ -26,6 +26,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải danh sách câu chuyện đã duyệt
         private void LoadStories()
         {
             try
@@ -65,6 +66,7 @@ namespace HuynhTramFlowers
             return "~/Content/images/hoa3.jpg";
         }
 
+        // gửi câu chuyện lên cộng đồng
         protected void btnSubmitStory_Click(object sender, EventArgs e)
         {
             string author = txtAuthorName.Text.Trim();
@@ -141,6 +143,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // thích bài đăng câu chuyện
         protected void rptStories_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             if (e.CommandName == "Like")

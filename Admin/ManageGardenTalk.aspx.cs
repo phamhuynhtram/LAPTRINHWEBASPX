@@ -27,6 +27,7 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách bài đăng cộng đồng
         private void LoadPosts()
         {
             gvPosts.DataSource = gocTroChuyenDAL.GetAllAdmin();
@@ -38,6 +39,7 @@ namespace HuynhTramFlowers.Admin
             pnlPostDetail.Visible = false;
         }
 
+        // duyệt và quản lý bài đăng
         protected void gvPosts_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);

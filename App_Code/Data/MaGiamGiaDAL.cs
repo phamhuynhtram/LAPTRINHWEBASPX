@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class MaGiamGiaDAL
     {
+        // kiểm tra và áp dụng mã giảm giá
         public Tuple<bool, decimal, string, int?> CheckAndApply(string code, decimal tongTienHang)
         {
             using (var conn = DatabaseHelper.GetConnection())
@@ -43,6 +44,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // lấy danh sách mã giảm giá
         public List<MaGiamGia> GetAll()
         {
             var list = new List<MaGiamGia>();
@@ -55,6 +57,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy mã giảm giá theo mã
         public MaGiamGia GetById(int id)
         {
             string sql = "SELECT * FROM MaGiamGia WHERE MaGiamGia = @Id";
@@ -66,6 +69,7 @@ namespace HuynhTramFlowers.Data
             return null;
         }
 
+        // thêm mã giảm giá mới
         public void Insert(MaGiamGia m)
         {
             string sql = @"INSERT INTO MaGiamGia (Code, MoTa, PhanTramGiam, SoTienGiamToiDa, DonHangToiThieu, SoLuong, DaDung, NgayBatDau, NgayKetThuc, TrangThai)
@@ -83,6 +87,7 @@ namespace HuynhTramFlowers.Data
             );
         }
 
+        // cập nhật mã giảm giá
         public void Update(MaGiamGia m)
         {
             string sql = @"UPDATE MaGiamGia 
@@ -104,6 +109,7 @@ namespace HuynhTramFlowers.Data
             );
         }
 
+        // xóa mã giảm giá
         public void Delete(int id)
         {
             string sql = "DELETE FROM MaGiamGia WHERE MaGiamGia = @Id";

@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class DonHangDAL
     {
+        // tạo đơn hàng mới và tích điểm
         public int CreateOrder(DonHang o, List<ChiTietDonHang> items)
         {
             using (var conn = DatabaseHelper.GetConnection())
@@ -116,6 +117,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // tính tổng chi tiêu của người dùng
         public decimal GetTotalSpendByUserId(int userId)
         {
             string sql = @"
@@ -129,6 +131,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToDecimal(dt.Rows[0][0]);
         }
 
+        // lấy điểm tích lũy của người dùng
         public int GetUserPoints(int userId)
         {
             string sql = "SELECT ISNULL(DiemTichLuy, 0) FROM NguoiDung WHERE MaNguoiDung = @UserId";
@@ -137,6 +140,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToInt32(dt.Rows[0][0]);
         }
 
+        // lấy chi tiết đơn hàng theo mã
         public DonHang GetById(int id)
         {
             string sql = @"
@@ -154,6 +158,7 @@ namespace HuynhTramFlowers.Data
             return order;
         }
 
+        // lấy chi tiết đơn hàng theo mã code
         public DonHang GetByCode(string code)
         {
             string sql = @"
@@ -171,6 +176,7 @@ namespace HuynhTramFlowers.Data
             return order;
         }
 
+        // lấy danh sách đơn hàng theo người dùng
         public List<DonHang> GetByUserId(int userId)
         {
             var list = new List<DonHang>();
@@ -192,6 +198,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy danh sách đơn hàng
         public List<DonHang> GetAll(string statusFilter = null)
         {
             var list = new List<DonHang>();
@@ -217,6 +224,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // cập nhật trạng thái đơn hàng
         public bool UpdateStatus(int orderId, string newStatus, string paymentStatus = null)
         {
             string sql = "UPDATE DonHang SET TrangThaiDonHang = @Status";
@@ -236,6 +244,7 @@ namespace HuynhTramFlowers.Data
             return DatabaseHelper.ExecuteNonQuery(sql, cmdParams.ToArray()) > 0;
         }
 
+        // lấy danh sách sản phẩm trong đơn hàng
         public List<ChiTietDonHang> GetItemsByOrderId(int orderId)
         {
             var list = new List<ChiTietDonHang>();
@@ -264,12 +273,14 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy số liệu thống kê tổng quan
         public DataTable GetDashboardStats()
         {
             string sql = "SELECT * FROM vw_ThongKeDonHangVaKhachHang";
             return DatabaseHelper.ExecuteQuery(sql);
         }
 
+        // lấy doanh thu bảy ngày gần nhất
         public DataTable GetRevenue7Days()
         {
             string sql = @"

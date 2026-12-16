@@ -15,6 +15,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải danh sách mã giảm giá
         private void LoadVouchers()
         {
             string sql = @"

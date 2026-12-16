@@ -7,6 +7,7 @@ namespace HuynhTramFlowers.Data
 {
     public class YeuThichDAL
     {
+        // lấy danh sách mã bó hoa yêu thích
         public List<int> GetBouquetIdsByUser(int maNguoiDung)
         {
             var list = new List<int>();
@@ -24,6 +25,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // thêm hoặc bỏ yêu thích bó hoa
         public bool Toggle(int maNguoiDung, int maBoHoa, out bool isAdded)
         {
             string checkSql = "SELECT COUNT(1) FROM YeuThich WHERE MaNguoiDung = @MaNguoiDung AND MaBoHoa = @MaBoHoa";
@@ -52,6 +54,7 @@ namespace HuynhTramFlowers.Data
             }
         }
 
+        // xóa bó hoa khỏi danh sách yêu thích
         public bool Remove(int maNguoiDung, int maBoHoa)
         {
             string sql = "DELETE FROM YeuThich WHERE MaNguoiDung = @MaNguoiDung AND MaBoHoa = @MaBoHoa";

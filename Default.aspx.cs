@@ -19,6 +19,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải danh sách bó hoa nổi bật
         private void LoadFeaturedFlowers()
         {
             List<BoHoa> flowers = boHoaDAL.GetFeatured(8)
@@ -28,6 +29,7 @@ namespace HuynhTramFlowers
             rptFeaturedFlowers.DataBind();
         }
 
+        // phân nhóm danh mục bó hoa
         public string GetCategoryGroup(string tenDanhMuc)
         {
             if (string.IsNullOrEmpty(tenDanhMuc)) return "all";

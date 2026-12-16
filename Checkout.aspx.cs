@@ -38,6 +38,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // lấy danh sách sản phẩm thanh toán
         private List<GioHangItem> GetActiveCheckoutItems()
         {
             if (IsBuyNowMode)
@@ -53,6 +54,7 @@ namespace HuynhTramFlowers
             return cart;
         }
 
+        // tính phí giao hàng
         private decimal CalculateShippingFee(decimal subTotal, decimal rawShipFee, decimal totalSpend, out string freeShipReason)
         {
             freeShipReason = "";
@@ -72,6 +74,7 @@ namespace HuynhTramFlowers
             return rawShipFee;
         }
 
+        // tạo danh sách khung giờ giao hàng
         private void BindTimeSlots()
         {
             DateTime vnNow = GetVietnamTime();
@@ -124,6 +127,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tải thông tin trang thanh toán
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["User"] == null)
@@ -190,11 +194,13 @@ namespace HuynhTramFlowers
             }
         }
 
+        // cập nhật khung giờ theo ngày giao
         protected void txtDeliveryDate_TextChanged(object sender, EventArgs e)
         {
             BindTimeSlots();
         }
 
+        // hiển thị tóm tắt đơn hàng
         private void BindSummary(List<GioHangItem> cart)
         {
             rptOrderItems.DataSource = cart;
@@ -225,6 +231,7 @@ namespace HuynhTramFlowers
             litFinalTotal.Text = string.Format("{0:#,##0} đ", total);
         }
 
+        // áp dụng mã giảm giá
         protected void btnApplyCheckoutVoucher_Click(object sender, EventArgs e)
         {
             var cart = GetActiveCheckoutItems();
@@ -275,12 +282,14 @@ namespace HuynhTramFlowers
             BindSummary(cart);
         }
 
+        // cập nhật phí giao hàng theo khu vực
         protected void ddlArea_SelectedIndexChanged(object sender, EventArgs e)
         {
             var cart = GetActiveCheckoutItems();
             if (cart != null) BindSummary(cart);
         }
 
+        // xác nhận và lưu đơn hàng
         protected void btnConfirmOrder_Click(object sender, EventArgs e)
         {
             var cart = GetActiveCheckoutItems();

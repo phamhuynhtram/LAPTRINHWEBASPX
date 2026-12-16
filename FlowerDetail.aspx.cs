@@ -12,6 +12,7 @@ namespace HuynhTramFlowers
         private GioHangDAL gioHangDAL = new GioHangDAL();
         public BoHoa CurrentBoHoa { get; set; }
 
+        // lấy mã bó hoa đang xem
         private int ResolveFlowerId()
         {
             int id = 0;
@@ -34,6 +35,7 @@ namespace HuynhTramFlowers
             return 0;
         }
 
+        // tải thông tin chi tiết bó hoa
         protected void Page_Load(object sender, EventArgs e)
         {
             int id = ResolveFlowerId();
@@ -76,6 +78,7 @@ namespace HuynhTramFlowers
             }
         }
 
+        // tạo sản phẩm giỏ hàng từ bó hoa
         private GioHangItem BuildCurrentFlowerItem()
         {
             int qty = 1;
@@ -94,6 +97,7 @@ namespace HuynhTramFlowers
             };
         }
 
+        // thêm vào giỏ hàng
         protected void btnAddToCart_Click(object sender, EventArgs e)
         {
             if (Session["User"] == null)
@@ -112,6 +116,7 @@ namespace HuynhTramFlowers
             Response.Redirect("~/Cart.aspx");
         }
 
+        // mua ngay bó hoa
         protected void btnBuyNow_Click(object sender, EventArgs e)
         {
             if (Session["User"] == null)

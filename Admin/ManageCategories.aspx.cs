@@ -28,12 +28,14 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách danh mục
         private void LoadCats()
         {
             gvCategories.DataSource = danhMucDAL.GetAll(false);
             gvCategories.DataBind();
         }
 
+        // mở form thêm danh mục
         protected void btnAddCat_Click(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -51,6 +53,7 @@ namespace HuynhTramFlowers.Admin
             pnlCatForm.Visible = false;
         }
 
+        // sửa hoặc xóa danh mục
         protected void gvCategories_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int id = Convert.ToInt32(e.CommandArgument);
@@ -85,6 +88,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // lưu thông tin danh mục
         protected void btnSaveCat_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfCatId.Value);

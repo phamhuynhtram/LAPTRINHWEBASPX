@@ -8,6 +8,7 @@ namespace HuynhTramFlowers.Data
 {
     public class TinNhanDAL
     {
+        // gửi tin nhắn hỗ trợ
         public int SendMessage(TinNhan m)
         {
             string sql = @"
@@ -24,6 +25,7 @@ namespace HuynhTramFlowers.Data
             return Convert.ToInt32(newId);
         }
 
+        // lấy tất cả tin nhắn hỗ trợ
         public List<TinNhan> GetAll()
         {
             var list = new List<TinNhan>();
@@ -41,6 +43,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy lịch sử tin nhắn của khách
         public List<TinNhan> GetMessagesForCustomer(string sdt, int? userId)
         {
             var list = new List<TinNhan>();
@@ -62,6 +65,7 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        // lấy tin nhắn theo mã
         public TinNhan GetById(int id)
         {
             string sql = "SELECT * FROM TinNhanHoTro WHERE MaTinNhan = @Id";
@@ -70,6 +74,7 @@ namespace HuynhTramFlowers.Data
             return MapRow(dt.Rows[0]);
         }
 
+        // trả lời tin nhắn khách hàng
         public bool Reply(int id, string reply)
         {
             string sql = "UPDATE TinNhanHoTro SET PhiaShopTraLoi = @Reply, DaXem = 1 WHERE MaTinNhan = @Id";
@@ -78,6 +83,7 @@ namespace HuynhTramFlowers.Data
                 new SqlParameter("@Id", id)) > 0;
         }
 
+        // xóa tin nhắn hỗ trợ
         public bool Delete(int id)
         {
             string sql = "DELETE FROM TinNhanHoTro WHERE MaTinNhan = @Id";

@@ -29,6 +29,7 @@ namespace HuynhTramFlowers.Admin
             pnlIconError.Visible = isError;
         }
 
+        // tải danh sách vai trò
         private void LoadRoles()
         {
             ddlRole.DataSource = nguoiDungDAL.GetAllRoles();
@@ -37,12 +38,14 @@ namespace HuynhTramFlowers.Admin
             ddlRole.DataBind();
         }
 
+        // tải danh sách người dùng
         private void LoadUsers()
         {
             gvUsers.DataSource = nguoiDungDAL.GetAllUsers();
             gvUsers.DataBind();
         }
 
+        // mở form thêm người dùng
         protected void btnShowAddUser_Click(object sender, EventArgs e)
         {
             pnlNotifyModal.Visible = false;
@@ -66,6 +69,7 @@ namespace HuynhTramFlowers.Admin
             pnlUserForm.Visible = false;
         }
 
+        // khóa sửa xóa người dùng
         protected void gvUsers_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             int uId = Convert.ToInt32(e.CommandArgument);
@@ -137,6 +141,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // lưu thông tin người dùng
         protected void btnSaveUser_Click(object sender, EventArgs e)
         {
             int id = Convert.ToInt32(hfUserId.Value);

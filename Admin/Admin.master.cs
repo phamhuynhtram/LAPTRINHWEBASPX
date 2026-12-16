@@ -6,6 +6,7 @@ namespace HuynhTramFlowers.Admin
 {
     public partial class AdminMaster : MasterPage
     {
+        // kiểm tra phân quyền quản trị
         protected void Page_Load(object sender, EventArgs e)
         {
             // Kiểm tra phân quyền Admin nghiêm ngặt
@@ -22,6 +23,7 @@ namespace HuynhTramFlowers.Admin
             }
         }
 
+        // đăng xuất tài khoản quản trị
         protected void lnkAdminLogout_Click(object sender, EventArgs e)
         {
             Session.Clear();
