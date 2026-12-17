@@ -13,6 +13,7 @@ namespace HuynhTramFlowers.Models
         public string NoiDung { get; set; }
         public string HinhAnh { get; set; }
         public int SoLuotThich { get; set; }
+        public bool DaThich { get; set; }
         public bool TrangThaiDuyet { get; set; }
         public DateTime NgayTao { get; set; }
         public List<BinhLuan> DanhSachBinhLuan { get; set; }

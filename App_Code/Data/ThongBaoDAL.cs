@@ -110,7 +110,7 @@ namespace HuynhTramFlowers.Data
         }
 
         // thêm thông báo trạng thái đơn hàng
-        public void ThemThongBaoDonHang(int maNguoiDung, int maDonHang, string trangThai, string maDonHangCode = null)
+        public void ThemThongBaoDonHang(int maNguoiDung, int maDonHang, string trangThai, string maDonHangCode = null, string lyDoHuy = null)
         {
             string displayCode = !string.IsNullOrWhiteSpace(maDonHangCode) ? maDonHangCode.Trim() : "#" + maDonHang;
             string tieuDe;
@@ -141,7 +141,14 @@ namespace HuynhTramFlowers.Data
                 case "DA_HUY":
                 case "Đã hủy":
                     tieuDe = "Đơn hàng đã hủy";
-                    noiDung = string.Format("Đơn hàng {0} đã được hủy. Liên hệ hotline nếu bạn cần hỗ trợ thêm nhé.", displayCode);
+                    if (!string.IsNullOrWhiteSpace(lyDoHuy))
+                    {
+                        noiDung = string.Format("Đơn hàng {0} đã bị hủy bởi cửa hàng. Lý do: {1}.", displayCode, lyDoHuy.Trim());
+                    }
+                    else
+                    {
+                        noiDung = string.Format("Đơn hàng {0} đã được hủy. Liên hệ hotline nếu bạn cần hỗ trợ thêm nhé.", displayCode);
+                    }
                     break;
                 default:
                     tieuDe = "Cập nhật đơn hàng " + displayCode;

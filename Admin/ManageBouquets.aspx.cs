@@ -140,7 +140,11 @@ namespace HuynhTramFlowers.Admin
             else if (e.CommandName == "DeleteItem")
             {
                 boHoaDAL.DeleteSoft(id);
-                System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyFlowerUpdated").Invoke(null, null);
+                try
+                {
+                    System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCatalogUpdated").Invoke(null, null);
+                }
+                catch { }
                 ShowNotifyModal("Đã Xóa Bó Hoa", "Đã xóa mềm bó hoa #" + id + " khỏi danh sách trưng bày thành công.");
                 LoadBouquets();
             }
@@ -242,7 +246,11 @@ namespace HuynhTramFlowers.Admin
                 ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật thông tin bó hoa #" + id + " thành công.");
             }
 
-            System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyFlowerUpdated").Invoke(null, null);
+            try
+            {
+                System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCatalogUpdated").Invoke(null, null);
+            }
+            catch { }
             pnlEditForm.Visible = false;
             LoadBouquets();
         }

@@ -95,6 +95,62 @@
             padding: 22px 24px;
             margin-bottom: 18px;
         }
+        .order-tracker-box.is-cancelled-tracker {
+            background: transparent;
+            border: none;
+            padding: 0;
+        }
+        .haute-cancelled-banner {
+            background: #FCF7F6;
+            border: 1px solid #EBD8D6;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+        }
+        .haute-cancelled-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #FFFFFF;
+            border: 1px solid #E2C5C7;
+            color: #872F35;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .haute-cancelled-title {
+            color: #872F35;
+            font-weight: 600;
+            font-size: 13.5px;
+            line-height: 1.4;
+        }
+        .haute-cancelled-reason {
+            color: #4A3831;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 2px;
+        }
+        .haute-cancelled-reason strong {
+            color: #6E4E3D;
+            font-weight: 500;
+        }
+        .order-status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            border: 1px solid transparent;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
         .tracker-steps {
             display: flex;
             justify-content: space-between;
@@ -336,7 +392,7 @@
                                 <span class="ms-2 text-muted" style="font-size: 11.5px; text-decoration: underline;">(Xem tiến trình)</span>
                             </div>
                             <div class="d-flex align-items-center gap-3" onclick="event.stopPropagation();">
-                                <span class="fw-bold" style='<%# GetStatusTextStyle(Eval("TenTrangThaiTiengViet")) %>'>
+                                <span class="order-status-pill" style='<%# GetStatusTextStyle(Eval("TenTrangThaiTiengViet")) %>'>
                                     <%# Eval("TenTrangThaiTiengViet") %>
                                 </span>
                                 <asp:LinkButton ID="lnkCancelOrder" runat="server"
@@ -353,8 +409,8 @@
                             </div>
                         </div>
 
-                        <div id='tracker_<%# Eval("MaDonHang") %>' class="order-tracker-box" style='<%# Container.ItemIndex == 0 ? "display: block;" : "display: none;" %>'>
-                            <%# RenderOrderTrackerHtml(Eval("TenTrangThaiTiengViet")) %>
+                        <div id='tracker_<%# Eval("MaDonHang") %>' class='<%# Eval("TrangThaiDonHang").ToString() == "DA_HUY" ? "order-tracker-box is-cancelled-tracker" : "order-tracker-box" %>' style='<%# (Container.ItemIndex == 0 || Convert.ToInt32(Eval("MaDonHang")) == LastCancelledOrderId) ? "display: block;" : "display: none;" %>'>
+                            <%# RenderOrderTrackerHtml(Eval("TenTrangThaiTiengViet"), Eval("LyDoHuy")) %>
                         </div>
 
                         <div class="mb-3 order-card-clickable" onclick="toggleOrderTracker('tracker_<%# Eval("MaDonHang") %>')">

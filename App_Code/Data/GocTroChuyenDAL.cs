@@ -8,18 +8,45 @@ namespace HuynhTramFlowers.Data
 {
     public class GocTroChuyenDAL
     {
+        private void EnsureLikeTable(SqlConnection conn)
+        {
+            string sql = @"
+                IF OBJECT_ID('dbo.LuotThichBaiDang', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE dbo.LuotThichBaiDang (
+                        MaLuotThich INT IDENTITY(1,1) PRIMARY KEY,
+                        MaBaiDang INT NOT NULL,
+                        MaNguoiDung INT NOT NULL,
+                        NgayThich DATETIME NOT NULL DEFAULT DATEADD(HOUR, 7, GETUTCDATE()),
+                        CONSTRAINT UQ_LuotThichBaiDang_Post_User UNIQUE (MaBaiDang, MaNguoiDung)
+                    );
+                END";
+            using (var cmd = new SqlCommand(sql, conn))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         // lấy danh sách bài đăng đã duyệt
-        public List<BaiDang> GetAllApproved()
+        public List<BaiDang> GetAllApproved(int currentUserId = 0)
         {
             var list = new List<BaiDang>();
+            using (var conn = DatabaseHelper.GetConnection())
+            {
+                EnsureLikeTable(conn);
+            }
+
             string sql = @"
-                SELECT bd.*, nd.HoTen AS TenNguoiDang, nd.AnhDaiDien AS AnhNguoiDang
+                SELECT bd.*, nd.HoTen AS TenNguoiDang, nd.AnhDaiDien AS AnhNguoiDang,
+                       CASE WHEN @UserId > 0 AND EXISTS (
+                           SELECT 1 FROM dbo.LuotThichBaiDang lt WHERE lt.MaBaiDang = bd.MaBaiDang AND lt.MaNguoiDung = @UserId
+                       ) THEN 1 ELSE 0 END AS DaThich
                 FROM BaiDang_GocTroChuyen bd
                 INNER JOIN NguoiDung nd ON bd.MaNguoiDung = nd.MaNguoiDung
                 WHERE bd.TrangThaiDuyet = 1
                 ORDER BY bd.NgayTao DESC";
 
-            DataTable dt = DatabaseHelper.ExecuteQuery(sql);
+            DataTable dt = DatabaseHelper.ExecuteQuery(sql, new SqlParameter("@UserId", currentUserId));
             foreach (DataRow r in dt.Rows)
             {
                 var p = MapRowToPost(r);
@@ -90,6 +117,7 @@ namespace HuynhTramFlowers.Data
         // xóa bài đăng và bình luận
         public bool DeletePost(int id)
         {
+            DatabaseHelper.ExecuteNonQuery("IF OBJECT_ID('dbo.LuotThichBaiDang', 'U') IS NOT NULL DELETE FROM dbo.LuotThichBaiDang WHERE MaBaiDang = @Id", new SqlParameter("@Id", id));
             DatabaseHelper.ExecuteNonQuery("DELETE FROM BinhLuan WHERE MaBaiDang = @Id", new SqlParameter("@Id", id));
             string sql = "DELETE FROM BaiDang_GocTroChuyen WHERE MaBaiDang = @Id";
             return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id)) > 0;
@@ -100,6 +128,63 @@ namespace HuynhTramFlowers.Data
         {
             string sql = "UPDATE BaiDang_GocTroChuyen SET SoLuotThich = SoLuotThich + 1 WHERE MaBaiDang = @Id";
             return DatabaseHelper.ExecuteNonQuery(sql, new SqlParameter("@Id", id)) > 0;
+        }
+
+        public bool LikePostOnce(int postId, int userId)
+        {
+            if (postId <= 0 || userId <= 0) return false;
+
+            using (var conn = DatabaseHelper.GetConnection())
+            {
+                EnsureLikeTable(conn);
+                using (var trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        var cmdCheck = new SqlCommand(
+                            "SELECT COUNT(1) FROM dbo.LuotThichBaiDang WITH (UPDLOCK, HOLDLOCK) WHERE MaBaiDang = @PostId AND MaNguoiDung = @UserId",
+                            conn, trans);
+                        cmdCheck.Parameters.AddWithValue("@PostId", postId);
+                        cmdCheck.Parameters.AddWithValue("@UserId", userId);
+                        int exists = Convert.ToInt32(cmdCheck.ExecuteScalar());
+                        if (exists > 0)
+                        {
+                            trans.Rollback();
+                            return false;
+                        }
+
+                        var cmdInsert = new SqlCommand(
+                            "INSERT INTO dbo.LuotThichBaiDang (MaBaiDang, MaNguoiDung) VALUES (@PostId, @UserId)",
+                            conn, trans);
+                        cmdInsert.Parameters.AddWithValue("@PostId", postId);
+                        cmdInsert.Parameters.AddWithValue("@UserId", userId);
+                        cmdInsert.ExecuteNonQuery();
+
+                        var cmdUpdate = new SqlCommand(
+                            "UPDATE BaiDang_GocTroChuyen SET SoLuotThich = ISNULL(SoLuotThich, 0) + 1 WHERE MaBaiDang = @PostId",
+                            conn, trans);
+                        cmdUpdate.Parameters.AddWithValue("@PostId", postId);
+                        cmdUpdate.ExecuteNonQuery();
+
+                        trans.Commit();
+                        return true;
+                    }
+                    catch (SqlException ex)
+                    {
+                        trans.Rollback();
+                        if (ex.Number == 2627 || ex.Number == 2601)
+                        {
+                            return false;
+                        }
+                        throw;
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
         }
 
         // lấy danh sách bình luận bài đăng
@@ -157,6 +242,7 @@ namespace HuynhTramFlowers.Data
                 NoiDung = r["NoiDung"].ToString(),
                 HinhAnh = r["HinhAnh"] != DBNull.Value ? r["HinhAnh"].ToString() : "",
                 SoLuotThich = Convert.ToInt32(r["SoLuotThich"]),
+                DaThich = r.Table.Columns.Contains("DaThich") && r["DaThich"] != DBNull.Value && Convert.ToInt32(r["DaThich"]) == 1,
                 TrangThaiDuyet = Convert.ToBoolean(r["TrangThaiDuyet"]),
                 NgayTao = Convert.ToDateTime(r["NgayTao"])
             };

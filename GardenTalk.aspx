@@ -57,6 +57,15 @@
             align-items: center;
             justify-content: center;
         }
+        .haute-liked-btn {
+            background-color: #FAF1F1 !important;
+            color: #872F35 !important;
+            border: 1px solid #DFB8BB !important;
+            font-weight: 600;
+            cursor: default !important;
+            pointer-events: none;
+            opacity: 0.94;
+        }
     </style>
 </asp:Content>
 
@@ -77,12 +86,12 @@
 
     <section class="py-5">
         <div class="container">
-            <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="haute-notice haute-notice-success">
-                <span><asp:Literal ID="litAlert" runat="server" /></span>
-            </asp:Panel>
-
             <asp:UpdatePanel ID="upStories" runat="server" UpdateMode="Conditional">
                 <ContentTemplate>
+                    <asp:Panel ID="pnlAlert" runat="server" Visible="false" CssClass="haute-notice haute-notice-success">
+                        <span><asp:Literal ID="litAlert" runat="server" /></span>
+                    </asp:Panel>
+
                     <div class="row g-4">
                         <asp:Repeater ID="rptStories" runat="server" OnItemCommand="rptStories_ItemCommand">
                             <ItemTemplate>
@@ -106,8 +115,8 @@
                                             </p>
 
                                             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top" style="border-color: #F5EAE1 !important;">
-                                                <asp:LinkButton ID="btnLike" runat="server" CommandName="Like" CommandArgument='<%# Eval("MaBaiDang") %>' CssClass="btn btn-sm btn-outline-danger rounded-pill px-3 py-1" style="font-size: 12px;">
-                                                    ❤️ Yêu thích (<%# Eval("SoLuotThich") %>)
+                                                <asp:LinkButton ID="btnLike" runat="server" CommandName="Like" CommandArgument='<%# Eval("MaBaiDang") %>' Enabled='<%# !Convert.ToBoolean(Eval("DaThich")) %>' CssClass='<%# Convert.ToBoolean(Eval("DaThich")) ? "btn btn-sm rounded-pill px-3 py-1 haute-liked-btn" : "btn btn-sm btn-outline-danger rounded-pill px-3 py-1" %>' style="font-size: 12px;">
+                                                    <%# Convert.ToBoolean(Eval("DaThich")) ? "❤️ Đã yêu thích (" + Eval("SoLuotThich") + ")" : "❤️ Yêu thích (" + Eval("SoLuotThich") + ")" %>
                                                 </asp:LinkButton>
                                                 <small class="text-muted" style="font-size: 11px;">#KỷNiệmHoaTươi</small>
                                             </div>

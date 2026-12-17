@@ -224,54 +224,74 @@ namespace HuynhTramFlowers.Data
             return list;
         }
 
+        private void EnsureCancelReasonColumn(SqlConnection conn)
+        {
+            using (var cmdCol = new SqlCommand("IF COL_LENGTH('DonHang', 'LyDoHuy') IS NULL ALTER TABLE DonHang ADD LyDoHuy NVARCHAR(500) NULL", conn))
+            {
+                cmdCol.ExecuteNonQuery();
+            }
+        }
+
         // cập nhật trạng thái đơn hàng
-        public bool UpdateStatus(int orderId, string newStatus, string paymentStatus = null)
+        public bool UpdateStatus(int orderId, string newStatus, string paymentStatus = null, string cancelReason = null)
         {
             using (var conn = DatabaseHelper.GetConnection())
-            using (var trans = conn.BeginTransaction())
             {
-                try
+                if (!string.IsNullOrWhiteSpace(cancelReason))
                 {
-                    var cmdOld = new SqlCommand("SELECT TrangThaiDonHang FROM DonHang WITH (UPDLOCK, ROWLOCK) WHERE MaDonHang = @Id", conn, trans);
-                    cmdOld.Parameters.AddWithValue("@Id", orderId);
-                    object oldObj = cmdOld.ExecuteScalar();
-                    if (oldObj == null || oldObj == DBNull.Value)
+                    EnsureCancelReasonColumn(conn);
+                }
+
+                using (var trans = conn.BeginTransaction())
+                {
+                    try
                     {
-                        trans.Rollback();
-                        return false;
-                    }
+                        var cmdOld = new SqlCommand("SELECT TrangThaiDonHang FROM DonHang WITH (UPDLOCK, ROWLOCK) WHERE MaDonHang = @Id", conn, trans);
+                        cmdOld.Parameters.AddWithValue("@Id", orderId);
+                        object oldObj = cmdOld.ExecuteScalar();
+                        if (oldObj == null || oldObj == DBNull.Value)
+                        {
+                            trans.Rollback();
+                            return false;
+                        }
 
-                    string oldStatus = oldObj.ToString().Trim();
+                        string oldStatus = oldObj.ToString().Trim();
 
-                    string sql = "UPDATE DonHang SET TrangThaiDonHang = @Status";
-                    var cmdUpdate = new SqlCommand();
-                    cmdUpdate.Connection = conn;
-                    cmdUpdate.Transaction = trans;
-                    cmdUpdate.Parameters.AddWithValue("@Status", newStatus);
-                    cmdUpdate.Parameters.AddWithValue("@Id", orderId);
+                        string sql = "UPDATE DonHang SET TrangThaiDonHang = @Status";
+                        var cmdUpdate = new SqlCommand();
+                        cmdUpdate.Connection = conn;
+                        cmdUpdate.Transaction = trans;
+                        cmdUpdate.Parameters.AddWithValue("@Status", newStatus);
+                        cmdUpdate.Parameters.AddWithValue("@Id", orderId);
 
-                    if (!string.IsNullOrEmpty(paymentStatus))
-                    {
-                        sql += ", TrangThaiThanhToan = @PaymentStatus";
-                        cmdUpdate.Parameters.AddWithValue("@PaymentStatus", paymentStatus);
-                    }
+                        if (!string.IsNullOrEmpty(paymentStatus))
+                        {
+                            sql += ", TrangThaiThanhToan = @PaymentStatus";
+                            cmdUpdate.Parameters.AddWithValue("@PaymentStatus", paymentStatus);
+                        }
 
-                    sql += " WHERE MaDonHang = @Id";
-                    cmdUpdate.CommandText = sql;
+                        bool wasCancelled = IsCancelledStatus(oldStatus);
+                        bool isNowCancelled = IsCancelledStatus(newStatus);
 
-                    int rows = cmdUpdate.ExecuteNonQuery();
-                    if (rows <= 0)
-                    {
-                        trans.Rollback();
-                        return false;
-                    }
+                        if (isNowCancelled && !string.IsNullOrWhiteSpace(cancelReason))
+                        {
+                            sql += ", LyDoHuy = @CancelReason";
+                            cmdUpdate.Parameters.AddWithValue("@CancelReason", cancelReason.Trim());
+                        }
 
-                    bool wasCancelled = IsCancelledStatus(oldStatus);
-                    bool isNowCancelled = IsCancelledStatus(newStatus);
+                        sql += " WHERE MaDonHang = @Id";
+                        cmdUpdate.CommandText = sql;
 
-                    if (!wasCancelled && isNowCancelled)
-                    {
-                        string sqlRestore = @"
+                        int rows = cmdUpdate.ExecuteNonQuery();
+                        if (rows <= 0)
+                        {
+                            trans.Rollback();
+                            return false;
+                        }
+
+                        if (!wasCancelled && isNowCancelled)
+                        {
+                            string sqlRestore = @"
                             UPDATE b
                             SET b.SoLuotBan = CASE WHEN ISNULL(b.SoLuotBan, 0) >= ct.TongSoLuong THEN ISNULL(b.SoLuotBan, 0) - ct.TongSoLuong ELSE 0 END
                             FROM BoHoa b
@@ -282,13 +302,13 @@ namespace HuynhTramFlowers.Data
                                 GROUP BY MaBoHoa
                             ) ct ON b.MaBoHoa = ct.MaBoHoa";
 
-                        var cmdRestore = new SqlCommand(sqlRestore, conn, trans);
-                        cmdRestore.Parameters.AddWithValue("@Id", orderId);
-                        cmdRestore.ExecuteNonQuery();
-                    }
-                    else if (wasCancelled && !isNowCancelled)
-                    {
-                        string sqlReAdd = @"
+                            var cmdRestore = new SqlCommand(sqlRestore, conn, trans);
+                            cmdRestore.Parameters.AddWithValue("@Id", orderId);
+                            cmdRestore.ExecuteNonQuery();
+                        }
+                        else if (wasCancelled && !isNowCancelled)
+                        {
+                            string sqlReAdd = @"
                             UPDATE b
                             SET b.SoLuotBan = ISNULL(b.SoLuotBan, 0) + ct.TongSoLuong
                             FROM BoHoa b
@@ -299,18 +319,19 @@ namespace HuynhTramFlowers.Data
                                 GROUP BY MaBoHoa
                             ) ct ON b.MaBoHoa = ct.MaBoHoa";
 
-                        var cmdReAdd = new SqlCommand(sqlReAdd, conn, trans);
-                        cmdReAdd.Parameters.AddWithValue("@Id", orderId);
-                        cmdReAdd.ExecuteNonQuery();
-                    }
+                            var cmdReAdd = new SqlCommand(sqlReAdd, conn, trans);
+                            cmdReAdd.Parameters.AddWithValue("@Id", orderId);
+                            cmdReAdd.ExecuteNonQuery();
+                        }
 
-                    trans.Commit();
-                    return true;
-                }
-                catch
-                {
-                    trans.Rollback();
-                    throw;
+                        trans.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
                 }
             }
         }
@@ -404,6 +425,7 @@ namespace HuynhTramFlowers.Data
                 TongThanhToan = Convert.ToDecimal(r["TongThanhToan"]),
                 TrangThaiDonHang = r["TrangThaiDonHang"].ToString(),
                 GhiChu = r["GhiChu"] != DBNull.Value ? r["GhiChu"].ToString() : "",
+                LyDoHuy = r.Table.Columns.Contains("LyDoHuy") && r["LyDoHuy"] != DBNull.Value ? r["LyDoHuy"].ToString() : "",
                 NgayTao = Convert.ToDateTime(r["NgayTao"])
             };
         }

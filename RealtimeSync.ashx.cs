@@ -14,11 +14,41 @@ namespace HuynhTramFlowers
         private const string AdminOrderNotifyKey = "HAUTE_ADMIN_ORDER_NOTIFY";
         private const string AdminSupportVerKey = "HAUTE_ADMIN_SUPPORT_VER";
         private const string AdminCommunityVerKey = "HAUTE_ADMIN_COMMUNITY_VER";
+        private const string CommunityVerKey = "HAUTE_COMMUNITY_VER";
+        private const string CatalogVerKey = "HAUTE_CATALOG_VER";
 
         public static void NotifyFlowerUpdated()
         {
+            string ver = DateTime.UtcNow.Ticks.ToString();
             HttpRuntime.Cache.Insert(
                 FlowerVersionKey,
+                ver,
+                null,
+                Cache.NoAbsoluteExpiration,
+                Cache.NoSlidingExpiration,
+                CacheItemPriority.Normal,
+                null
+            );
+            HttpRuntime.Cache.Insert(
+                CatalogVerKey,
+                ver,
+                null,
+                Cache.NoAbsoluteExpiration,
+                Cache.NoSlidingExpiration,
+                CacheItemPriority.Normal,
+                null
+            );
+        }
+
+        public static void NotifyCatalogUpdated()
+        {
+            NotifyFlowerUpdated();
+        }
+
+        public static void NotifyCommunityUpdated()
+        {
+            HttpRuntime.Cache.Insert(
+                CommunityVerKey,
                 DateTime.UtcNow.Ticks.ToString(),
                 null,
                 Cache.NoAbsoluteExpiration,
@@ -113,9 +143,19 @@ namespace HuynhTramFlowers
 
         public static void NotifyAdminCommunityUpdated()
         {
+            string ver = DateTime.UtcNow.Ticks.ToString();
             HttpRuntime.Cache.Insert(
                 AdminCommunityVerKey,
-                DateTime.UtcNow.Ticks.ToString(),
+                ver,
+                null,
+                Cache.NoAbsoluteExpiration,
+                Cache.NoSlidingExpiration,
+                CacheItemPriority.Normal,
+                null
+            );
+            HttpRuntime.Cache.Insert(
+                CommunityVerKey,
+                ver,
                 null,
                 Cache.NoAbsoluteExpiration,
                 Cache.NoSlidingExpiration,
@@ -192,6 +232,12 @@ namespace HuynhTramFlowers
 
             var serializer = new JavaScriptSerializer();
 
+            string communityVer = HttpRuntime.Cache[CommunityVerKey] as string;
+            if (string.IsNullOrEmpty(communityVer)) communityVer = "0";
+
+            string catalogVer = HttpRuntime.Cache[CatalogVerKey] as string;
+            if (string.IsNullOrEmpty(catalogVer)) catalogVer = "0";
+
             if (context.Request.QueryString["admin"] == "1")
             {
                 bool isAdmin = context.Session != null
@@ -206,7 +252,9 @@ namespace HuynhTramFlowers
                         adminOrderVer = "0",
                         adminOrderNotify = (object)null,
                         adminSupportVer = "0",
-                        adminCommunityVer = "0"
+                        adminCommunityVer = "0",
+                        communityVer = "0",
+                        catalogVer = "0"
                     }));
                     return;
                 }
@@ -227,7 +275,9 @@ namespace HuynhTramFlowers
                     adminOrderVer = adminOrderVer,
                     adminOrderNotify = adminOrderNotify,
                     adminSupportVer = adminSupportVer,
-                    adminCommunityVer = adminCommunityVer
+                    adminCommunityVer = adminCommunityVer,
+                    communityVer = communityVer,
+                    catalogVer = catalogVer
                 }));
                 return;
             }
@@ -248,6 +298,8 @@ namespace HuynhTramFlowers
             context.Response.Write(serializer.Serialize(new
             {
                 flowerVersion = flowerVersion,
+                catalogVer = catalogVer,
+                communityVer = communityVer,
                 orderNotification = orderNotification
             }));
         }

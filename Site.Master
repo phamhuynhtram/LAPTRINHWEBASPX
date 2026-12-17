@@ -1416,8 +1416,29 @@
         (function () {
             var syncUrl = '<%= ResolveUrl("~/RealtimeSync.ashx") %>';
             var lastFlowerVersion = null;
+            var lastCatalogVer = null;
+            var lastCommunityVer = null;
+            var pendingCatalogRefresh = false;
+            var pendingCommunityRefresh = false;
             var isSyncing = false;
             var notifStorageKey = 'haute_last_order_notif_id';
+
+            function isUserBusy() {
+                if (document.querySelector('.modal.show')) return true;
+                var active = document.activeElement;
+                if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+                return false;
+            }
+
+            function syncCustomerHiddenFields(doc) {
+                ['__VIEWSTATE', '__VIEWSTATEGENERATOR', '__EVENTVALIDATION'].forEach(function (fieldId) {
+                    var nextInput = doc.getElementById(fieldId);
+                    var currInput = document.getElementById(fieldId);
+                    if (nextInput && currInput) {
+                        currInput.value = nextInput.value;
+                    }
+                });
+            }
 
             function notifyOrderToast(msg) {
                 if (!msg) return;
@@ -1446,12 +1467,25 @@
                 var path = window.location.pathname.toLowerCase();
                 var isDefault = path === '/' || path.endsWith('/default.aspx');
                 var isFlowers = path.endsWith('/flowers.aspx');
-                if (!isDefault && !isFlowers) return;
+                var isSingleFlowers = path.endsWith('/singleflowers.aspx');
+                if (!isDefault && !isFlowers && !isSingleFlowers) return;
+
+                if (isUserBusy()) {
+                    pendingCatalogRefresh = true;
+                    return;
+                }
+                pendingCatalogRefresh = false;
 
                 fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
                     .then(function (res) { return res.ok ? res.text() : null; })
                     .then(function (html) {
                         if (!html) return;
+                        if (isUserBusy()) {
+                            pendingCatalogRefresh = true;
+                            return;
+                        }
+                        var sx = window.scrollX || window.pageXOffset || 0;
+                        var sy = window.scrollY || window.pageYOffset || 0;
                         var doc = new DOMParser().parseFromString(html, 'text/html');
                         if (isDefault) {
                             var currentRow = document.querySelector('.row.g-4.justify-content-center.pt-3');
@@ -1478,9 +1512,53 @@
                             if (currentCount && nextCount) {
                                 currentCount.textContent = nextCount.textContent;
                             }
+                        } else if (isSingleFlowers) {
+                            var sections = document.querySelectorAll('section');
+                            var nextSections = doc.querySelectorAll('section');
+                            if (sections.length > 1 && nextSections.length > 1) {
+                                var currC = sections[1].querySelector('.container');
+                                var nextC = nextSections[1].querySelector('.container');
+                                if (currC && nextC) {
+                                    currC.innerHTML = nextC.innerHTML;
+                                }
+                            }
                         }
+                        syncCustomerHiddenFields(doc);
                         if (typeof applyWishlistState === 'function' && typeof serverWishlistIds !== 'undefined') {
                             applyWishlistState(serverWishlistIds);
+                        }
+                        window.scrollTo(sx, sy);
+                    })
+                    .catch(function () { });
+            }
+
+            function refreshCommunitySilently() {
+                var path = window.location.pathname.toLowerCase();
+                if (!path.endsWith('/gardentalk.aspx')) return;
+
+                if (isUserBusy()) {
+                    pendingCommunityRefresh = true;
+                    return;
+                }
+                pendingCommunityRefresh = false;
+
+                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                    .then(function (res) { return res.ok ? res.text() : null; })
+                    .then(function (html) {
+                        if (!html) return;
+                        if (isUserBusy()) {
+                            pendingCommunityRefresh = true;
+                            return;
+                        }
+                        var sx = window.scrollX || window.pageXOffset || 0;
+                        var sy = window.scrollY || window.pageYOffset || 0;
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var currUp = document.querySelector('[id$="upStories"]');
+                        var nextUp = doc.querySelector('[id$="upStories"]');
+                        if (currUp && nextUp) {
+                            currUp.innerHTML = nextUp.innerHTML;
+                            syncCustomerHiddenFields(doc);
+                            window.scrollTo(sx, sy);
                         }
                     })
                     .catch(function () { });
@@ -1506,6 +1584,7 @@
                         var nextContainer = doc.querySelector('section .container');
                         if (currentContainer && nextContainer) {
                             currentContainer.innerHTML = nextContainer.innerHTML;
+                            syncCustomerHiddenFields(doc);
                             openTrackers.forEach(function (id) {
                                 var t = document.getElementById(id);
                                 if (t) t.style.display = 'block';
@@ -1524,14 +1603,44 @@
                     .then(function (data) {
                         if (!data) return;
 
+                        var catalogChanged = false;
                         if (data.flowerVersion !== undefined && data.flowerVersion !== null) {
                             var ver = String(data.flowerVersion);
                             if (lastFlowerVersion === null) {
                                 lastFlowerVersion = ver;
                             } else if (ver !== lastFlowerVersion) {
                                 lastFlowerVersion = ver;
-                                refreshFlowerGridSilently();
+                                catalogChanged = true;
                             }
+                        }
+
+                        if (data.catalogVer !== undefined && data.catalogVer !== null) {
+                            var catVer = String(data.catalogVer);
+                            if (lastCatalogVer === null) {
+                                lastCatalogVer = catVer;
+                            } else if (catVer !== lastCatalogVer) {
+                                lastCatalogVer = catVer;
+                                catalogChanged = true;
+                            }
+                        }
+
+                        if (catalogChanged || (pendingCatalogRefresh && !isUserBusy())) {
+                            refreshFlowerGridSilently();
+                        }
+
+                        var communityChanged = false;
+                        if (data.communityVer !== undefined && data.communityVer !== null) {
+                            var commVer = String(data.communityVer);
+                            if (lastCommunityVer === null) {
+                                lastCommunityVer = commVer;
+                            } else if (commVer !== lastCommunityVer) {
+                                lastCommunityVer = commVer;
+                                communityChanged = true;
+                            }
+                        }
+
+                        if (communityChanged || (pendingCommunityRefresh && !isUserBusy())) {
+                            refreshCommunitySilently();
                         }
 
                         if (data.orderNotification && data.orderNotification.id) {

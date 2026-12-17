@@ -1285,6 +1285,8 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
     var lastAdminOrderVer = null;
     var lastAdminSupportVer = null;
     var lastAdminCommunityVer = null;
+    var lastCommunityVer = null;
+    var lastCatalogVer = null;
     var lastAdminOrderNotifyId = null;
     var isAdminSyncing = false;
 
@@ -1299,7 +1301,7 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
     }
 
     function refreshAdminOrdersRegion() {
-        if (document.querySelector('.admin-form-gradient-border')) return;
+        if (document.querySelector('.admin-form-gradient-border, .haute-cancel-modal-backdrop')) return;
         var ddlStatus = document.querySelector('[id$="ddlStatusFilter"]');
         if (ddlStatus && ddlStatus.value !== 'ALL' && typeof window.__doPostBack === 'function') {
             window.__doPostBack(ddlStatus.name, '');
@@ -1316,7 +1318,7 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
         fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
             .then(function (res) { return res.ok ? res.text() : null; })
             .then(function (html) {
-                if (!html || document.querySelector('.admin-form-gradient-border')) return;
+                if (!html || document.querySelector('.admin-form-gradient-border, .haute-cancel-modal-backdrop')) return;
                 var doc = new DOMParser().parseFromString(html, 'text/html');
                 var nextUp = doc.querySelector('[id$="upOrders"]');
                 if (!nextUp) return;
@@ -1471,6 +1473,7 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
                     }
                 }
 
+                var refreshedGardenTalkThisPoll = false;
                 if (data.adminCommunityVer !== undefined && data.adminCommunityVer !== null) {
                     var commVer = String(data.adminCommunityVer);
                     if (lastAdminCommunityVer === null) {
@@ -1480,7 +1483,29 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
                         showHauteAdminToast('Có bài viết hoặc bình luận mới ở Góc trò chuyện!');
                         if (path.indexOf('/admin/managegardentalk.aspx') !== -1) {
                             refreshAdminPagedTableRegion('upGardenTalk', 'hautePostsSearch', 'hautePostsStatus');
+                            refreshedGardenTalkThisPoll = true;
                         }
+                    }
+                }
+
+                if (data.communityVer !== undefined && data.communityVer !== null) {
+                    var sharedCommVer = String(data.communityVer);
+                    if (lastCommunityVer === null) {
+                        lastCommunityVer = sharedCommVer;
+                    } else if (sharedCommVer !== lastCommunityVer) {
+                        lastCommunityVer = sharedCommVer;
+                        if (path.indexOf('/admin/managegardentalk.aspx') !== -1 && !refreshedGardenTalkThisPoll) {
+                            refreshAdminPagedTableRegion('upGardenTalk', 'hautePostsSearch', 'hautePostsStatus');
+                        }
+                    }
+                }
+
+                if (data.catalogVer !== undefined && data.catalogVer !== null) {
+                    var sharedCatVer = String(data.catalogVer);
+                    if (lastCatalogVer === null) {
+                        lastCatalogVer = sharedCatVer;
+                    } else if (sharedCatVer !== lastCatalogVer) {
+                        lastCatalogVer = sharedCatVer;
                     }
                 }
             })

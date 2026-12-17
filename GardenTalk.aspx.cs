@@ -13,13 +13,31 @@ namespace HuynhTramFlowers
     {
         private GocTroChuyenDAL dal = new GocTroChuyenDAL();
 
+        private NguoiDung GetCurrentUser()
+        {
+            return (Session["User"] as NguoiDung) ?? (Session["NguoiDung"] as NguoiDung);
+        }
+
+        private int GetCurrentUserId()
+        {
+            var u = GetCurrentUser();
+            if (u != null && u.MaNguoiDung > 0) return u.MaNguoiDung;
+            if (Session["UserId"] != null)
+            {
+                int id;
+                if (int.TryParse(Session["UserId"].ToString(), out id) && id > 0) return id;
+            }
+            return 0;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlAlert.Visible = false;
             if (!IsPostBack)
             {
-                if (Session["NguoiDung"] != null)
+                var user = GetCurrentUser();
+                if (user != null)
                 {
-                    NguoiDung user = (NguoiDung)Session["NguoiDung"];
                     txtAuthorName.Text = user.HoTen;
                 }
                 LoadStories();
@@ -31,7 +49,7 @@ namespace HuynhTramFlowers
         {
             try
             {
-                List<BaiDang> list = dal.GetAllApproved();
+                List<BaiDang> list = dal.GetAllApproved(GetCurrentUserId());
                 rptStories.DataSource = list;
                 rptStories.DataBind();
             }
@@ -110,11 +128,10 @@ namespace HuynhTramFlowers
                 image = GetRandomProjectImage();
             }
 
-            int userId = 1;
-            if (Session["NguoiDung"] != null)
+            int userId = GetCurrentUserId();
+            if (userId <= 0)
             {
-                NguoiDung u = (NguoiDung)Session["NguoiDung"];
-                userId = u.MaNguoiDung;
+                userId = 1;
             }
 
             BaiDang post = new BaiDang();
@@ -153,8 +170,32 @@ namespace HuynhTramFlowers
         {
             if (e.CommandName == "Like")
             {
+                int userId = GetCurrentUserId();
+                if (userId <= 0)
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "haute-notice haute-notice-error";
+                    litAlert.Text = "Vui lòng đăng nhập tài khoản để yêu thích câu chuyện này.";
+                    LoadStories();
+                    upStories.Update();
+                    return;
+                }
+
                 int postId = Convert.ToInt32(e.CommandArgument);
-                dal.LikePost(postId);
+                if (dal.LikePostOnce(postId, userId))
+                {
+                    try
+                    {
+                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                    }
+                    catch { }
+                }
+                else
+                {
+                    pnlAlert.Visible = true;
+                    pnlAlert.CssClass = "haute-notice haute-notice-error";
+                    litAlert.Text = "Mỗi tài khoản chỉ có thể yêu thích bài viết này 1 lần duy nhất.";
+                }
                 LoadStories();
                 upStories.Update();
             }

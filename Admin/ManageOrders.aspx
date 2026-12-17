@@ -345,6 +345,186 @@
         color: #FFFFFF !important;
         box-shadow: 0 6px 14px rgba(201, 169, 97, 0.30);
     }
+    .act-btn.act-cancel {
+        color: #872F35 !important;
+        border-color: #DFB8BB !important;
+    }
+    .act-btn.act-cancel:hover {
+        background-color: #872F35 !important;
+        border-color: #872F35 !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 6px 14px rgba(135, 47, 53, 0.28);
+    }
+    .haute-cancel-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(34, 21, 16, 0.42);
+        backdrop-filter: blur(2px);
+        z-index: 10055;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: hauteFadeIn 0.25s ease forwards;
+    }
+    .haute-cancel-modal-card {
+        position: relative;
+        width: 100%;
+        max-width: 560px;
+        background: linear-gradient(180deg, #FFFDF9 0%, #FAF5EE 100%);
+        border: 1px solid #D8C092;
+        border-radius: 22px;
+        padding: 30px 28px 24px;
+        text-align: left;
+        box-shadow: 0 20px 50px rgba(34, 21, 16, 0.2);
+        animation: hautePopUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .haute-cancel-modal-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #4A2E2B;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    .haute-cancel-modal-card .haute-modal-close {
+        position: absolute !important;
+        top: 14px !important;
+        right: 16px !important;
+        z-index: 20 !important;
+        cursor: pointer !important;
+        pointer-events: auto !important;
+        text-decoration: none !important;
+    }
+    .haute-cancel-summary {
+        background-color: #FAF6EF;
+        border: 1px solid #E8DCCB;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+    }
+    .haute-cancel-summary-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #EFE6DA;
+    }
+    .haute-cancel-code,
+    .haute-cancel-total {
+        color: #872F35;
+        font-weight: 700;
+        font-size: 14px;
+    }
+    .haute-cancel-kv {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .haute-cancel-kv:last-child {
+        margin-bottom: 0;
+    }
+    .haute-cancel-k {
+        color: #7A665A;
+        font-size: 12.5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .haute-cancel-v {
+        color: #2A1B14;
+        font-weight: 600;
+        text-align: right;
+        word-break: break-word;
+    }
+    .haute-reason-chips {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 6px;
+        align-items: center;
+        overflow-x: auto;
+        margin-bottom: 10px;
+    }
+    .haute-reason-chip {
+        white-space: nowrap;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 500;
+        border: 1px solid #E2D6C5;
+        background: #FFFFFF;
+        color: #7A665A;
+        border-radius: 6px;
+        cursor: pointer;
+        line-height: 1.35;
+        flex-shrink: 0;
+        transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .haute-reason-chip:hover {
+        border-color: #6E4E3D;
+        color: #6E4E3D;
+    }
+    .haute-cancel-textarea {
+        resize: none !important;
+        border-radius: 12px !important;
+        border: 1px solid #DFD2C3;
+        background-color: #FFFFFF;
+        font-size: 13.5px;
+        color: #2A1B14;
+        padding: 10px 14px;
+    }
+    .haute-cancel-textarea:focus {
+        border: 1.5px solid #6E4E3D !important;
+        box-shadow: 0 0 0 2.5px rgba(110, 78, 61, 0.12) !important;
+        outline: none !important;
+    }
+    .haute-cancel-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+    }
+    .haute-cancel-btn-dismiss {
+        min-width: 110px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        border: 1px solid #DFD2C2;
+        background-color: #FAF6F0;
+        color: #4A2E2B;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .haute-cancel-btn-dismiss:hover {
+        background-color: #F0E6D8;
+        border-color: #C9A961;
+        color: #2A1B14;
+    }
+    .haute-cancel-btn-confirm {
+        min-width: 148px;
+        padding: 10px 22px;
+        border-radius: 12px;
+        border: none;
+        background-color: #872F35;
+        color: #FFFFFF;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.7px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(135, 47, 53, 0.25);
+        transition: all 0.2s ease;
+    }
+    .haute-cancel-btn-confirm:hover {
+        background-color: #6E2328;
+        transform: translateY(-1px);
+    }
     .lux-status {
         display: inline-flex;
         align-items: center;
@@ -522,7 +702,8 @@
         .order-status-controls,
         .btn,
         button,
-        #hauteNotifyBackdrop {
+        #hauteNotifyBackdrop,
+        .haute-cancel-modal-backdrop {
             display: none !important;
         }
         #<%= pnlOrderDetailModal.ClientID %>,
@@ -651,9 +832,14 @@
                     
                     <asp:TemplateField HeaderText="Thao tác" HeaderStyle-CssClass="text-muted text-end" ItemStyle-CssClass="text-end text-nowrap">
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnView" runat="server" CommandName="ViewOrder" CommandArgument='<%# Eval("MaDonHang") %>' CssClass="act-btn act-view" ToolTip="Chi tiết &amp; In phiếu">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
-                            </asp:LinkButton>
+                            <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 66px;">
+                                <asp:LinkButton ID="btnCancelOrder" runat="server" CommandName="OpenCancelModal" CommandArgument='<%# Eval("MaDonHang") %>' Visible='<%# CanAdminCancel(Eval("TrangThaiDonHang")) %>' CssClass="act-btn act-cancel" ToolTip="Hủy đơn hàng">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                </asp:LinkButton>
+                                <asp:LinkButton ID="btnView" runat="server" CommandName="ViewOrder" CommandArgument='<%# Eval("MaDonHang") %>' CssClass="act-btn act-view" ToolTip="Chi tiết &amp; In phiếu">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
+                                </asp:LinkButton>
+                            </div>
                         </ItemTemplate>
                     </asp:TemplateField>
                 </Columns>
@@ -757,6 +943,11 @@
                     <strong style="color: #872F35;">Ghi chú cho Florist:</strong> <%= CurrentSelectedOrder.GhiChu %>
                 </div>
                 <% } %>
+                <% if (!string.IsNullOrWhiteSpace(CurrentSelectedOrder.LyDoHuy)) { %>
+                <div class="col-12 p-2 rounded mt-1" style="background-color: #FDF1F0; border: 1px dashed #D98A8A; color: #7A1F20;">
+                    <strong>Lý do hủy đơn:</strong> <%= Server.HtmlEncode(CurrentSelectedOrder.LyDoHuy) %>
+                </div>
+                <% } %>
             </div>
 
             <div class="table-responsive">
@@ -827,7 +1018,6 @@
                     <asp:ListItem Text="Đang cắm hoa" Value="DANG_CAM_HOA"></asp:ListItem>
                     <asp:ListItem Text="Đang giao hoa" Value="DANG_GIAO"></asp:ListItem>
                     <asp:ListItem Text="Hoàn tất" Value="HOAN_TAT"></asp:ListItem>
-                    <asp:ListItem Text="Đã hủy" Value="DA_HUY"></asp:ListItem>
                 </asp:DropDownList>
 
                 <asp:DropDownList ID="ddlUpdatePayment" runat="server" CssClass="form-select haute-status-select" style="width: 185px;">
@@ -835,7 +1025,7 @@
                     <asp:ListItem Text="Đã thanh toán" Value="DaThanhToan"></asp:ListItem>
                 </asp:DropDownList>
 
-                <asp:Button ID="btnSaveStatus" runat="server" Text="Lưu trạng thái" CssClass="btn btn-haute-save-status" OnClientClick="return confirmOrderStatusChange(this);" OnClick="btnSaveStatus_Click" />
+                <asp:Button ID="btnSaveStatus" runat="server" Text="Lưu trạng thái" CssClass="btn btn-haute-save-status" OnClick="btnSaveStatus_Click" />
 
                 <asp:Button ID="btnQuickNextStep" runat="server" Visible="false" CssClass="btn btn-haute-quick-next" OnClick="btnQuickNextStep_Click" />
             </div>
@@ -845,6 +1035,61 @@
                     <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
                 </svg>
                 <asp:Label ID="lblStatusHint" runat="server" CssClass="fst-italic"></asp:Label>
+            </div>
+        </div>
+    </asp:Panel>
+
+    <asp:Panel ID="pnlCancelOrderModal" runat="server" Visible="false">
+        <div id="hauteCancelModalBackdrop" class="haute-cancel-modal-backdrop" onclick="if(event.target === this) closeHauteCancelOrderModal();">
+            <div class="haute-cancel-modal-card">
+                <button type="button" class="haute-modal-close" aria-label="Đóng" onclick="closeHauteCancelOrderModal()">&times;</button>
+                <asp:HiddenField ID="hfCancelOrderId" runat="server" Value="0" />
+
+                <div class="text-center">
+                    <div class="haute-modal-eyebrow">HAUTE ATELIER</div>
+                    <div class="haute-cancel-modal-title">Xác Nhận Hủy Đơn Hàng</div>
+                    <div class="haute-modal-divider"></div>
+                </div>
+
+                <div class="haute-cancel-summary">
+                    <div class="haute-cancel-summary-head">
+                        <span class="haute-cancel-code"><asp:Literal ID="litCancelOrderCode" runat="server"></asp:Literal></span>
+                        <span class="haute-cancel-total"><asp:Literal ID="litCancelTotal" runat="server"></asp:Literal></span>
+                    </div>
+                    <div class="haute-cancel-kv">
+                        <span class="haute-cancel-k">Khách hàng</span>
+                        <span class="haute-cancel-v"><asp:Literal ID="litCancelCustomer" runat="server"></asp:Literal></span>
+                    </div>
+                    <div class="haute-cancel-kv">
+                        <span class="haute-cancel-k">Số điện thoại</span>
+                        <span class="haute-cancel-v"><asp:Literal ID="litCancelPhone" runat="server"></asp:Literal></span>
+                    </div>
+                    <div class="haute-cancel-kv">
+                        <span class="haute-cancel-k">Bó hoa đã đặt</span>
+                        <span class="haute-cancel-v"><asp:Literal ID="litCancelBouquets" runat="server"></asp:Literal></span>
+                    </div>
+                    <asp:Panel ID="pnlCancelOrderNote" runat="server" Visible="false" CssClass="haute-cancel-kv">
+                        <span class="haute-cancel-k">Ghi chú</span>
+                        <span class="haute-cancel-v" style="color: #6E5A52; font-weight: 500;"><asp:Literal ID="litCancelNote" runat="server"></asp:Literal></span>
+                    </asp:Panel>
+                </div>
+
+                <div>
+                    <label class="form-label fw-bold mb-2" style="font-size: 13px; color: #4A2E2B;">Lý do hủy đơn <span class="text-danger">*</span></label>
+                    <div class="haute-reason-chips">
+                        <button type="button" class="haute-reason-chip" onclick="pickCancelReasonChip(this)">Hết hoa mẫu</button>
+                        <button type="button" class="haute-reason-chip" onclick="pickCancelReasonChip(this)">Khách yêu cầu</button>
+                        <button type="button" class="haute-reason-chip" onclick="pickCancelReasonChip(this)">Không nghe máy</button>
+                        <button type="button" class="haute-reason-chip" onclick="pickCancelReasonChip(this)">Chưa đáp ứng ghi chú</button>
+                    </div>
+                    <asp:TextBox ID="txtCancelReason" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control haute-cancel-textarea" placeholder="Nhập lý do hủy đơn hàng để thông báo đến khách hàng..."></asp:TextBox>
+                    <asp:Label ID="lblCancelReasonError" runat="server" Visible="false" CssClass="d-block mt-1" style="font-size: 12.5px; color: #9E2A2B; font-weight: 500;"></asp:Label>
+                </div>
+
+                <div class="haute-cancel-actions">
+                    <button type="button" class="haute-cancel-btn-dismiss" onclick="closeHauteCancelOrderModal()">Hủy bỏ</button>
+                    <asp:Button ID="btnConfirmAdminCancel" runat="server" Text="Xác Nhận Hủy" CssClass="haute-cancel-btn-confirm" OnClick="btnConfirmAdminCancel_Click" />
+                </div>
             </div>
         </div>
     </asp:Panel>
@@ -1028,9 +1273,25 @@ function confirmOrderStatusChange(btn) {
     return true;
 }
 
+function closeHauteCancelOrderModal() {
+    var backdrop = document.getElementById('hauteCancelModalBackdrop');
+    if (backdrop) {
+        backdrop.style.display = 'none';
+        backdrop.classList.remove('haute-cancel-modal-backdrop');
+    }
+}
+
+function pickCancelReasonChip(btn) {
+    var box = document.getElementById('<%= txtCancelReason.ClientID %>');
+    if (!box || !btn) return;
+    box.value = (btn.textContent || '').trim();
+    box.focus();
+}
+
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
         closeHauteNotifyModal();
+        closeHauteCancelOrderModal();
     }
 });
 </script>

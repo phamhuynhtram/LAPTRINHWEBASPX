@@ -25,6 +25,7 @@ namespace HuynhTramFlowers.Models
         public decimal TongThanhToan { get; set; }
         public string TrangThaiDonHang { get; set; }
         public string GhiChu { get; set; }
+        public string LyDoHuy { get; set; }
         public DateTime NgayTao { get; set; }
 
         public List<ChiTietDonHang> ChiTiet { get; set; }

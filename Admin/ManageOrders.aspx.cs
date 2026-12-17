@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using HuynhTramFlowers.Data;
@@ -68,7 +69,14 @@ namespace HuynhTramFlowers.Admin
         {
             pnlNotifyModal.Visible = false;
             pnlOrderDetailModal.Visible = false;
+            pnlCancelOrderModal.Visible = false;
             LoadOrders();
+        }
+
+        protected bool CanAdminCancel(object statusObj)
+        {
+            string s = statusObj != null ? statusObj.ToString().Trim() : "";
+            return s != "HOAN_TAT" && s != "DA_HUY";
         }
 
         // xem chi tiết đơn hàng
@@ -77,8 +85,117 @@ namespace HuynhTramFlowers.Admin
             if (e.CommandName == "ViewOrder")
             {
                 pnlNotifyModal.Visible = false;
+                pnlCancelOrderModal.Visible = false;
                 int orderId = Convert.ToInt32(e.CommandArgument);
                 ShowOrderDetail(orderId);
+            }
+            else if (e.CommandName == "OpenCancelModal")
+            {
+                pnlNotifyModal.Visible = false;
+                int orderId = Convert.ToInt32(e.CommandArgument);
+                var order = donHangDAL.GetById(orderId);
+                if (order == null) return;
+
+                if (!CanAdminCancel(order.TrangThaiDonHang))
+                {
+                    ShowNotifyModal("Không Thể Hủy Đơn", "Không thể hủy đơn hàng đã hoàn tất hoặc đã hủy.", true);
+                    return;
+                }
+
+                hfCancelOrderId.Value = order.MaDonHang.ToString();
+                litCancelOrderCode.Text = Server.HtmlEncode(order.MaDonHangCode ?? ("#" + order.MaDonHang));
+                string customerName = !string.IsNullOrWhiteSpace(order.TenNguoiDat) ? order.TenNguoiDat : order.HoTenNguoiNhan;
+                litCancelCustomer.Text = Server.HtmlEncode(customerName ?? "");
+                litCancelPhone.Text = Server.HtmlEncode(order.SoDienThoaiNguoiNhan ?? "");
+                string bouquetsSummary = (order.ChiTiet != null && order.ChiTiet.Count > 0)
+                    ? string.Join(", ", order.ChiTiet.Select(i => i.TenBoHoa + " (x" + i.SoLuong + ")"))
+                    : "Không có dữ liệu bó hoa";
+                litCancelBouquets.Text = Server.HtmlEncode(bouquetsSummary);
+                litCancelTotal.Text = string.Format("{0:#,##0} đ", order.TongThanhToan);
+
+                if (!string.IsNullOrWhiteSpace(order.GhiChu))
+                {
+                    pnlCancelOrderNote.Visible = true;
+                    litCancelNote.Text = Server.HtmlEncode(order.GhiChu);
+                }
+                else
+                {
+                    pnlCancelOrderNote.Visible = false;
+                    litCancelNote.Text = "";
+                }
+
+                txtCancelReason.Text = "";
+                lblCancelReasonError.Visible = false;
+                lblCancelReasonError.Text = "";
+                pnlCancelOrderModal.Visible = true;
+            }
+        }
+
+        protected void btnDismissCancelModal_Click(object sender, EventArgs e)
+        {
+            pnlCancelOrderModal.Visible = false;
+            hfCancelOrderId.Value = "0";
+            txtCancelReason.Text = "";
+            lblCancelReasonError.Visible = false;
+        }
+
+        protected void btnConfirmAdminCancel_Click(object sender, EventArgs e)
+        {
+            int orderId;
+            if (!int.TryParse(hfCancelOrderId.Value, out orderId) || orderId <= 0)
+            {
+                pnlCancelOrderModal.Visible = false;
+                return;
+            }
+
+            string reason = (txtCancelReason.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(reason))
+            {
+                lblCancelReasonError.Visible = true;
+                lblCancelReasonError.Text = "Vui lòng nhập lý do hủy đơn hàng.";
+                return;
+            }
+
+            var order = donHangDAL.GetById(orderId);
+            if (order == null)
+            {
+                pnlCancelOrderModal.Visible = false;
+                return;
+            }
+
+            if (!CanAdminCancel(order.TrangThaiDonHang))
+            {
+                pnlCancelOrderModal.Visible = false;
+                ShowNotifyModal("Không Thể Hủy Đơn", "Đơn hàng đã hoàn tất hoặc đã được hủy trước đó.", true);
+                LoadOrders();
+                return;
+            }
+
+            if (donHangDAL.UpdateStatus(orderId, "DA_HUY", null, reason))
+            {
+                try
+                {
+                    var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
+                    syncType.GetMethod("NotifyFlowerUpdated").Invoke(null, null);
+                    if (order.MaNguoiDung > 0)
+                    {
+                        thongBaoDAL.ThemThongBaoDonHang(order.MaNguoiDung, orderId, "DA_HUY", order.MaDonHangCode, reason);
+                        string rtMsg = "Đơn hàng " + order.MaDonHangCode + " đã bị hủy. Lý do: " + reason;
+                        syncType.GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { order.MaNguoiDung, order.MaDonHangCode, "DA_HUY", rtMsg });
+                    }
+                }
+                catch { }
+
+                pnlCancelOrderModal.Visible = false;
+                hfCancelOrderId.Value = "0";
+                pnlOrderDetailModal.Visible = false;
+                string cleanCode = (order.MaDonHangCode ?? orderId.ToString()).TrimStart('#');
+                ShowNotifyModal("Đã Hủy Đơn Hàng", "Đã hủy đơn hàng #" + cleanCode + " thành công.");
+                LoadOrders();
+            }
+            else
+            {
+                ShowNotifyModal("Hủy Đơn Thất Bại", "Không thể hủy đơn hàng này lúc này.", true);
             }
         }
 
@@ -110,7 +227,10 @@ namespace HuynhTramFlowers.Admin
                 item.Enabled = (item.Value == "DA_HUY") || (itemStep >= currentStep);
             }
 
-            ddlUpdateStatus.SelectedValue = curStatus;
+            if (ddlUpdateStatus.Items.FindByValue(curStatus) != null)
+            {
+                ddlUpdateStatus.SelectedValue = curStatus;
+            }
             ddlUpdatePayment.SelectedValue = curPayment;
 
             bool isFinalState = (curStatus == "HOAN_TAT" || curStatus == "DA_HUY");
@@ -176,6 +296,7 @@ namespace HuynhTramFlowers.Admin
 
                 ShowNotifyModal("Cập Nhật Nhanh", "Đã chuyển đơn hàng " + order.MaDonHangCode + " sang bước tiếp theo thành công.");
                 pnlOrderDetailModal.Visible = false;
+                pnlCancelOrderModal.Visible = false;
                 LoadOrders();
             }
             else
@@ -188,6 +309,7 @@ namespace HuynhTramFlowers.Admin
         {
             pnlNotifyModal.Visible = false;
             pnlOrderDetailModal.Visible = false;
+            pnlCancelOrderModal.Visible = false;
         }
 
         // cập nhật trạng thái đơn hàng
@@ -206,6 +328,11 @@ namespace HuynhTramFlowers.Admin
                 }
 
                 string status = ddlUpdateStatus.SelectedValue;
+                if (status == "DA_HUY")
+                {
+                    ShowNotifyModal("Thao Tác Không Hợp Lệ", "Vui lòng sử dụng nút Hủy đơn trên bảng để nhập lý do hủy.", true);
+                    return;
+                }
                 string payment = ddlUpdatePayment.SelectedValue;
 
                 if (status == "HOAN_TAT")
@@ -227,6 +354,7 @@ namespace HuynhTramFlowers.Admin
 
                     ShowNotifyModal("Cập Nhật Đơn Hàng", "Đã cập nhật trạng thái đơn hàng " + existingOrder.MaDonHangCode + " thành công.");
                     pnlOrderDetailModal.Visible = false;
+                    pnlCancelOrderModal.Visible = false;
                     LoadOrders();
                 }
                 else

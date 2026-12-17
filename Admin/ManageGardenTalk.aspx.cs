@@ -51,6 +51,11 @@ namespace HuynhTramFlowers.Admin
                 {
                     bool newApprove = !post.TrangThaiDuyet;
                     gocTroChuyenDAL.ApprovePost(id, newApprove);
+                    try
+                    {
+                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                    }
+                    catch { }
                     if (newApprove)
                     {
                         ShowNotifyModal("Đã Duyệt Bài Viết", "Đã duyệt hiển thị bài viết #" + id + " trên trang cộng đồng thành công.");
@@ -96,6 +101,11 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     gocTroChuyenDAL.DeletePost(id);
+                    try
+                    {
+                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                    }
+                    catch { }
                     ShowNotifyModal("Đã Xóa Bài Viết", "Đã xóa bài viết cộng đồng #" + id + " thành công.");
                     pnlPostDetail.Visible = false;
                     LoadPosts();

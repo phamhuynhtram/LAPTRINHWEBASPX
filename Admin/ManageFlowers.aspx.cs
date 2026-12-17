@@ -87,6 +87,11 @@ namespace HuynhTramFlowers.Admin
                     bool deleted = loaiHoaDAL.Delete(id);
                     if (deleted)
                     {
+                        try
+                        {
+                            System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCatalogUpdated").Invoke(null, null);
+                        }
+                        catch { }
                         ShowNotifyModal("Đã Xóa Loài Hoa", "Đã xóa loài hoa #" + id + " khỏi hệ thống thành công.");
                         LoadFlowers();
                     }
@@ -163,6 +168,12 @@ namespace HuynhTramFlowers.Admin
                 loaiHoaDAL.Update(f);
                 ShowNotifyModal("Cập Nhật Thành Công", "Đã cập nhật thông tin loài hoa #" + id + " thành công.");
             }
+
+            try
+            {
+                System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCatalogUpdated").Invoke(null, null);
+            }
+            catch { }
 
             pnlEditFlower.Visible = false;
             LoadFlowers();

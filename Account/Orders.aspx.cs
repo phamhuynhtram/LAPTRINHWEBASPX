@@ -11,6 +11,7 @@ namespace HuynhTramFlowers.Account
     {
         private DonHangDAL donHangDAL = new DonHangDAL();
         private ThongBaoDAL thongBaoDAL = new ThongBaoDAL();
+        protected int LastCancelledOrderId = 0;
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -52,11 +53,27 @@ namespace HuynhTramFlowers.Account
             if (e.CommandName == "CancelOrder")
             {
                 int orderId = Convert.ToInt32(e.CommandArgument);
+                var user = Session["User"] as NguoiDung;
                 var order = donHangDAL.GetById(orderId);
-                string orderCode = order != null ? order.MaDonHangCode : null;
+                if (order == null || user == null || order.MaNguoiDung != user.MaNguoiDung)
+                {
+                    return;
+                }
+
+                if (!IsCancellable(order.TrangThaiDonHang))
+                {
+                    pnlOrderAlert.Visible = true;
+                    pnlOrderAlert.CssClass = "haute-msg-error";
+                    litOrderAlert.Text = "Đơn hàng hiện tại không thể hủy. Chỉ đơn đang ở trạng thái Chờ xác nhận mới được phép hủy.";
+                    LoadOrders();
+                    return;
+                }
+
+                string orderCode = order.MaDonHangCode;
 
                 if (donHangDAL.UpdateStatus(orderId, "DA_HUY"))
                 {
+                    LastCancelledOrderId = orderId;
                     try
                     {
                         var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
@@ -67,11 +84,7 @@ namespace HuynhTramFlowers.Account
 
                     try
                     {
-                        var user = (NguoiDung)Session["User"];
-                        if (user != null)
-                        {
-                            thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DA_HUY", orderCode);
-                        }
+                        thongBaoDAL.ThemThongBaoDonHang(user.MaNguoiDung, orderId, "DA_HUY", orderCode);
                     }
                     catch { }
 
@@ -88,7 +101,7 @@ namespace HuynhTramFlowers.Account
         {
             if (statusTextObj == null) return false;
             string statusText = statusTextObj.ToString().Trim().ToLower();
-            return statusText.Contains("chờ xác nhận") || statusText.Contains("chờ xử lý");
+            return statusText == "cho_xac_nhan" || statusText == "chờ xác nhận";
         }
 
         protected string GetStatusTextStyle(object statusTextObj)
@@ -96,27 +109,43 @@ namespace HuynhTramFlowers.Account
             string statusText = statusTextObj != null ? statusTextObj.ToString().Trim().ToLower() : "";
             if (statusText.Contains("hoàn thành") || statusText.Contains("hoàn tất") || statusText.Contains("đã giao"))
             {
-                return "font-size: 13px; color: #2E6F40;";
+                return "background-color: #F4EFE6; border-color: #D8C7A8; color: #6E5835;";
             }
-            if (statusText.Contains("đang giao") || statusText.Contains("cắm hoa") || statusText.Contains("chuẩn bị") || statusText.Contains("xác nhận"))
+            if (statusText.Contains("đang giao"))
             {
-                return "font-size: 13px; color: #9C7228;";
+                return "background-color: #F5F3F0; border-color: #D8D1C7; color: #5A4F45;";
+            }
+            if (statusText.Contains("cắm hoa") || statusText.Contains("chuẩn bị"))
+            {
+                return "background-color: #F7F3EE; border-color: #DDD2C5; color: #6E4E3D;";
             }
             if (statusText.Contains("hủy"))
             {
-                return "font-size: 13px; color: #9E3B3B;";
+                return "background-color: #FAF2F2; border-color: #E2C8C8; color: #872F35;";
             }
-            return "font-size: 13px; color: #872F35;";
+            return "background-color: #FAF6EF; border-color: #E3D5BC; color: #8C6D3F;";
         }
 
         // hiển thị tiến trình đơn hàng
-        protected string RenderOrderTrackerHtml(object statusTextObj)
+        protected string RenderOrderTrackerHtml(object statusTextObj, object cancelReasonObj = null)
         {
             string statusText = statusTextObj != null ? statusTextObj.ToString().Trim().ToLower() : "";
 
             if (statusText.Contains("hủy"))
             {
-                return "<div class='text-center py-2' style='color: #9E3B3B; font-size: 13px; font-weight: 600;'>Đơn hàng này đã được hủy.</div>";
+                string reason = cancelReasonObj != null ? cancelReasonObj.ToString().Trim() : "";
+                string reasonHtml = !string.IsNullOrEmpty(reason)
+                    ? "<div class='haute-cancelled-reason'><strong>Lý do hủy:</strong> " + Server.HtmlEncode(reason) + "</div>"
+                    : "";
+                return "<div class='haute-cancelled-banner'>"
+                    + "<div class='haute-cancelled-icon'>"
+                    + "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><line x1='18' y1='6' x2='6' y2='18' /><line x1='6' y1='6' x2='18' y2='18' /></svg>"
+                    + "</div>"
+                    + "<div class='haute-cancelled-body'>"
+                    + "<div class='haute-cancelled-title'>Đơn hàng này đã được hủy.</div>"
+                    + reasonHtml
+                    + "</div>"
+                    + "</div>";
             }
 
             int currentStep = 1;
