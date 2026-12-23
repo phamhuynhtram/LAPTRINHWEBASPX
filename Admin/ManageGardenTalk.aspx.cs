@@ -53,7 +53,13 @@ namespace HuynhTramFlowers.Admin
                     gocTroChuyenDAL.ApprovePost(id, newApprove);
                     try
                     {
-                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                        var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
+                        syncType.GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                        object verObj = syncType.GetMethod("GetGardenTalkVersion").Invoke(null, null);
+                        if (verObj != null)
+                        {
+                            ScriptManager.RegisterStartupScript(this, GetType(), "SyncGardenTalkVer", "if(window.syncAdminGardenTalkVersion){window.syncAdminGardenTalkVersion('" + verObj.ToString() + "');}", true);
+                        }
                     }
                     catch { }
                     if (newApprove)
@@ -103,7 +109,13 @@ namespace HuynhTramFlowers.Admin
                     gocTroChuyenDAL.DeletePost(id);
                     try
                     {
-                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                        var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
+                        syncType.GetMethod("NotifyCommunityUpdated").Invoke(null, null);
+                        object verObj = syncType.GetMethod("GetGardenTalkVersion").Invoke(null, null);
+                        if (verObj != null)
+                        {
+                            ScriptManager.RegisterStartupScript(this, GetType(), "SyncGardenTalkVer", "if(window.syncAdminGardenTalkVersion){window.syncAdminGardenTalkVersion('" + verObj.ToString() + "');}", true);
+                        }
                     }
                     catch { }
                     ShowNotifyModal("Đã Xóa Bài Viết", "Đã xóa bài viết cộng đồng #" + id + " thành công.");

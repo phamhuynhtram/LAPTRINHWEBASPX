@@ -8,9 +8,24 @@ namespace HuynhTramFlowers.Data
 {
     public class TinNhanDAL
     {
+        public string GetCustomerNameByPhone(string sdt)
+        {
+            string phone = (sdt ?? "").Trim();
+            if (string.IsNullOrEmpty(phone)) return null;
+            string sql = @"
+                SELECT TOP 1 HoTenKhach FROM TinNhanHoTro
+                WHERE SdtKhach = @Sdt AND HoTenKhach IS NOT NULL AND LTRIM(RTRIM(HoTenKhach)) <> ''
+                ORDER BY NgayGui ASC, MaTinNhan ASC";
+            object res = DatabaseHelper.ExecuteScalar(sql, new SqlParameter("@Sdt", phone));
+            return res != null && res != DBNull.Value ? res.ToString().Trim() : null;
+        }
+
         // gửi tin nhắn hỗ trợ
         public int SendMessage(TinNhan m)
         {
+            string canonicalName = GetCustomerNameByPhone(m.SdtKhach);
+            string finalName = !string.IsNullOrWhiteSpace(canonicalName) ? canonicalName : m.HoTenKhach;
+
             string sql = @"
                 INSERT INTO TinNhanHoTro (MaNguoiDung, HoTenKhach, SdtKhach, NoiDung, NgayGui)
                 VALUES (@UserId, @Name, @Phone, @Content, DATEADD(HOUR, 7, GETUTCDATE()));
@@ -18,7 +33,7 @@ namespace HuynhTramFlowers.Data
 
             object newId = DatabaseHelper.ExecuteScalar(sql,
                 new SqlParameter("@UserId", (object)m.MaNguoiDung ?? DBNull.Value),
-                new SqlParameter("@Name", m.HoTenKhach),
+                new SqlParameter("@Name", finalName),
                 new SqlParameter("@Phone", m.SdtKhach),
                 new SqlParameter("@Content", m.NoiDung)
             );

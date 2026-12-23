@@ -747,6 +747,7 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="AdminContent" runat="server">
     <asp:UpdatePanel ID="upOrders" runat="server" UpdateMode="Conditional">
         <ContentTemplate>
+            <asp:Button ID="btnHiddenRefresh" runat="server" OnClick="btnHiddenRefresh_Click" Style="display: none;" UseSubmitBehavior="false" />
     <div class="d-flex flex-wrap flex-xl-nowrap justify-content-start align-items-center gap-2 mb-3 admin-page-header">
         <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
             <div class="position-relative" style="width: 280px;">
@@ -1260,8 +1261,34 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-    Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+    var orderSavedSearch = '';
+    var orderSavedSlot = '';
+    var orderSavedFocusId = '';
+    var orderSavedSelStart = null;
+    var orderSavedSelEnd = null;
+    var orderPrm = Sys.WebForms.PageRequestManager.getInstance();
+    orderPrm.add_beginRequest(function () {
+        var sEl = document.getElementById('txtSearchOrder');
+        var tEl = document.getElementById('ddlFilterTimeSlot');
+        orderSavedSearch = sEl ? sEl.value : '';
+        orderSavedSlot = tEl ? tEl.value : '';
+        var active = document.activeElement;
+        orderSavedFocusId = (active && active.id) ? active.id : '';
+        orderSavedSelStart = (active && typeof active.selectionStart === 'number') ? active.selectionStart : null;
+        orderSavedSelEnd = (active && typeof active.selectionEnd === 'number') ? active.selectionEnd : null;
+    });
+    orderPrm.add_endRequest(function () {
+        var sEl = document.getElementById('txtSearchOrder');
+        var tEl = document.getElementById('ddlFilterTimeSlot');
+        if (sEl) sEl.value = orderSavedSearch;
+        if (tEl) tEl.value = orderSavedSlot;
         filterOrderTable(false);
+        if (orderSavedFocusId === 'txtSearchOrder' && sEl) {
+            sEl.focus();
+            if (orderSavedSelStart !== null && orderSavedSelEnd !== null && typeof sEl.setSelectionRange === 'function') {
+                sEl.setSelectionRange(orderSavedSelStart, orderSavedSelEnd);
+            }
+        }
     });
 }
 

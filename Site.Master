@@ -146,13 +146,14 @@
             background-color: #FAF3EA !important;
             border-color: #C9A961 !important;
         }
-        .main-header .header-search.expanded {
+        .main-header .header-search.expanded,
+        .main-header .header-search:focus-within {
             width: 176px !important;
             height: 34px !important;
             border-color: #C9A961 !important;
             background: #FFFFFF !important;
             background-color: #FFFFFF !important;
-            box-shadow: 0 3px 10px rgba(166, 134, 70, 0.12);
+            box-shadow: 0 3px 10px rgba(166, 134, 70, 0.16);
             cursor: text;
         }
         .main-header .header-search .header-search-btn,
@@ -190,6 +191,7 @@
             background-color: transparent !important;
             background-image: none !important;
             border: none !important;
+            border-left: none !important;
             border-radius: 0 !important;
             box-shadow: none !important;
             outline: none !important;
@@ -199,10 +201,41 @@
             pointer-events: none;
             transition: opacity 0.2s ease;
         }
+        .main-header .header-search #txtHeaderSearch,
+        .main-header .header-search #txtHeaderSearch:hover,
+        .main-header .header-search #txtHeaderSearch:focus,
+        .main-header .header-search #txtHeaderSearch:focus-visible,
+        .main-header .header-search #txtHeaderSearch:active,
+        .main-header .header-search input:hover,
+        .main-header .header-search input:focus,
+        .main-header .header-search input:focus-visible,
+        .main-header .header-search input:active {
+            border: none !important;
+            border-left: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+        }
+        .main-header .header-search #txtHeaderSearch:-webkit-autofill,
+        .main-header .header-search #txtHeaderSearch:-webkit-autofill:hover,
+        .main-header .header-search #txtHeaderSearch:-webkit-autofill:focus,
+        .main-header .header-search #txtHeaderSearch:-webkit-autofill:active,
+        .main-header .header-search input:-webkit-autofill,
+        .main-header .header-search input:-webkit-autofill:hover,
+        .main-header .header-search input:-webkit-autofill:focus,
+        .main-header .header-search input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+            box-shadow: 0 0 0 1000px #ffffff inset !important;
+            -webkit-text-fill-color: #2A1B14 !important;
+            transition: background-color 9999s ease-in-out 0s !important;
+        }
         .main-header .header-search input::placeholder {
             color: #7A726D;
         }
-        .main-header .header-search.expanded input {
+        .main-header .header-search.expanded input,
+        .main-header .header-search:focus-within input {
             opacity: 1;
             pointer-events: auto;
         }
@@ -550,7 +583,7 @@
                                         <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"></line>
                                     </svg>
                                 </button>
-                                <input type="text" id="txtHeaderSearch" placeholder="Tìm bó hoa, ý nghĩa..." onkeydown="if(event.key==='Enter'){ searchFlowers(); return false; }" />
+                                <input type="text" id="txtHeaderSearch" autocomplete="off" placeholder="Tìm bó hoa, ý nghĩa..." onkeydown="if(event.key==='Enter'){ searchFlowers(); return false; }" />
                             </div>
 
                             <div class="notif-dropdown-wrap" id="notifDropdownWrap">
@@ -749,8 +782,8 @@
                     Chào bạn! Cảm ơn bạn đã ghé thăm tiệm hoa HAUTE. Bạn cần tư vấn mẫu hoa cho dịp nào hay cần giao hoa hỏa tốc tại Cao Lãnh? Hãy để lại tin nhắn nhé!
                 </div>
                 <div class="mb-2">
+                    <input type="text" id="txtChatPhone" class="form-control form-control-sm mb-2" autocomplete="off" placeholder="Số điện thoại nhận tư vấn..." oninput="onChatPhoneInput()" onblur="lookupCustomerNameByPhone()" />
                     <input type="text" id="txtChatName" class="form-control form-control-sm mb-2" autocomplete="off" placeholder="Họ và tên của bạn..." />
-                    <input type="text" id="txtChatPhone" class="form-control form-control-sm mb-2" autocomplete="off" placeholder="Số điện thoại nhận tư vấn..." />
                     <textarea id="txtChatMessage" class="form-control form-control-sm" rows="3" placeholder="Lời nhắn hoặc yêu cầu bó hoa riêng..."></textarea>
                 </div>
                 <button type="button" class="btn btn-sm btn-dark w-100" style="background-color: #872F35; border: none;" onclick="sendChatMessage()">
@@ -768,11 +801,10 @@
                         </svg>
                     </button>
                 </div>
-                <div id="chatRepliesList" style="max-height: 210px; overflow-y: auto; font-size: 12.5px;">
+                <div id="chatRepliesList" style="max-height: 210px; overflow-y: auto; padding-right: 14px; box-sizing: border-box; font-size: 12.5px;">
                     <div class="text-muted text-center py-3">Nhập số điện thoại của bạn để xem lời giải đáp từ HAUTE Flowers.</div>
                 </div>
                 <div id="quickReplyComposer" style="display: none; border-top: 1px solid #EAE0D5; padding-top: 8px; margin-top: 8px;">
-                    <input type="text" id="txtQuickReplyName" class="form-control form-control-sm mb-1" autocomplete="off" disabled="disabled" placeholder="Tên của bạn..." style="font-size: 12px; background-color: #F7F3ED; color: #5E4D48; border-color: #DFD5C7;" />
                     <div class="d-flex align-items-center gap-2">
                         <input type="text" id="txtQuickReplyMsg" class="form-control form-control-sm px-3" autocomplete="off" placeholder="Nhắn tiếp cho shop..." style="border-radius: 5px; border: 1px solid #c3c3c3; font-size: 12.5px;" onkeydown="if(event.key==='Enter'){ sendQuickReply(); return false; }" />
                         <button type="button" class="btn btn-sm p-1 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="background: transparent; border: none; color: #872F35; box-shadow: none;" title="Gửi tin nhắn" onclick="sendQuickReply()">
@@ -1132,6 +1164,58 @@
             }
         }
 
+        var _chatPhoneTimer = null;
+        var _lastChatLookupPhone = '';
+        var _quickReplyCustomerName = '';
+
+        function onChatPhoneInput() {
+            var phoneInput = document.getElementById('txtChatPhone');
+            var nameInput = document.getElementById('txtChatName');
+            if (!phoneInput || !nameInput) return;
+            var phone = phoneInput.value.trim();
+            if (_chatPhoneTimer) clearTimeout(_chatPhoneTimer);
+            if (!/^\d{10}$/.test(phone)) {
+                _lastChatLookupPhone = '';
+                nameInput.readOnly = false;
+                return;
+            }
+            _chatPhoneTimer = setTimeout(function () {
+                lookupCustomerNameByPhone();
+            }, 250);
+        }
+
+        function lookupCustomerNameByPhone() {
+            var phoneInput = document.getElementById('txtChatPhone');
+            var nameInput = document.getElementById('txtChatName');
+            if (!phoneInput || !nameInput) return;
+            var phone = phoneInput.value.trim();
+            if (!/^\d{10}$/.test(phone)) {
+                _lastChatLookupPhone = '';
+                nameInput.readOnly = false;
+                return;
+            }
+            if (phone === _lastChatLookupPhone) return;
+            _lastChatLookupPhone = phone;
+
+            fetch('<%= ResolveUrl("~/GetChatReplies.ashx") %>?sdt=' + encodeURIComponent(phone) + '&_t=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) {
+                    if (phoneInput.value.trim() !== phone) return;
+                    if (data && data.success && (data.customerName || (data.items && data.items.length > 0))) {
+                        var existingName = data.customerName || data.items[0].hoTen || '';
+                        if (existingName) {
+                            nameInput.value = existingName;
+                            nameInput.readOnly = true;
+                            return;
+                        }
+                    }
+                    nameInput.readOnly = false;
+                })
+                .catch(function () {
+                    nameInput.readOnly = false;
+                });
+        }
+
         function sendChatMessage() {
             var name = document.getElementById('txtChatName').value.trim();
             var phone = document.getElementById('txtChatPhone').value.trim();
@@ -1158,7 +1242,7 @@
                         showToast('Cảm ơn ' + name + '! HAUTE đã nhận tin nhắn và sẽ liên hệ lại ngay.');
                         document.getElementById('txtChatMessage').value = '';
                         document.getElementById('txtLookupPhone').value = phone;
-                        document.getElementById('txtQuickReplyName').value = name;
+                        _quickReplyCustomerName = name;
                         switchChatTab('reply');
                     } else {
                         showToast((data && data.message) ? data.message : 'Gửi tin nhắn thất bại!', true);
@@ -1210,7 +1294,7 @@
             }
         }
 
-        function loadChatReplies() {
+        function loadChatReplies(isSilent) {
             var sdt = document.getElementById('txtLookupPhone').value.trim();
             var box = document.getElementById('chatRepliesList');
             var composer = document.getElementById('quickReplyComposer');
@@ -1221,33 +1305,34 @@
                 return;
             }
 
-            box.innerHTML = '<div class="text-muted text-center py-3">Đang tải...</div>';
+            if (!isSilent) {
+                box.innerHTML = '<div class="text-muted text-center py-3">Đang tải...</div>';
+            }
 
-            fetch('<%= ResolveUrl("~/GetChatReplies.ashx") %>?sdt=' + encodeURIComponent(sdt))
+            fetch('<%= ResolveUrl("~/GetChatReplies.ashx") %>?sdt=' + encodeURIComponent(sdt) + '&_t=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     if (!data || !data.success) {
-                        composer.style.display = 'none';
-                        box.innerHTML = '<div class="text-muted text-center py-3">' + (data && data.message ? data.message : 'Chưa có dữ liệu.') + '</div>';
+                        if (!isSilent) {
+                            composer.style.display = 'none';
+                            box.innerHTML = '<div class="text-muted text-center py-3">' + (data && data.message ? data.message : 'Chưa có dữ liệu.') + '</div>';
+                        }
                         return;
                     }
 
                     composer.style.display = 'block';
-                    var nameInput = document.getElementById('txtQuickReplyName');
                     var typedName = document.getElementById('txtChatName').value.trim();
 
                     if (!data.items || data.items.length === 0) {
-                        if (typedName && !nameInput.value.trim()) nameInput.value = typedName;
-                        box.innerHTML = '<div class="text-muted text-center py-3">Chưa có tin nhắn nào cho số điện thoại này. Bạn có thể nhắn ngay bên dưới.</div>';
+                        _quickReplyCustomerName = typedName || '';
+                        if (!isSilent) {
+                            box.innerHTML = '<div class="text-muted text-center py-3">Chưa có tin nhắn nào cho số điện thoại này. Bạn có thể nhắn ngay bên dưới.</div>';
+                        }
                         return;
                     }
 
-                    var lastItem = data.items[data.items.length - 1];
-                    if (lastItem.hoTen && !nameInput.value.trim()) {
-                        nameInput.value = lastItem.hoTen;
-                    } else if (typedName && !nameInput.value.trim()) {
-                        nameInput.value = typedName;
-                    }
+                    var canonicalName = data.customerName || data.items[0].hoTen || '';
+                    _quickReplyCustomerName = canonicalName || typedName || '';
 
                     var html = '';
                     data.items.forEach(function (item) {
@@ -1267,18 +1352,22 @@
                         }
                         html += '</div>';
                     });
-                    box.innerHTML = html;
-                    box.scrollTop = box.scrollHeight;
+                    if (!isSilent || box.innerHTML !== html) {
+                        box.innerHTML = html;
+                        box.scrollTop = box.scrollHeight;
+                    }
                 })
                 .catch(function () {
-                    composer.style.display = 'none';
-                    box.innerHTML = '<div class="text-danger text-center py-3">Không thể tải tin nhắn lúc này.</div>';
+                    if (!isSilent) {
+                        composer.style.display = 'none';
+                        box.innerHTML = '<div class="text-danger text-center py-3">Không thể tải tin nhắn lúc này.</div>';
+                    }
                 });
         }
 
         function sendQuickReply() {
             var sdt = document.getElementById('txtLookupPhone').value.trim();
-            var name = document.getElementById('txtQuickReplyName').value.trim() || 'Khách hàng';
+            var name = (_quickReplyCustomerName || document.getElementById('txtChatName').value || '').trim() || 'Khách hàng';
             var msgInput = document.getElementById('txtQuickReplyMsg');
             var msg = msgInput.value.trim();
 
@@ -1418,6 +1507,8 @@
             var lastFlowerVersion = null;
             var lastCatalogVer = null;
             var lastCommunityVer = null;
+            var lastOrdersVer = null;
+            var lastMessagesVer = null;
             var pendingCatalogRefresh = false;
             var pendingCommunityRefresh = false;
             var isSyncing = false;
@@ -1476,7 +1567,9 @@
                 }
                 pendingCatalogRefresh = false;
 
-                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                var flowerBase = window.location.href.split('#')[0];
+                var flowerFetchUrl = flowerBase + (flowerBase.indexOf('?') === -1 ? '?_t=' : '&_t=') + Date.now();
+                fetch(flowerFetchUrl, { credentials: 'same-origin', cache: 'no-store' })
                     .then(function (res) { return res.ok ? res.text() : null; })
                     .then(function (html) {
                         if (!html) return;
@@ -1534,7 +1627,7 @@
 
             function refreshCommunitySilently() {
                 var path = window.location.pathname.toLowerCase();
-                if (!path.endsWith('/gardentalk.aspx')) return;
+                if (!path.endsWith('/gardentalk.aspx') && !path.endsWith('/gardentalk')) return;
 
                 if (isUserBusy()) {
                     pendingCommunityRefresh = true;
@@ -1542,7 +1635,9 @@
                 }
                 pendingCommunityRefresh = false;
 
-                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                var commBase = window.location.href.split('#')[0];
+                var commFetchUrl = commBase + (commBase.indexOf('?') === -1 ? '?_t=' : '&_t=') + Date.now();
+                fetch(commFetchUrl, { credentials: 'same-origin', cache: 'no-store' })
                     .then(function (res) { return res.ok ? res.text() : null; })
                     .then(function (html) {
                         if (!html) return;
@@ -1566,7 +1661,7 @@
 
             function refreshOrdersSilently() {
                 var path = window.location.pathname.toLowerCase();
-                if (path.indexOf('/account/orders.aspx') === -1) return;
+                if (path.indexOf('/account/orders') === -1) return;
 
                 var openTrackers = [];
                 document.querySelectorAll('.order-tracker-box').forEach(function (el) {
@@ -1575,7 +1670,9 @@
                     }
                 });
 
-                fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store' })
+                var ordersBase = window.location.href.split('#')[0];
+                var ordersFetchUrl = ordersBase + (ordersBase.indexOf('?') === -1 ? '?_t=' : '&_t=') + Date.now();
+                fetch(ordersFetchUrl, { credentials: 'same-origin', cache: 'no-store' })
                     .then(function (res) { return res.ok ? res.text() : null; })
                     .then(function (html) {
                         if (!html) return;
@@ -1643,6 +1740,36 @@
                             refreshCommunitySilently();
                         }
 
+                        var ordersRefreshed = false;
+                        if (data.orders !== undefined && data.orders !== null) {
+                            var ordVer = String(data.orders);
+                            if (lastOrdersVer === null) {
+                                lastOrdersVer = ordVer;
+                            } else if (ordVer !== lastOrdersVer) {
+                                lastOrdersVer = ordVer;
+                                refreshOrdersSilently();
+                                ordersRefreshed = true;
+                            }
+                        }
+
+                        if (data.messages !== undefined && data.messages !== null) {
+                            var msgVer = String(data.messages);
+                            if (lastMessagesVer === null) {
+                                lastMessagesVer = msgVer;
+                            } else if (msgVer !== lastMessagesVer) {
+                                lastMessagesVer = msgVer;
+                                var chatBox = document.getElementById('chatWidgetBox');
+                                var tabReply = document.getElementById('chatTabReply');
+                                var lookupPhone = document.getElementById('txtLookupPhone');
+                                var phoneVal = lookupPhone ? lookupPhone.value.trim() : '';
+                                var isChatOpen = chatBox && window.getComputedStyle(chatBox).display !== 'none';
+                                var isReplyTab = tabReply && window.getComputedStyle(tabReply).display !== 'none';
+                                if (isChatOpen && isReplyTab && /^[0-9+\s().-]{8,15}$/.test(phoneVal) && typeof loadChatReplies === 'function') {
+                                    loadChatReplies(true);
+                                }
+                            }
+                        }
+
                         if (data.orderNotification && data.orderNotification.id) {
                             var notifId = String(data.orderNotification.id);
                             var lastSeenId = null;
@@ -1654,7 +1781,9 @@
                                 if (typeof loadNotifications === 'function') {
                                     loadNotifications();
                                 }
-                                refreshOrdersSilently();
+                                if (!ordersRefreshed) {
+                                    refreshOrdersSilently();
+                                }
                             }
                         }
                     })
@@ -1662,8 +1791,14 @@
                     .finally(function () { isSyncing = false; });
             }
 
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    pollRealtimeSync();
+                }
+            });
+
             pollRealtimeSync();
-            setInterval(pollRealtimeSync, 5000);
+            setInterval(pollRealtimeSync, 2000);
         })();
     </script>
 </body>

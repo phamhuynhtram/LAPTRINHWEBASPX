@@ -14,6 +14,8 @@ namespace HuynhTramFlowers
         public void ProcessRequest(HttpContext context)
         {
             context.Response.ContentType = "application/json; charset=utf-8";
+            context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            context.Response.Cache.SetNoStore();
             JavaScriptSerializer js = new JavaScriptSerializer();
 
             try
@@ -28,6 +30,7 @@ namespace HuynhTramFlowers
 
                 TinNhanDAL dal = new TinNhanDAL();
                 List<TinNhan> messages = dal.GetMessagesForCustomer(sdt, null);
+                string customerName = dal.GetCustomerNameByPhone(sdt) ?? "";
 
                 var result = new List<object>();
                 foreach (var m in messages)
@@ -43,7 +46,7 @@ namespace HuynhTramFlowers
                     });
                 }
 
-                context.Response.Write(js.Serialize(new { success = true, items = result }));
+                context.Response.Write(js.Serialize(new { success = true, customerName = customerName, items = result }));
             }
             catch (Exception ex)
             {

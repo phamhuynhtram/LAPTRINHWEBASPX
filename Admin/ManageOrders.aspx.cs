@@ -73,6 +73,12 @@ namespace HuynhTramFlowers.Admin
             LoadOrders();
         }
 
+        protected void btnHiddenRefresh_Click(object sender, EventArgs e)
+        {
+            LoadOrders();
+            upOrders.Update();
+        }
+
         protected bool CanAdminCancel(object statusObj)
         {
             string s = statusObj != null ? statusObj.ToString().Trim() : "";
@@ -177,6 +183,7 @@ namespace HuynhTramFlowers.Admin
                 {
                     var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
                     syncType.GetMethod("NotifyFlowerUpdated").Invoke(null, null);
+                    syncType.GetMethod("NotifyOrdersUpdated").Invoke(null, null);
                     if (order.MaNguoiDung > 0)
                     {
                         thongBaoDAL.ThemThongBaoDonHang(order.MaNguoiDung, orderId, "DA_HUY", order.MaDonHangCode, reason);
@@ -286,10 +293,15 @@ namespace HuynhTramFlowers.Admin
             {
                 try
                 {
+                    var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
                     if (order.MaNguoiDung > 0 && nextStatus != order.TrangThaiDonHang)
                     {
                         thongBaoDAL.ThemThongBaoDonHang(order.MaNguoiDung, orderId, nextStatus, order.MaDonHangCode);
-                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { order.MaNguoiDung, order.MaDonHangCode, nextStatus, null });
+                        syncType.GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { order.MaNguoiDung, order.MaDonHangCode, nextStatus, null });
+                    }
+                    else
+                    {
+                        syncType.GetMethod("NotifyOrdersUpdated").Invoke(null, null);
                     }
                 }
                 catch { }
@@ -344,10 +356,15 @@ namespace HuynhTramFlowers.Admin
                 {
                     try
                     {
+                        var syncType = System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx");
                         if (existingOrder.MaNguoiDung > 0 && status != existingOrder.TrangThaiDonHang)
                         {
                             thongBaoDAL.ThemThongBaoDonHang(existingOrder.MaNguoiDung, orderId, status, existingOrder.MaDonHangCode);
-                            System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { existingOrder.MaNguoiDung, existingOrder.MaDonHangCode, status, null });
+                            syncType.GetMethod("NotifyOrderStatusChanged").Invoke(null, new object[] { existingOrder.MaNguoiDung, existingOrder.MaDonHangCode, status, null });
+                        }
+                        else
+                        {
+                            syncType.GetMethod("NotifyOrdersUpdated").Invoke(null, null);
                         }
                     }
                     catch { }

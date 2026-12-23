@@ -64,6 +64,11 @@ namespace HuynhTramFlowers.Admin
                 try
                 {
                     tinNhanDAL.Delete(id);
+                    try
+                    {
+                        System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyMessagesUpdated").Invoke(null, null);
+                    }
+                    catch { }
                     ShowNotifyModal("Đã Xóa Tin Nhắn", "Đã xóa tin nhắn tư vấn #" + id + " thành công.");
                     pnlReplyForm.Visible = false;
                     LoadMessages();
@@ -89,7 +94,12 @@ namespace HuynhTramFlowers.Admin
 
             if (tinNhanDAL.Reply(id, replyText))
             {
-                ShowNotifyModal("Đã Gửi Phản Hồi", "Đã lưu phản hồi tư vấn cho tin nhắn #" + id + " thành công.");
+                try
+                {
+                    System.Web.Compilation.BuildManager.GetCompiledType("~/RealtimeSync.ashx").GetMethod("NotifyMessagesUpdated").Invoke(null, null);
+                }
+                catch { }
+                ShowNotifyModal("Đã Gửi Phản Hồi", "Đã gửi phản hồi.");
                 pnlReplyForm.Visible = false;
                 LoadMessages();
             }

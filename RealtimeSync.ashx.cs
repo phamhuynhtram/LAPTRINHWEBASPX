@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Web;
 using System.Web.Caching;
 using System.Web.Script.Serialization;
@@ -8,6 +9,13 @@ namespace HuynhTramFlowers
 {
     public class RealtimeSync : IHttpHandler, IRequiresSessionState
     {
+        private static long _ordersVersion = 0;
+        private static long _messagesVersion = 0;
+        private static long _adminSupportVersion = 0;
+        private static long _gardenTalkVersion = 0;
+        private static long _adminCommunityVersion = 0;
+        private static long _catalogVersion = 0;
+
         private const string FlowerVersionKey = "HAUTE_FLOWER_VERSION";
         private const string OrderNotifyPrefix = "HAUTE_ORDER_NOTIFY_";
         private const string AdminOrderVerKey = "HAUTE_ADMIN_ORDER_VER";
@@ -19,7 +27,7 @@ namespace HuynhTramFlowers
 
         public static void NotifyFlowerUpdated()
         {
-            string ver = DateTime.UtcNow.Ticks.ToString();
+            string ver = Interlocked.Increment(ref _catalogVersion).ToString();
             HttpRuntime.Cache.Insert(
                 FlowerVersionKey,
                 ver,
@@ -45,11 +53,45 @@ namespace HuynhTramFlowers
             NotifyFlowerUpdated();
         }
 
+        public static long GetGardenTalkVersion()
+        {
+            return Interlocked.Read(ref _gardenTalkVersion);
+        }
+
         public static void NotifyCommunityUpdated()
         {
+            string ver = Interlocked.Increment(ref _gardenTalkVersion).ToString();
             HttpRuntime.Cache.Insert(
                 CommunityVerKey,
-                DateTime.UtcNow.Ticks.ToString(),
+                ver,
+                null,
+                Cache.NoAbsoluteExpiration,
+                Cache.NoSlidingExpiration,
+                CacheItemPriority.Normal,
+                null
+            );
+        }
+
+        public static void NotifyOrdersUpdated()
+        {
+            string ver = Interlocked.Increment(ref _ordersVersion).ToString();
+            HttpRuntime.Cache.Insert(
+                AdminOrderVerKey,
+                ver,
+                null,
+                Cache.NoAbsoluteExpiration,
+                Cache.NoSlidingExpiration,
+                CacheItemPriority.Normal,
+                null
+            );
+        }
+
+        public static void NotifyMessagesUpdated()
+        {
+            string ver = Interlocked.Increment(ref _messagesVersion).ToString();
+            HttpRuntime.Cache.Insert(
+                AdminSupportVerKey,
+                ver,
                 null,
                 Cache.NoAbsoluteExpiration,
                 Cache.NoSlidingExpiration,
@@ -65,15 +107,7 @@ namespace HuynhTramFlowers
                 ? "Khách hàng vừa đặt đơn hàng mới!"
                 : "Khách hàng vừa đặt đơn mới #" + code + "!";
 
-            HttpRuntime.Cache.Insert(
-                AdminOrderVerKey,
-                DateTime.UtcNow.Ticks.ToString(),
-                null,
-                Cache.NoAbsoluteExpiration,
-                Cache.NoSlidingExpiration,
-                CacheItemPriority.Normal,
-                null
-            );
+            NotifyOrdersUpdated();
 
             HttpRuntime.Cache.Insert(
                 AdminOrderNotifyKey,
@@ -100,15 +134,7 @@ namespace HuynhTramFlowers
                 ? "Khách hàng vừa hủy một đơn hàng!"
                 : "Khách hàng vừa hủy đơn #" + code + "!";
 
-            HttpRuntime.Cache.Insert(
-                AdminOrderVerKey,
-                DateTime.UtcNow.Ticks.ToString(),
-                null,
-                Cache.NoAbsoluteExpiration,
-                Cache.NoSlidingExpiration,
-                CacheItemPriority.Normal,
-                null
-            );
+            NotifyOrdersUpdated();
 
             HttpRuntime.Cache.Insert(
                 AdminOrderNotifyKey,
@@ -130,20 +156,14 @@ namespace HuynhTramFlowers
 
         public static void NotifyAdminSupportMessage()
         {
-            HttpRuntime.Cache.Insert(
-                AdminSupportVerKey,
-                DateTime.UtcNow.Ticks.ToString(),
-                null,
-                Cache.NoAbsoluteExpiration,
-                Cache.NoSlidingExpiration,
-                CacheItemPriority.Normal,
-                null
-            );
+            NotifyMessagesUpdated();
+            Interlocked.Increment(ref _adminSupportVersion);
         }
 
         public static void NotifyAdminCommunityUpdated()
         {
-            string ver = DateTime.UtcNow.Ticks.ToString();
+            string ver = Interlocked.Increment(ref _gardenTalkVersion).ToString();
+            Interlocked.Increment(ref _adminCommunityVersion);
             HttpRuntime.Cache.Insert(
                 AdminCommunityVerKey,
                 ver,
@@ -166,6 +186,8 @@ namespace HuynhTramFlowers
 
         public static void NotifyOrderStatusChanged(int userId, string orderCode, string statusText, string message)
         {
+            NotifyOrdersUpdated();
+
             if (userId <= 0) return;
 
             string displayStatus = FormatStatusText(statusText);
@@ -229,14 +251,19 @@ namespace HuynhTramFlowers
             context.Response.ContentType = "application/json; charset=utf-8";
             context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
             context.Response.Cache.SetNoStore();
+            context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+            context.Response.Headers["Pragma"] = "no-cache";
+            context.Response.Headers["Expires"] = "0";
 
             var serializer = new JavaScriptSerializer();
 
-            string communityVer = HttpRuntime.Cache[CommunityVerKey] as string;
-            if (string.IsNullOrEmpty(communityVer)) communityVer = "0";
+            long ordersVer = Interlocked.Read(ref _ordersVersion);
+            long messagesVer = Interlocked.Read(ref _messagesVersion);
+            long gardenTalkVer = Interlocked.Read(ref _gardenTalkVersion);
+            long catalogVerNum = Interlocked.Read(ref _catalogVersion);
 
-            string catalogVer = HttpRuntime.Cache[CatalogVerKey] as string;
-            if (string.IsNullOrEmpty(catalogVer)) catalogVer = "0";
+            string communityVer = gardenTalkVer.ToString();
+            string catalogVer = catalogVerNum.ToString();
 
             if (context.Request.QueryString["admin"] == "1")
             {
@@ -249,6 +276,9 @@ namespace HuynhTramFlowers
                 {
                     context.Response.Write(serializer.Serialize(new
                     {
+                        orders = 0L,
+                        messages = 0L,
+                        gardenTalk = 0L,
                         adminOrderVer = "0",
                         adminOrderNotify = (object)null,
                         adminSupportVer = "0",
@@ -259,19 +289,16 @@ namespace HuynhTramFlowers
                     return;
                 }
 
-                string adminOrderVer = HttpRuntime.Cache[AdminOrderVerKey] as string;
-                if (string.IsNullOrEmpty(adminOrderVer)) adminOrderVer = "0";
-
+                string adminOrderVer = ordersVer.ToString();
                 object adminOrderNotify = HttpRuntime.Cache[AdminOrderNotifyKey];
-
-                string adminSupportVer = HttpRuntime.Cache[AdminSupportVerKey] as string;
-                if (string.IsNullOrEmpty(adminSupportVer)) adminSupportVer = "0";
-
-                string adminCommunityVer = HttpRuntime.Cache[AdminCommunityVerKey] as string;
-                if (string.IsNullOrEmpty(adminCommunityVer)) adminCommunityVer = "0";
+                string adminSupportVer = Interlocked.Read(ref _adminSupportVersion).ToString();
+                string adminCommunityVer = Interlocked.Read(ref _adminCommunityVersion).ToString();
 
                 context.Response.Write(serializer.Serialize(new
                 {
+                    orders = ordersVer,
+                    messages = messagesVer,
+                    gardenTalk = gardenTalkVer,
                     adminOrderVer = adminOrderVer,
                     adminOrderNotify = adminOrderNotify,
                     adminSupportVer = adminSupportVer,
@@ -282,11 +309,7 @@ namespace HuynhTramFlowers
                 return;
             }
 
-            string flowerVersion = HttpRuntime.Cache[FlowerVersionKey] as string;
-            if (string.IsNullOrEmpty(flowerVersion))
-            {
-                flowerVersion = "0";
-            }
+            string flowerVersion = catalogVer;
 
             object orderNotification = null;
             int userId = GetCurrentUserId(context);
@@ -297,6 +320,9 @@ namespace HuynhTramFlowers
 
             context.Response.Write(serializer.Serialize(new
             {
+                orders = ordersVer,
+                messages = messagesVer,
+                gardenTalk = gardenTalkVer,
                 flowerVersion = flowerVersion,
                 catalogVer = catalogVer,
                 communityVer = communityVer,
