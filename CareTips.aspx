@@ -212,7 +212,7 @@
                                     <div class="d-none article-full-content"><%# Eval("NoiDung") %></div>
 
                                     <div class="pt-3 border-top d-flex justify-content-between align-items-center" style="font-size: 12px; color: #8F7F77;">
-                                        <span class="article-views">👁 <%# Eval("LuotXem") %> lượt đọc</span>
+                                        <span class="article-views"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 4px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><%# Eval("LuotXem") %> lượt đọc</span>
                                         <span class="article-detail-link">Chi tiết &rarr;</span>
                                     </div>
                                 </div>
@@ -266,12 +266,12 @@
             var cat = catEl ? catEl.textContent.trim() : 'Cẩm nang hoa tươi';
             var summary = summaryEl ? summaryEl.textContent.trim() : '';
             var fullContent = fullContentEl ? fullContentEl.innerHTML.trim() : '';
-            var viewsText = viewsEl ? viewsEl.textContent.trim() : '';
+            var viewsHtml = viewsEl ? viewsEl.innerHTML.trim() : '';
             var imgSrc = imgEl ? imgEl.getAttribute('src') : '';
 
             document.getElementById('modalArtTitle').textContent = title;
             document.getElementById('modalArtCat').textContent = cat;
-            document.getElementById('modalArtViews').textContent = viewsText + ' • HAUTE Botanical Journal';
+            document.getElementById('modalArtViews').innerHTML = viewsHtml + ' • HAUTE Botanical Journal';
             document.getElementById('modalArtSummary').textContent = summary;
 
             var modalImg = document.getElementById('modalArtImg');
@@ -304,8 +304,9 @@
             .then(function (data) {
                 var newViews = data && typeof data.d === 'number' ? data.d : -1;
                 if (newViews > 0) {
-                    if (viewsEl) viewsEl.textContent = '👁 ' + newViews + ' lượt đọc';
-                    document.getElementById('modalArtViews').textContent = '👁 ' + newViews + ' lượt đọc • HAUTE Botanical Journal';
+                    var eyeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#777777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 4px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+                    if (viewsEl) viewsEl.innerHTML = eyeSvg + newViews + ' lượt đọc';
+                    document.getElementById('modalArtViews').innerHTML = eyeSvg + newViews + ' lượt đọc • HAUTE Botanical Journal';
                 }
             })
             .catch(function () { });
